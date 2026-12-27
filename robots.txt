@@ -1,0 +1,24 @@
+# Robots.txt — Thobe Al-Meeza for Women's Sewing
+# Note: /admin.html is intentionally NOT disallowed so search engines can read its
+# X-Robots-Tag and <meta name="robots" content="noindex, nofollow"> directives.
+
+User-agent: *
+Allow: /
+
+# AI Search & Answer Engines
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://REPLACE-WITH-VERCEL-URL.vercel.app/sitemap.xml

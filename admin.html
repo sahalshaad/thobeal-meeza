@@ -1,0 +1,2067 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Store Admin — Thobe Al-Meeza</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261227e">
+</head>
+<body class="admin-body">
+  <!-- Login View -->
+  <div class="admin-login-shell" id="login-shell">
+    <header class="admin-header">
+      <div class="admin-header-inner">
+        <div class="admin-brand">
+          <span class="wordmark-ar" lang="ar" dir="rtl" style="font-size:1.45rem;line-height:1">ثوب الميزع</span>
+          <span>Store Admin</span>
+        </div>
+        <div class="admin-header-actions">
+          <a href="index.html">View storefront</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-login-main">
+      <p id="login-msg" class="admin-status" role="status" aria-live="polite"></p>
+
+      <section class="admin-card admin-login-card" id="login-card">
+        <h2>Admin Sign In</h2>
+        <p class="admin-card-lead">Manage ready-made dresses, customer orders, banners, tiles, category tabs, and offers.</p>
+        <form id="login">
+          <div class="field-grid">
+            <div class="field">
+              <label for="login-email">Email</label>
+              <input id="login-email" name="email" type="email" autocomplete="email" placeholder="admin@example.com" required>
+            </div>
+            <div class="field">
+              <label for="login-password">Password</label>
+              <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+            </div>
+          </div>
+          <div class="admin-form-actions">
+            <button type="submit" class="btn-solid" id="login-btn" style="width:100%">Sign in</button>
+          </div>
+        </form>
+
+        <!-- TEMPORARY: Testing-only preview entry (auto-hidden when Supabase is connected in config.js) -->
+        <div id="test-admin-box" hidden style="margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--line)">
+          <p class="admin-card-lead" style="margin-bottom:0.75rem;font-size:0.78rem">
+            <strong>Testing only:</strong> Open the console dynamically using local browser storage (zero static rows). Automatically hidden once Supabase credentials are set in <code>config.js</code>.
+          </p>
+          <div style="display:flex;flex-direction:column;gap:0.5rem">
+            <button type="button" class="btn-outline" id="test-admin-btn" style="width:100%">Enter as Test Owner</button>
+            <button type="button" class="btn-outline" id="test-manager-costs-btn" style="width:100%">Enter as Test Manager (Costs Permitted)</button>
+            <button type="button" class="btn-outline" id="test-manager-ops-btn" style="width:100%">Enter as Test Manager (No Costs)</button>
+            <button type="button" class="btn-outline" id="test-cashier-btn" style="width:100%">Enter as Test Cashier (Billing &amp; Returns)</button>
+            <button type="button" class="btn-outline" id="test-prod-btn" style="width:100%">Enter as Test Production Staff</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Authenticated Multi-Page Console -->
+  <div class="admin-shell" id="panel" hidden>
+    <div class="admin-sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+    <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin navigation">
+      <div class="admin-sidebar-head">
+        <div class="admin-sidebar-brand">
+          <span class="wordmark-ar" lang="ar" dir="rtl">ثوب الميزع</span>
+          <small>Store Console</small>
+          <span class="admin-mode-pill" id="mode-pill" hidden>Test Mode</span>
+        </div>
+        <button type="button" class="admin-sidebar-close" id="sidebar-close" aria-label="Close navigation">&times;</button>
+      </div>
+
+      <nav class="admin-sidebar-nav">
+        <div class="admin-nav-group" data-owner-only="1">
+          <p class="admin-nav-heading">Main</p>
+          <a class="admin-nav-link" href="#overview" data-nav="overview" aria-current="page">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+              Overview
+            </span>
+          </a>
+          <a class="admin-nav-link" href="#crm" data-nav="crm">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              CRM
+            </span>
+            <span class="admin-nav-count" id="nav-crm-count" hidden>0</span>
+          </a>
+        </div>
+
+        <div class="admin-nav-group admin-nav-group--acc" data-pos-only="1" data-nav-group="shop">
+          <button type="button" class="admin-nav-toggle" aria-expanded="false" aria-controls="nav-grp-shop">
+            <span class="admin-nav-toggle-label">Physical Shop</span>
+            <span class="admin-nav-toggle-meta"><span class="admin-nav-count admin-nav-group-count" hidden>0</span><svg class="admin-nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg></span>
+          </button>
+          <div class="admin-nav-items" id="nav-grp-shop" hidden>
+          <a class="admin-nav-link" href="#pos" data-nav="pos">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="2" y="4" width="20" height="14"/><line x1="6" y1="9" x2="10" y2="9"/><line x1="14" y1="9" x2="18" y2="9"/><line x1="6" y1="13" x2="18" y2="13"/><line x1="8" y1="20" x2="16" y2="20"/></svg>
+              Counter Billing
+            </span>
+          </a>
+          <a class="admin-nav-link" href="#receipts" data-nav="receipts">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2V3z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+              Receipts &amp; Returns
+            </span>
+          </a>
+          <a class="admin-nav-link" href="#inventory" data-nav="inventory" data-owner-only="1">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
+              Inventory &amp; Stock
+            </span>
+          </a>
+          <a class="admin-nav-link" href="#labels" data-nav="labels" data-owner-only="1">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><line x1="4" y1="5" x2="4" y2="19"/><line x1="7" y1="5" x2="7" y2="19"/><line x1="11" y1="5" x2="11" y2="19"/><line x1="14" y1="5" x2="14" y2="19"/><line x1="18" y1="5" x2="18" y2="19"/><line x1="20" y1="5" x2="20" y2="19"/></svg>
+              Barcode Labels
+            </span>
+          </a>
+          <a class="admin-nav-link" href="#expenses" data-nav="expenses" data-owner-only="1">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h4.5a1.5 1.5 0 0 1 0 3H10a1.5 1.5 0 0 0 0 3H15"/></svg>
+              Expenses
+            </span>
+          </a>
+          <a class="admin-nav-link" href="#daily-cash" data-nav="daily-cash" data-owner-only="1">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><circle cx="12" cy="12" r="3"/></svg>
+              Daily Cash
+            </span>
+          </a>
+          <a class="admin-nav-link" href="#profit" data-nav="profit" data-owner-only="1">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="16 7 21 7 21 12"/></svg>
+              Profit Report
+            </span>
+          </a>
+          </div>
+        </div>
+
+        <div class="admin-nav-group admin-nav-group--acc" data-prod-only="1" data-nav-group="production">
+          <button type="button" class="admin-nav-toggle" aria-expanded="false" aria-controls="nav-grp-prod">
+            <span class="admin-nav-toggle-label">Purchases &amp; Production</span>
+            <span class="admin-nav-toggle-meta"><span class="admin-nav-count admin-nav-group-count" hidden>0</span><svg class="admin-nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg></span>
+          </button>
+          <div class="admin-nav-items" id="nav-grp-prod" hidden>
+          <a class="admin-nav-link" href="#suppliers" data-nav="suppliers" data-cost-only="1">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 9l9-6 9 6v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+              Suppliers
+            </span>
+          </a>
+          <a class="admin-nav-link" href="#materials" data-nav="materials">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              Materials
+            </span>
+            <span class="admin-nav-count" id="nav-mat-low-count" hidden>0</span>
+          </a>
+          <a class="admin-nav-link" href="#purchases" data-nav="purchases" data-cost-only="1">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M6 2L3 6v14h18V6l-3-4H6z"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></svg>
+              Purchases
+            </span>
+          </a>
+          <a class="admin-nav-link" href="#production" data-nav="production">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+              Production
+            </span>
+          </a>
+          <a class="admin-nav-link" href="#production-costs" data-nav="production-costs" data-cost-only="1">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              Production Costs
+            </span>
+          </a>
+          </div>
+        </div>
+
+        <div class="admin-nav-group admin-nav-group--acc" data-nav-group="my-work">
+          <button type="button" class="admin-nav-toggle" aria-expanded="false" aria-controls="nav-grp-mywork">
+            <span class="admin-nav-toggle-label">My Work</span>
+            <span class="admin-nav-toggle-meta"><span class="admin-nav-count admin-nav-group-count" hidden>0</span><svg class="admin-nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg></span>
+          </button>
+          <div class="admin-nav-items" id="nav-grp-mywork" hidden>
+          <a class="admin-nav-link" href="#my-attendance" data-nav="my-attendance">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+              My Attendance
+            </span>
+          </a>
+          <a class="admin-nav-link" href="#my-leave" data-nav="my-leave">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="3" y="4" width="18" height="18"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              My Leave
+            </span>
+          </a>
+          </div>
+        </div>
+
+        <div class="admin-nav-group admin-nav-group--acc" data-mgr-only="1" data-nav-group="employees">
+          <button type="button" class="admin-nav-toggle" aria-expanded="false" aria-controls="nav-grp-emp">
+            <span class="admin-nav-toggle-label">Employees</span>
+            <span class="admin-nav-toggle-meta"><span class="admin-nav-count admin-nav-group-count" hidden>0</span><svg class="admin-nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg></span>
+          </button>
+          <div class="admin-nav-items" id="nav-grp-emp" hidden>
+          <a class="admin-nav-link" href="#employees" data-nav="employees" data-owner-only="1">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.8.3 5 2 5 4.8"/></svg>
+              Employees
+            </span>
+          </a>
+          <a class="admin-nav-link" href="#attendance" data-nav="attendance">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              Attendance
+            </span>
+            <span class="admin-nav-count" id="nav-att-pending-count" hidden>0</span>
+          </a>
+          <a class="admin-nav-link" href="#leave" data-nav="leave">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="3" y="4" width="18" height="18"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
+              Leave
+            </span>
+            <span class="admin-nav-count" id="nav-leave-pending-count" hidden>0</span>
+          </a>
+          <a class="admin-nav-link" href="#salaries" data-nav="salaries" data-owner-only="1">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="2" y="6" width="20" height="12"/><circle cx="12" cy="12" r="2.5"/></svg>
+              Salaries
+            </span>
+          </a>
+          <a class="admin-nav-link" href="#hr-audit" data-nav="hr-audit" data-owner-only="1">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              HR Audit Log
+            </span>
+          </a>
+          </div>
+        </div>
+
+        <div class="admin-nav-group admin-nav-group--acc" data-owner-only="1" data-nav-group="online">
+          <button type="button" class="admin-nav-toggle" aria-expanded="false" aria-controls="nav-grp-online">
+            <span class="admin-nav-toggle-label">Online Store</span>
+            <span class="admin-nav-toggle-meta"><span class="admin-nav-count admin-nav-group-count" hidden>0</span><svg class="admin-nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg></span>
+          </button>
+          <div class="admin-nav-items" id="nav-grp-online" hidden>
+          <a class="admin-nav-link" href="#orders" data-nav="orders">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M9 5h10M9 12h10M9 19h10M4 5h.01M4 12h.01M4 19h.01"/></svg>
+              Orders
+            </span>
+            <span class="admin-nav-count" id="nav-orders-count" hidden>0</span>
+          </a>
+          <a class="admin-nav-link" href="#products" data-nav="products">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M6 2L3 6v14h18V6l-3-4H6z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              Products
+            </span>
+          </a>
+          <a class="admin-nav-link" href="#add-product" data-nav="add-product">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add Dress
+            </span>
+          </a>
+          </div>
+        </div>
+
+        <div class="admin-nav-group admin-nav-group--acc" data-owner-only="1" data-nav-group="storefront">
+          <button type="button" class="admin-nav-toggle" aria-expanded="false" aria-controls="nav-grp-store">
+            <span class="admin-nav-toggle-label">Storefront</span>
+            <span class="admin-nav-toggle-meta"><span class="admin-nav-count admin-nav-group-count" hidden>0</span><svg class="admin-nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg></span>
+          </button>
+          <div class="admin-nav-items" id="nav-grp-store" hidden>
+          <a class="admin-nav-link" href="#hero" data-nav="hero">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="3" y="4" width="18" height="16"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
+              Hero Banner
+            </span>
+          </a>
+          <a class="admin-nav-link" href="#offers" data-nav="offers">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1"/></svg>
+              Offer Banner
+            </span>
+          </a>
+          <a class="admin-nav-link" href="#tabs" data-nav="tabs">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="12" y2="18"/></svg>
+              Categories
+            </span>
+          </a>
+          <a class="admin-nav-link" href="#editorial" data-nav="editorial">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="3" y="3" width="7" height="18"/><rect x="13" y="3" width="8" height="8"/><rect x="13" y="14" width="8" height="7"/></svg>
+              Editorial Grid
+            </span>
+          </a>
+          <a class="admin-nav-link" href="#collections" data-nav="collections">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="2" y="6" width="4" height="12"/><rect x="8" y="6" width="4" height="12"/><rect x="14" y="6" width="4" height="12"/><rect x="20" y="6" width="2" height="12"/></svg>
+              Collection Tiles
+            </span>
+          </a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="admin-sidebar-foot">
+        <a class="admin-foot-link" href="index.html">
+          <span>View English store</span>
+          <span aria-hidden="true">&nearr;</span>
+        </a>
+        <a class="admin-foot-link" href="ar/">
+          <span lang="ar" dir="rtl">المتجر العربي</span>
+          <span aria-hidden="true">&nearr;</span>
+        </a>
+        <button type="button" id="clear-demo" class="admin-foot-btn" hidden>Clear local data</button>
+        <button type="button" id="out" class="admin-foot-btn admin-foot-btn--solid">Sign out</button>
+      </div>
+    </aside>
+
+    <div class="admin-workspace">
+      <header class="admin-topbar">
+        <div class="admin-topbar-start">
+          <button type="button" class="admin-menu-btn" id="sidebar-open" aria-controls="admin-sidebar" aria-expanded="false" aria-label="Open navigation">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <line x1="3" y1="8" x2="21" y2="8"/>
+              <line x1="3" y1="16" x2="21" y2="16"/>
+            </svg>
+          </button>
+          <div class="admin-global-search">
+            <label class="sr-only" for="global-search">Quick jump to any screen</label>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="global-search" type="search" placeholder="Search screens, orders, inventory, staff…" autocomplete="off">
+            <kbd aria-hidden="true">⌘K</kbd>
+            <div id="global-search-results" class="dash-search-menu" hidden></div>
+          </div>
+        </div>
+        <div class="admin-topbar-end">
+          <span class="admin-badge" id="topbar-badge" hidden></span>
+          <button type="button" class="admin-icon-pill" id="topbar-bell" aria-label="Open pending alerts">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="admin-bell-count" id="topbar-bell-count" hidden>0</span>
+          </button>
+          <button type="button" class="btn-solid" id="topbar-action" data-go="add-product">+ Add dress</button>
+          <div class="admin-user-pill" aria-label="Signed-in role">
+            <span class="admin-avatar" id="topbar-avatar" aria-hidden="true">OW</span>
+            <span class="admin-user-meta">
+              <strong id="topbar-user-name">Thobe Al-Meeza</strong>
+              <small id="topbar-user-role">Owner</small>
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <main class="admin-content">
+        <div class="admin-page-header">
+          <div>
+            <h1 class="admin-page-title" id="topbar-title">Overview</h1>
+            <p class="admin-page-sub" id="topbar-sub">Live sales, stock value, production, and supplier balances.</p>
+          </div>
+          <div class="dash-date-bar" id="dash-date-bar" data-owner-only="1">
+            <label class="sr-only" for="dash-date-preset">Date range</label>
+            <select id="dash-date-preset" class="dash-select">
+              <option value="today">Today (Qatar)</option>
+              <option value="7d">Last 7 Days</option>
+              <option value="month">This Month</option>
+              <option value="30d" selected>Last 30 Days</option>
+              <option value="all">All Time</option>
+              <option value="custom">Custom Range</option>
+            </select>
+            <div id="dash-custom-range" class="dash-custom-range" hidden>
+              <label class="sr-only" for="dash-from">From date</label>
+              <input id="dash-from" type="date" class="dash-select">
+              <label class="sr-only" for="dash-to">To date</label>
+              <input id="dash-to" type="date" class="dash-select">
+              <button type="button" class="btn-outline" id="dash-apply-range" style="min-height:36px;padding:0.25rem 0.75rem;font-size:0.72rem">Apply</button>
+            </div>
+          </div>
+        </div>
+        <div id="offline-banner" class="pos-net-banner" hidden role="alert">
+          <span>Offline — internet is down. Sales, returns, stock updates, and day closing are paused so nothing is lost.</span>
+        </div>
+        <div id="tx-recovery" class="pos-net-banner pos-net-banner--warn" hidden role="alert">
+          <span id="tx-recovery-msg">Connection dropped while saving this sale. Do NOT re-ring yet.</span>
+          <div style="display:flex;gap:0.5rem">
+            <button type="button" class="btn-solid" id="tx-retry-btn" style="min-height:34px;padding:0.25rem 0.75rem;font-size:0.7rem">Retry / Check status</button>
+            <button type="button" class="btn-outline" id="tx-discard-btn" style="min-height:34px;padding:0.25rem 0.75rem;font-size:0.7rem">Discard draft</button>
+          </div>
+        </div>
+        <p id="msg" class="admin-status" role="status" aria-live="polite"></p>
+        <p id="cms-status" class="admin-status" role="status" aria-live="polite"></p>
+
+        <!-- PAGE 1: Owner Live Dashboard -->
+        <section class="admin-view" data-view="overview">
+          <div class="dash-kpis" aria-label="Key store totals">
+            <article class="dash-kpi">
+              <div class="dash-kpi-icon dash-kpi-icon--blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+              </div>
+              <p class="dash-kpi-label">Sales Today</p>
+              <p class="dash-kpi-val" id="dash-sales-today" dir="ltr">QAR 0.00</p>
+              <p class="dash-kpi-sub" id="dash-sales-month-sub">This month: QAR 0.00 (0 bills)</p>
+            </article>
+
+            <article class="dash-kpi">
+              <div class="dash-kpi-icon dash-kpi-icon--sky" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
+              </div>
+              <p class="dash-kpi-label">Stock Value (Cost)</p>
+              <p class="dash-kpi-val" id="dash-stock-val" dir="ltr">QAR 0.00</p>
+              <p class="dash-kpi-sub" id="dash-stock-sub">0 dress(es) · Materials: QAR 0.00</p>
+            </article>
+
+            <article class="dash-kpi">
+              <div class="dash-kpi-icon dash-kpi-icon--teal" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+              </div>
+              <p class="dash-kpi-label">Production in Progress</p>
+              <p class="dash-kpi-val" id="dash-prod-active">0</p>
+              <p class="dash-kpi-sub" id="dash-prod-sub">0 pcs remaining</p>
+            </article>
+
+            <article class="dash-kpi">
+              <div class="dash-kpi-icon dash-kpi-icon--indigo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-6 9 6v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+              </div>
+              <p class="dash-kpi-label">Supplier Balances Owed</p>
+              <p class="dash-kpi-val" id="dash-sup-owed" dir="ltr">QAR 0.00</p>
+              <p class="dash-kpi-sub" id="dash-sup-sub">0 active supplier(s)</p>
+            </article>
+          </div>
+
+          <div class="dash-grid-main">
+            <article class="admin-card dash-card">
+              <div class="admin-card-head">
+                <h2>Stock by Category &amp; Size</h2>
+                <button type="button" class="dash-link-btn" data-go="inventory">View all</button>
+              </div>
+              <div class="admin-scroll">
+                <table class="admin-table" id="dash-stock-cat"></table>
+              </div>
+            </article>
+
+            <article class="admin-card dash-card">
+              <div class="admin-card-head">
+                <div>
+                  <h2>Sales Trend</h2>
+                  <p class="admin-card-lead" style="margin:0" id="dash-range-total" dir="ltr">QAR 0.00 · 0 bill(s)</p>
+                </div>
+                <button type="button" class="dash-link-btn" data-go="profit">Profit report</button>
+              </div>
+              <div id="dash-sales-chart"></div>
+            </article>
+          </div>
+
+          <div class="dash-grid-3">
+            <article class="admin-card dash-card">
+              <div class="admin-card-head">
+                <h2>Production Status</h2>
+                <button type="button" class="dash-link-btn" data-go="production">Manage</button>
+              </div>
+              <div id="dash-prod-donut"></div>
+            </article>
+
+            <article class="admin-card dash-card">
+              <div class="admin-card-head">
+                <h2>Low-Stock Alerts</h2>
+                <button type="button" class="dash-link-btn" data-go="materials">Materials</button>
+              </div>
+              <div id="dash-low-stock" class="dash-stack"></div>
+            </article>
+
+            <article class="admin-card dash-card">
+              <div class="admin-card-head">
+                <h2>Best Sellers</h2>
+                <button type="button" class="dash-link-btn" data-go="receipts">Receipts</button>
+              </div>
+              <div id="dash-best-sellers" class="dash-stack"></div>
+            </article>
+          </div>
+
+          <article class="admin-card dash-card">
+            <div class="admin-card-head" style="margin-bottom:0.85rem">
+              <h2>Store Operations Flow</h2>
+              <span class="dash-live-pill">Live totals</span>
+            </div>
+            <div class="dash-flow">
+              <button type="button" class="dash-flow-step" data-go="suppliers">
+                <span class="dash-flow-icon dash-kpi-icon--indigo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-6 9 6v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+                <strong>Suppliers</strong><small id="dash-flow-sup">0 active</small>
+              </button>
+              <span class="dash-flow-arrow" aria-hidden="true">→</span>
+              <button type="button" class="dash-flow-step" data-go="materials">
+                <span class="dash-flow-icon dash-kpi-icon--teal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg></span>
+                <strong>Materials</strong><small id="dash-flow-mat">0 items</small>
+              </button>
+              <span class="dash-flow-arrow" aria-hidden="true">→</span>
+              <button type="button" class="dash-flow-step" data-go="production">
+                <span class="dash-flow-icon dash-kpi-icon--blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg></span>
+                <strong>Production</strong><small id="dash-flow-prod">0 active</small>
+              </button>
+              <span class="dash-flow-arrow" aria-hidden="true">→</span>
+              <button type="button" class="dash-flow-step" data-go="inventory">
+                <span class="dash-flow-icon dash-kpi-icon--sky" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/></svg></span>
+                <strong>Dress Stock</strong><small id="dash-flow-stk">0 pcs</small>
+              </button>
+              <span class="dash-flow-arrow" aria-hidden="true">→</span>
+              <button type="button" class="dash-flow-step" data-go="receipts">
+                <span class="dash-flow-icon dash-kpi-icon--blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg></span>
+                <strong>Sales</strong><small id="dash-flow-sales">0 bills</small>
+              </button>
+            </div>
+          </article>
+
+          <div class="dash-grid-main">
+            <article class="admin-card dash-card">
+              <div class="admin-card-head">
+                <h2>Recent Web Orders</h2>
+                <button type="button" class="dash-link-btn" data-go="orders">View all</button>
+              </div>
+              <div class="admin-scroll">
+                <table class="admin-table" id="recent-orders"></table>
+              </div>
+            </article>
+
+            <article class="admin-card dash-card">
+              <div class="admin-card-head">
+                <h2>Recent Activity</h2>
+                <button type="button" class="dash-link-btn" data-go="hr-audit">Audit log</button>
+              </div>
+              <div id="dash-recent" class="dash-stack"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- PAGE 2: Orders -->
+        <section class="admin-view" data-view="orders" hidden>
+          <div class="admin-card">
+            <div class="admin-toolbar">
+              <div class="admin-filter-pills" id="order-filters" role="group" aria-label="Filter orders by status">
+                <button type="button" class="admin-pill-btn" data-order-status="" aria-pressed="true">All</button>
+                <button type="button" class="admin-pill-btn" data-order-status="new" aria-pressed="false">New</button>
+                <button type="button" class="admin-pill-btn" data-order-status="confirmed" aria-pressed="false">Confirmed</button>
+                <button type="button" class="admin-pill-btn" data-order-status="ready" aria-pressed="false">Ready</button>
+                <button type="button" class="admin-pill-btn" data-order-status="delivered" aria-pressed="false">Delivered</button>
+                <button type="button" class="admin-pill-btn" data-order-status="cancelled" aria-pressed="false">Cancelled</button>
+              </div>
+              <label class="sr-only" for="order-search">Search orders</label>
+              <input type="search" id="order-search" class="admin-search-input" placeholder="Search customer, phone, or dress…">
+            </div>
+            <div class="admin-scroll">
+              <table class="admin-table" id="orders"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 3: Products -->
+        <section class="admin-view" data-view="products" hidden>
+          <div class="admin-card">
+            <div class="admin-toolbar">
+              <div class="admin-filter-pills" id="product-filters" role="group" aria-label="Filter products">
+                <button type="button" class="admin-pill-btn" data-prod-filter="" aria-pressed="true">All</button>
+                <button type="button" class="admin-pill-btn" data-prod-filter="shown" aria-pressed="false">Shown</button>
+                <button type="button" class="admin-pill-btn" data-prod-filter="hidden" aria-pressed="false">Hidden</button>
+                <button type="button" class="admin-pill-btn" data-prod-filter="sold_out" aria-pressed="false">Sold out</button>
+              </div>
+              <label class="sr-only" for="product-search">Search products</label>
+              <input type="search" id="product-search" class="admin-search-input" placeholder="Search dress name or category…">
+            </div>
+            <div class="admin-scroll">
+              <table class="admin-table" id="prods"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 4: Add / Edit Dress -->
+        <section class="admin-view" data-view="add-product" hidden>
+          <div class="admin-card" id="product-form-card">
+            <div class="admin-card-head">
+              <div>
+                <h2 id="pf-heading">Add a new dress</h2>
+                <p class="admin-card-lead" style="margin-bottom:0">Upload real 3:4 portrait photos of your ready-made dresses, list available sizes separated by commas, and mark sold-out items as needed.</p>
+              </div>
+              <button type="button" class="btn-outline" data-go="products" style="min-height:34px;padding:0.3rem 0.85rem;font-size:0.7rem">&larr; Products</button>
+            </div>
+
+            <form id="pf">
+              <input type="hidden" name="id">
+              <div class="field-grid field-grid--2">
+                <div class="field">
+                  <label for="pf-name">Name</label>
+                  <input id="pf-name" name="name" placeholder="e.g. Royal Blue Beaded Thobe" required>
+                </div>
+                <div class="field">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem">
+                    <label for="pf-cat">Category</label>
+                    <button type="button" class="btn-text" data-go="tabs" style="min-height:auto;font-size:0.7rem;color:var(--champagne-ink)">+ Manage categories</button>
+                  </div>
+                  <select id="pf-cat" name="category" data-cat-select="required" required>
+                    <option value="">Select a category…</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="pf-sizes">Available sizes (comma-separated)</label>
+                  <input id="pf-sizes" name="sizes" value="S, M, L, XL" placeholder="e.g. S, M, L, XL or 52, 54, 56">
+                </div>
+                <div class="field">
+                  <label for="pf-price">Price in QAR (optional)</label>
+                  <input id="pf-price" name="price" type="number" min="0" step="0.01" placeholder="Leave blank for Ask for price">
+                </div>
+                <div class="field">
+                  <label for="pf-photo">Photo</label>
+                  <input id="pf-photo" name="photo" type="file" accept="image/*">
+                  <div id="pf-preview-wrap" hidden></div>
+                </div>
+              </div>
+
+              <div style="margin-top:1.15rem;display:flex;flex-wrap:wrap;gap:1.5rem">
+                <label class="admin-check">
+                  <input type="checkbox" name="active" checked>
+                  <span>Show on website</span>
+                </label>
+                <label class="admin-check">
+                  <input type="checkbox" name="sold_out">
+                  <span>Mark as sold out</span>
+                </label>
+              </div>
+
+              <div class="admin-form-actions">
+                <button type="submit" class="btn-solid" id="pf-save">Save dress</button>
+                <button type="reset" class="btn-outline">Clear</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- PAGE 5: Hero Banner -->
+        <section class="admin-view" data-view="hero" hidden>
+          <div class="admin-card">
+            <h2>Hero Banner</h2>
+            <p class="admin-card-lead">Leave any field blank to keep the built-in default copy or studio hero image.</p>
+            <form id="cms-hero">
+              <div class="field-grid field-grid--2">
+                <div class="field">
+                  <label for="hr-eye-en">Eyebrow (English)</label>
+                  <input id="hr-eye-en" name="eyebrow_en" placeholder="New Ready-Made Collection">
+                </div>
+                <div class="field">
+                  <label for="hr-eye-ar">Eyebrow (Arabic)</label>
+                  <input id="hr-eye-ar" name="eyebrow_ar" dir="rtl" placeholder="تشكيلة جاهزة للارتداء">
+                </div>
+                <div class="field">
+                  <label for="hr-head-en">Heading (English, line breaks allowed)</label>
+                  <textarea id="hr-head-en" name="heading_en" placeholder="Elegance.&#10;Craft.&#10;Ready."></textarea>
+                </div>
+                <div class="field">
+                  <label for="hr-head-ar">Heading (Arabic, line breaks allowed)</label>
+                  <textarea id="hr-head-ar" name="heading_ar" dir="rtl" placeholder="أناقة.&#10;إتقان.&#10;جاهزة."></textarea>
+                </div>
+                <div class="field">
+                  <label for="hr-sub-en">Subtitle (English)</label>
+                  <textarea id="hr-sub-en" name="sub_en"></textarea>
+                </div>
+                <div class="field">
+                  <label for="hr-sub-ar">Subtitle (Arabic)</label>
+                  <textarea id="hr-sub-ar" name="sub_ar" dir="rtl"></textarea>
+                </div>
+                <div class="field">
+                  <label for="hr-cta-en">Button label (English)</label>
+                  <input id="hr-cta-en" name="cta_en" placeholder="View collection">
+                </div>
+                <div class="field">
+                  <label for="hr-cta-ar">Button label (Arabic)</label>
+                  <input id="hr-cta-ar" name="cta_ar" dir="rtl" placeholder="تصفّحي التشكيلة">
+                </div>
+                <div class="field">
+                  <label for="hr-cat">Link to category (optional)</label>
+                  <select id="hr-cat" name="cta_category" data-cat-select="optional">
+                    <option value="">None — use button link</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="hr-href">Button link</label>
+                  <input id="hr-href" name="cta_href" value="#new-arrivals">
+                </div>
+                <div class="field">
+                  <label for="hr-img-url">Hero image URL (optional)</label>
+                  <input id="hr-img-url" name="image_url" placeholder="https://... or upload below">
+                </div>
+                <div class="field">
+                  <label for="hr-img-file">Upload new hero image (optional)</label>
+                  <input id="hr-img-file" name="image_file" type="file" accept="image/*">
+                </div>
+                <div class="field">
+                  <label for="hr-alt-en">Image alt text (English / Arabic)</label>
+                  <input id="hr-alt-en" name="image_alt_en" placeholder="Describe hero image (EN)">
+                  <input name="image_alt_ar" dir="rtl" placeholder="وصف الصورة (AR)" style="margin-top:0.4rem">
+                </div>
+              </div>
+              <div class="admin-form-actions">
+                <button type="submit" class="btn-solid">Save hero banner</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- PAGE 6: Discount Offer Banner -->
+        <section class="admin-view" data-view="offers" hidden>
+          <div class="admin-card">
+            <h2>Discount Offer Banner</h2>
+            <p class="admin-card-lead">Hidden on the public storefront by default. Only enable this when you are running a real offer with a title.</p>
+            <form id="cms-offer">
+              <label class="admin-check" style="margin-bottom:1.15rem">
+                <input type="checkbox" name="active">
+                <span>Show offer banner on storefront</span>
+              </label>
+              <div class="field-grid field-grid--2">
+                <div class="field">
+                  <label for="of-title-en">Title (English)</label>
+                  <input id="of-title-en" name="title_en" placeholder="e.g. Eid Seasonal Offer">
+                </div>
+                <div class="field">
+                  <label for="of-title-ar">Title (Arabic)</label>
+                  <input id="of-title-ar" name="title_ar" dir="rtl" placeholder="مثال: عرض موسم العيد">
+                </div>
+                <div class="field">
+                  <label for="of-sub-en">Subtitle (English)</label>
+                  <input id="of-sub-en" name="sub_en" placeholder="Describe the real offer briefly">
+                </div>
+                <div class="field">
+                  <label for="of-sub-ar">Subtitle (Arabic)</label>
+                  <input id="of-sub-ar" name="sub_ar" dir="rtl" placeholder="وصف مختصر للعرض الحقيقي">
+                </div>
+                <div class="field">
+                  <label for="of-cta-en">Button label (English)</label>
+                  <input id="of-cta-en" name="cta_en" placeholder="e.g. Shop offer">
+                </div>
+                <div class="field">
+                  <label for="of-cta-ar">Button label (Arabic)</label>
+                  <input id="of-cta-ar" name="cta_ar" dir="rtl" placeholder="مثال: تصفّحي العرض">
+                </div>
+                <div class="field">
+                  <label for="of-cat">Link to category (optional)</label>
+                  <select id="of-cat" name="category" data-cat-select="optional">
+                    <option value="">None — use link URL</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="of-href">Link URL</label>
+                  <input id="of-href" name="cta_href" value="#new-arrivals" placeholder="#new-arrivals">
+                </div>
+                <div class="field">
+                  <label for="of-img-url">Banner image URL (optional)</label>
+                  <input id="of-img-url" name="image_url" placeholder="https://... or upload below">
+                </div>
+                <div class="field">
+                  <label for="of-img-file">Upload banner image (optional)</label>
+                  <input id="of-img-file" name="image_file" type="file" accept="image/*">
+                </div>
+                <div class="field">
+                  <label for="of-alt-en">Image alt text (English / Arabic)</label>
+                  <input id="of-alt-en" name="image_alt_en" placeholder="Describe image (EN)">
+                  <input name="image_alt_ar" dir="rtl" placeholder="وصف الصورة (AR)" style="margin-top:0.4rem">
+                </div>
+              </div>
+              <div class="admin-form-actions">
+                <button type="submit" class="btn-solid">Save offer banner</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- PAGE 7: Categories -->
+        <section class="admin-view" data-view="tabs" hidden>
+          <div class="admin-card">
+            <h2 id="cat-form-heading">Add Category</h2>
+            <p class="admin-card-lead">Saved categories appear automatically in the Add Dress, Offer Banner, Hero Banner, Editorial Grid, and Collection Tiles dropdowns, and as storefront tabs under New Arrivals.</p>
+            <form id="cms-tabs">
+              <input type="hidden" name="edit_index" value="">
+              <div class="field-grid field-grid--2">
+                <div class="field">
+                  <label for="cat-label-en">English name</label>
+                  <input id="cat-label-en" name="label_en" placeholder="e.g. Evening" required maxlength="60">
+                </div>
+                <div class="field">
+                  <label for="cat-label-ar">Arabic name (optional)</label>
+                  <input id="cat-label-ar" name="label_ar" dir="rtl" placeholder="مثال: سهرات" maxlength="60">
+                </div>
+                <div class="field">
+                  <label for="cat-value">Category key (optional — defaults to English name)</label>
+                  <input id="cat-value" name="value" placeholder="e.g. Evening" maxlength="60">
+                </div>
+              </div>
+              <div class="admin-form-actions">
+                <button type="submit" class="btn-solid" id="cat-save-btn">+ Add category</button>
+                <button type="reset" class="btn-outline" id="cat-reset-btn">Clear</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="admin-card admin-card--plain">
+            <div class="admin-card-head">
+              <div>
+                <h2>Saved Categories</h2>
+                <p class="admin-card-lead" style="margin-bottom:0">Manage categories available across your store.</p>
+              </div>
+            </div>
+            <div class="admin-scroll">
+              <table class="admin-table" id="cats-table"></table>
+            </div>
+            <p style="margin:1.15rem 0 0;font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-muted)">Storefront Tab Preview</p>
+            <div class="admin-tab-preview" id="tabs-preview" aria-label="Tab preview" style="margin-top:0.5rem">
+              <span class="admin-tab-chip">All</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 8: Editorial Grid -->
+        <section class="admin-view" data-view="editorial" hidden>
+          <div class="admin-card">
+            <h2>Editorial Grid (4 Tiles)</h2>
+            <p class="admin-card-lead">Edit the tall tile, two small tiles, and wide bottom tile. Leave any field blank to keep its built-in default.</p>
+            <form id="cms-editorial">
+              <div class="admin-subgrid" id="cms-editorial-grid"></div>
+              <div class="admin-form-actions">
+                <button type="submit" class="btn-solid">Save editorial tiles</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- PAGE 9: Collection Tiles -->
+        <section class="admin-view" data-view="collections" hidden>
+          <div class="admin-card">
+            <h2>Collection Tiles (4 Tiles)</h2>
+            <p class="admin-card-lead">Edit the section heading and the row of four collection tiles. Leave any field blank to keep its built-in default.</p>
+            <form id="cms-collections">
+              <div class="field-grid field-grid--2" style="margin-bottom:1.15rem">
+                <div class="field">
+                  <label for="col-head-en">Section heading (English)</label>
+                  <input id="col-head-en" name="heading_en" placeholder="Curated Collections">
+                </div>
+                <div class="field">
+                  <label for="col-head-ar">Section heading (Arabic)</label>
+                  <input id="col-head-ar" name="heading_ar" dir="rtl" placeholder="تشكيلات مختارة">
+                </div>
+              </div>
+              <div class="admin-subgrid" id="cms-collections-grid"></div>
+              <div class="admin-form-actions">
+                <button type="submit" class="btn-solid">Save collection tiles</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- PHYSICAL SHOP 1: Counter Billing (#pos) -->
+        <section class="admin-view" data-view="pos" hidden>
+          <div class="pos-layout">
+            <div style="display:flex;flex-direction:column;gap:0.9rem">
+              <div class="admin-card" style="padding:1rem">
+                <label class="sr-only" for="pos-search">Scan barcode or search dress</label>
+                <input id="pos-search" type="search" class="admin-search-input" style="max-width:100%;width:100%;min-height:44px" placeholder="Scan USB/Bluetooth barcode or search dress name, SKU, category…" autocomplete="off">
+              </div>
+              <div class="pos-prod-grid" id="pos-prod-grid"></div>
+            </div>
+
+            <aside class="pos-cart" aria-label="Current bill">
+              <h2 style="margin:0;font-size:0.92rem;letter-spacing:0.1em;text-transform:uppercase">Current Bill</h2>
+              <div class="pos-cart-lines" id="pos-cart-lines"></div>
+
+              <div class="field-grid field-grid--2">
+                <div class="field">
+                  <label for="pos-discount">Discount (QAR)</label>
+                  <input id="pos-discount" type="number" min="0" step="0.01" value="0.00">
+                </div>
+                <div class="field">
+                  <label for="pos-cust-phone">Customer phone (opt.)</label>
+                  <input id="pos-cust-phone" type="tel" dir="ltr" placeholder="+974 ...">
+                </div>
+              </div>
+              <p id="pos-discount-hint" style="margin:-0.4rem 0 0;font-size:0.7rem;color:var(--ink-muted)"></p>
+
+              <div class="field">
+                <label for="pos-cust-name">Customer name (opt.)</label>
+                <input id="pos-cust-name" type="text" maxlength="100" placeholder="Walk-in customer">
+              </div>
+
+              <div class="pos-summary-row"><span>Subtotal</span><strong id="pos-subtotal" dir="ltr">QAR 0.00</strong></div>
+              <div class="pos-summary-row pos-summary-row--total"><span>Total (no tax)</span><strong id="pos-total" dir="ltr">QAR 0.00</strong></div>
+
+              <div class="pos-pay-toggle" id="pos-pay-toggle" role="group" aria-label="Payment method">
+                <button type="button" class="pos-pay-btn" data-pay="cash" aria-pressed="true">Cash</button>
+                <button type="button" class="pos-pay-btn" data-pay="card" aria-pressed="false">Card</button>
+              </div>
+              <div class="field" id="pos-card-note-wrap" hidden>
+                <label for="pos-pay-note">Card terminal ref / last 4 (taken on separate machine)</label>
+                <input id="pos-pay-note" type="text" maxlength="80" placeholder="Optional approval code">
+              </div>
+
+              <button type="button" class="btn-solid" id="pos-complete-btn" data-net-req="1" style="width:100%" disabled>Complete Sale</button>
+            </aside>
+          </div>
+        </section>
+
+        <!-- PHYSICAL SHOP 2: Receipts & Returns (#receipts) -->
+        <section class="admin-view" data-view="receipts" hidden>
+          <div class="admin-card">
+            <div class="admin-toolbar">
+              <label class="sr-only" for="receipts-search">Search receipts</label>
+              <input type="search" id="receipts-search" class="admin-search-input" placeholder="Search receipt no (TAM-…), phone, name, or barcode…">
+            </div>
+            <div class="admin-scroll">
+              <table class="admin-table" id="receipts-table"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PHYSICAL SHOP 3: Inventory & Stock (#inventory, Owner only) -->
+        <section class="admin-view" data-view="inventory" hidden>
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <div>
+                <h2>Shared Stock (Website &amp; Counter)</h2>
+                <p class="admin-card-lead" style="margin-bottom:0">One count per dress and size. Website flips to "Sold out" automatically when total stock hits 0 (quantities &amp; costs are never shown publicly).</p>
+              </div>
+              <input type="search" id="inv-search" class="admin-search-input" placeholder="Search dress, size, or barcode…">
+            </div>
+            <div class="admin-scroll">
+              <table class="admin-table" id="inv-table"></table>
+            </div>
+          </div>
+
+          <div class="admin-card admin-card--plain">
+            <h2>Stock Movement Log</h2>
+            <p class="admin-card-lead">Immutable audit log of opening stock, new stock, sales, returns, damaged items, cancellations, web orders, and adjustments.</p>
+            <div class="admin-scroll">
+              <table class="admin-table" id="mov-table"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PHYSICAL SHOP 4: Barcode Labels (#labels, Owner only) -->
+        <section class="admin-view" data-view="labels" hidden>
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <div>
+                <h2>Printable Code 128 Barcode Labels</h2>
+                <p class="admin-card-lead" style="margin-bottom:0">Choose label counts and format for thermal sticker rolls or A4 sticker sheets.</p>
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center">
+                <select id="labels-format" style="min-height:38px;padding:0.35rem 0.6rem;border:1px solid var(--line-strong);background:var(--bg)">
+                  <option value="thermal-40x30">Thermal 40×30mm</option>
+                  <option value="thermal-50x25">Thermal 50×25mm</option>
+                  <option value="a4-grid">A4 Label Grid (3-col)</option>
+                </select>
+                <button type="button" class="btn-outline" id="labels-match-stock" style="min-height:38px;padding:0.35rem 0.85rem;font-size:0.7rem">Match stock</button>
+                <button type="button" class="btn-solid" id="labels-print-btn" style="min-height:38px;padding:0.35rem 1rem;font-size:0.7rem">Print Labels</button>
+              </div>
+            </div>
+            <div class="admin-scroll">
+              <table class="admin-table" id="labels-table"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PHYSICAL SHOP 5: Expenses (#expenses, Owner only) -->
+        <section class="admin-view" data-view="expenses" hidden>
+          <div class="admin-card">
+            <h2>Record Expense</h2>
+            <p class="admin-card-lead">Receipt files are stored in the private <code>expense-receipts</code> bucket (Owner-only signed URLs, max 5 MB, jpg/png/webp/pdf).</p>
+            <form id="expense-form">
+              <div class="field-grid field-grid--2">
+                <div class="field">
+                  <label for="exp-date">Business date</label>
+                  <input id="exp-date" name="business_date" type="date" required>
+                </div>
+                <div class="field">
+                  <label for="exp-cat">Category</label>
+                  <input id="exp-cat" name="category" list="exp-cats" placeholder="e.g. Fabrics" required maxlength="60">
+                  <datalist id="exp-cats">
+                    <option value="Fabrics">
+                    <option value="Accessories">
+                    <option value="Packaging">
+                    <option value="Rent">
+                    <option value="Utilities">
+                    <option value="Salaries">
+                    <option value="Other">
+                  </datalist>
+                </div>
+                <div class="field">
+                  <label for="exp-amount">Amount (QAR)</label>
+                  <input id="exp-amount" name="amount" type="number" min="0.01" step="0.01" required placeholder="0.00">
+                </div>
+                <div class="field">
+                  <label for="exp-method">Payment method</label>
+                  <select id="exp-method" name="payment_method" required>
+                    <option value="cash">Cash</option>
+                    <option value="card">Card</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="exp-notes">Notes (optional)</label>
+                  <input id="exp-notes" name="notes" maxlength="300" placeholder="Supplier or description">
+                </div>
+                <div class="field">
+                  <label for="exp-receipt">Receipt photo / PDF (private)</label>
+                  <input id="exp-receipt" name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
+                </div>
+              </div>
+              <div class="admin-form-actions">
+                <button type="submit" class="btn-solid" data-net-req="1">Save expense</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="admin-card admin-card--plain">
+            <h2>Recorded Expenses</h2>
+            <div class="admin-scroll">
+              <table class="admin-table" id="expenses-table"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PHYSICAL SHOP 6: Daily Cash Closing (#daily-cash, Owner only) -->
+        <section class="admin-view" data-view="daily-cash" hidden>
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <div>
+                <h2>Daily Cash Report</h2>
+                <p class="admin-card-lead" style="margin-bottom:0">Business date in Asia/Qatar timezone. Locking a day blocks further sales, returns, cancellations, or expenses for that date.</p>
+              </div>
+              <div style="display:flex;gap:0.65rem;align-items:center">
+                <input id="dc-date" type="date" style="min-height:38px;padding:0.35rem 0.65rem;border:1px solid var(--line-strong)">
+                <span class="admin-badge is-shown" id="dc-status-badge">Open</span>
+              </div>
+            </div>
+
+            <div class="field-grid field-grid--2" style="margin-bottom:1.15rem">
+              <div class="field">
+                <label for="dc-opening">Opening cash in drawer (QAR)</label>
+                <input id="dc-opening" type="number" min="0" step="0.01" value="0.00">
+              </div>
+              <div class="field">
+                <label for="dc-counted">Counted cash at close (QAR)</label>
+                <input id="dc-counted" type="number" min="0" step="0.01" placeholder="Enter physical count">
+              </div>
+            </div>
+
+            <div class="admin-kv-list" style="max-width:540px;margin-bottom:1.15rem">
+              <div class="admin-kv-row"><span>Cash sales</span><strong id="dc-cash-sales" dir="ltr">QAR 0.00</strong></div>
+              <div class="admin-kv-row"><span>Card sales (external terminal)</span><strong id="dc-card-sales" dir="ltr">QAR 0.00</strong></div>
+              <div class="admin-kv-row"><span>Cash refunds</span><strong id="dc-cash-refunds" dir="ltr">-QAR 0.00</strong></div>
+              <div class="admin-kv-row"><span>Card refunds</span><strong id="dc-card-refunds" dir="ltr">-QAR 0.00</strong></div>
+              <div class="admin-kv-row"><span>Cash expenses</span><strong id="dc-cash-exp" dir="ltr">-QAR 0.00</strong></div>
+              <div class="admin-kv-row"><span>Card expenses</span><strong id="dc-card-exp" dir="ltr">-QAR 0.00</strong></div>
+              <div class="admin-kv-row" style="border-top:1px solid var(--line-strong)"><strong>Expected cash in drawer</strong><strong id="dc-expected" dir="ltr">QAR 0.00</strong></div>
+              <div class="admin-kv-row"><strong>Difference (counted − expected)</strong><strong id="dc-diff" dir="ltr">—</strong></div>
+            </div>
+
+            <div class="field" style="max-width:540px">
+              <label for="dc-notes">Closing notes (optional)</label>
+              <textarea id="dc-notes" maxlength="300" placeholder="Note any cash variance"></textarea>
+            </div>
+            <div class="admin-form-actions">
+              <button type="button" class="btn-solid" id="dc-lock-btn" data-net-req="1">Close &amp; Lock Day</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- PHYSICAL SHOP 7: Profit Report (#profit, Owner only) -->
+        <section class="admin-view" data-view="profit" hidden>
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <div>
+                <h2>Profit Report (Owner Only)</h2>
+                <p class="admin-card-lead" style="margin-bottom:0">Uses cost snapshots recorded at the moment each sale completed. Damaged returns stay in COGS. No tax applied.</p>
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center">
+                <input id="pf-from" type="date" style="min-height:38px;padding:0.35rem 0.6rem;border:1px solid var(--line-strong)">
+                <input id="pf-to" type="date" style="min-height:38px;padding:0.35rem 0.6rem;border:1px solid var(--line-strong)">
+                <button type="button" class="btn-solid" id="profit-run-btn" style="min-height:38px;padding:0.35rem 1rem;font-size:0.7rem">Run Report</button>
+              </div>
+            </div>
+
+            <div class="admin-stats" style="margin-bottom:1rem">
+              <div class="admin-stat"><p class="admin-stat-label">Bills</p><p class="admin-stat-value" id="pr-bills">0</p></div>
+              <div class="admin-stat"><p class="admin-stat-label">Net Revenue</p><p class="admin-stat-value" style="font-size:1.35rem" id="pr-net-rev" dir="ltr">QAR 0.00</p></div>
+              <div class="admin-stat"><p class="admin-stat-label">Gross Profit</p><p class="admin-stat-value" style="font-size:1.35rem" id="pr-gross-profit" dir="ltr">QAR 0.00</p></div>
+              <div class="admin-stat"><p class="admin-stat-label">Net Profit</p><p class="admin-stat-value" style="font-size:1.35rem" id="pr-net-profit" dir="ltr">QAR 0.00</p></div>
+            </div>
+
+            <div class="admin-kv-list" style="max-width:520px">
+              <div class="admin-kv-row"><span>Gross sales (net of discounts)</span><strong id="pr-gross" dir="ltr">QAR 0.00</strong></div>
+              <div class="admin-kv-row"><span>Less refunds</span><strong id="pr-refunds" dir="ltr">QAR 0.00</strong></div>
+              <div class="admin-kv-row"><span>Cost of goods sold (COGS)</span><strong id="pr-cogs" dir="ltr">QAR 0.00</strong></div>
+              <div class="admin-kv-row"><span>Operating expenses</span><strong id="pr-expenses" dir="ltr">QAR 0.00</strong></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PHYSICAL SHOP 8: Staff & Roles (#staff, Owner only) -->
+        <section class="admin-view" data-view="staff" hidden>
+          <div class="admin-card">
+            <h2>Assign Role &amp; Discount Limit</h2>
+            <p class="admin-card-lead">Create Auth users first in Supabase Dashboard &rarr; Authentication &rarr; Users, then paste their User ID below. Roles and discount limits are enforced strictly in Postgres RLS/RPCs.</p>
+            <form id="staff-form">
+              <div class="field-grid field-grid--2">
+                <div class="field">
+                  <label for="st-uid">Supabase User ID (UUID)</label>
+                  <input id="st-uid" name="user_id" required placeholder="uuid">
+                </div>
+                <div class="field">
+                  <label for="st-name">Display name</label>
+                  <input id="st-name" name="display_name" required placeholder="e.g. Front Counter Cashier">
+                </div>
+                <div class="field">
+                  <label for="st-role">Role</label>
+                  <select id="st-role" name="role">
+                    <option value="cashier">Cashier (billing &amp; returns only)</option>
+                    <option value="manager">Manager (materials &amp; production)</option>
+                    <option value="owner">Owner (full access)</option>
+                  </select>
+                </div>
+                <div class="field" style="justify-content:center">
+                  <label class="admin-check"><input type="checkbox" name="can_view_costs"><span>Can view costs, suppliers &amp; purchases (manager)</span></label>
+                </div>
+                <div class="field">
+                  <label for="st-pct">Max discount % (cashier)</label>
+                  <input id="st-pct" name="max_discount_pct" type="number" min="0" max="100" step="0.01" value="10">
+                </div>
+                <div class="field">
+                  <label for="st-qar">Max discount QAR (cashier)</label>
+                  <input id="st-qar" name="max_discount_qar" type="number" min="0" step="0.01" value="50.00">
+                </div>
+                <div class="field" style="justify-content:center">
+                  <label class="admin-check"><input type="checkbox" name="active" checked><span>Active staff account</span></label>
+                </div>
+              </div>
+              <div class="admin-form-actions">
+                <button type="submit" class="btn-solid">Save staff profile</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="admin-card admin-card--plain">
+            <h2>Staff Accounts</h2>
+            <div class="admin-scroll">
+              <table class="admin-table" id="staff-table"></table>
+            </div>
+          </div>
+        </section>
+        <!-- PURCHASES & PRODUCTION 1: Suppliers (#suppliers) -->
+        <section class="admin-view" data-view="suppliers" hidden>
+          <div class="admin-stats">
+            <div class="admin-stat"><p class="admin-stat-label">Active Suppliers</p><p class="admin-stat-value" id="pp-sup-stat-count">0</p></div>
+            <div class="admin-stat"><p class="admin-stat-label">Total Purchased</p><p class="admin-stat-value admin-stat-value--money" id="pp-sup-stat-bought" dir="ltr">QAR 0.00</p></div>
+            <div class="admin-stat"><p class="admin-stat-label">Total Paid</p><p class="admin-stat-value admin-stat-value--money" id="pp-sup-stat-paid" dir="ltr">QAR 0.00</p></div>
+            <div class="admin-stat"><p class="admin-stat-label">Total Owed</p><p class="admin-stat-value admin-stat-value--money" id="pp-sup-stat-owed" dir="ltr">QAR 0.00</p></div>
+          </div>
+          <div class="admin-card">
+            <div class="admin-toolbar">
+              <label class="sr-only" for="pp-sup-search">Search suppliers</label>
+              <input type="search" id="pp-sup-search" class="admin-search-input" placeholder="Search supplier, contact, or phone…">
+              <button type="button" class="btn-solid" id="pp-add-sup-btn" style="min-height:38px;padding:0.35rem 1rem;font-size:0.72rem">+ Add Supplier</button>
+            </div>
+            <div class="admin-scroll">
+              <table class="admin-table" id="pp-sup-table"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PURCHASES & PRODUCTION 2: Materials & Stock Log (#materials) -->
+        <section class="admin-view" data-view="materials" hidden>
+          <div class="admin-card">
+            <div class="admin-toolbar">
+              <div class="admin-filter-pills" id="pp-mat-filters" role="group" aria-label="Filter materials">
+                <button type="button" class="admin-pill-btn" data-mat-filter="" aria-pressed="true">All</button>
+                <button type="button" class="admin-pill-btn" data-mat-filter="cloth" aria-pressed="false">Cloth</button>
+                <button type="button" class="admin-pill-btn" data-mat-filter="crystals" aria-pressed="false">Crystals</button>
+                <button type="button" class="admin-pill-btn" data-mat-filter="accessories" aria-pressed="false">Accessories</button>
+                <button type="button" class="admin-pill-btn" data-mat-filter="low" aria-pressed="false">Low Stock</button>
+              </div>
+              <button type="button" class="btn-solid" id="pp-add-mat-btn" style="min-height:38px;padding:0.35rem 1rem;font-size:0.72rem">+ Add Material</button>
+            </div>
+            <div class="admin-scroll">
+              <table class="admin-table" id="pp-mat-table"></table>
+            </div>
+          </div>
+          <div class="admin-card admin-card--plain">
+            <h2>Material Stock Movement Log</h2>
+            <p class="admin-card-lead">Immutable audit log of opening stock, purchases, production usage, waste, returns from cancelled orders, and adjustments.</p>
+            <div class="admin-scroll">
+              <table class="admin-table" id="pp-mat-mov-table"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PURCHASES & PRODUCTION 3: Purchases (#purchases) -->
+        <section class="admin-view" data-view="purchases" hidden>
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <div>
+                <h2>Purchases</h2>
+                <p class="admin-card-lead" style="margin-bottom:0">Supplier POs, partial/full payments &amp; private invoice uploads. Kept separate from shop Expenses / Daily Cash.</p>
+              </div>
+              <button type="button" class="btn-solid" id="pp-add-po-btn" data-net-req="1" style="min-height:38px;padding:0.35rem 1rem;font-size:0.72rem">+ New Purchase</button>
+            </div>
+            <div class="admin-scroll">
+              <table class="admin-table" id="pp-po-table"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PURCHASES & PRODUCTION 4: Production Orders (#production) -->
+        <section class="admin-view" data-view="production" hidden>
+          <div class="admin-card">
+            <div class="admin-toolbar">
+              <div class="admin-filter-pills" id="pp-prd-filters" role="group" aria-label="Filter production orders">
+                <button type="button" class="admin-pill-btn" data-prd-filter="" aria-pressed="true">All</button>
+                <button type="button" class="admin-pill-btn" data-prd-filter="planned" aria-pressed="false">Planned</button>
+                <button type="button" class="admin-pill-btn" data-prd-filter="cutting" aria-pressed="false">Cutting</button>
+                <button type="button" class="admin-pill-btn" data-prd-filter="stitching" aria-pressed="false">Stitching</button>
+                <button type="button" class="admin-pill-btn" data-prd-filter="finishing" aria-pressed="false">Finishing</button>
+                <button type="button" class="admin-pill-btn" data-prd-filter="completed" aria-pressed="false">Completed</button>
+                <button type="button" class="admin-pill-btn" data-prd-filter="cancelled" aria-pressed="false">Cancelled</button>
+              </div>
+              <button type="button" class="btn-solid" id="pp-add-prd-btn" data-net-req="1" style="min-height:38px;padding:0.35rem 1rem;font-size:0.72rem">+ New Production Order</button>
+            </div>
+            <div class="admin-scroll">
+              <table class="admin-table" id="pp-prd-table"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PURCHASES & PRODUCTION 5: Production Costs & Margins (#production-costs) -->
+        <section class="admin-view" data-view="production-costs" hidden>
+          <div class="admin-stats">
+            <div class="admin-stat"><p class="admin-stat-label">Units Produced</p><p class="admin-stat-value" id="pp-cost-stat-units">0</p></div>
+            <div class="admin-stat"><p class="admin-stat-label">Avg Unit Cost</p><p class="admin-stat-value admin-stat-value--money" id="pp-cost-stat-avg" dir="ltr">QAR 0.00</p></div>
+            <div class="admin-stat"><p class="admin-stat-label">Avg Margin / Dress</p><p class="admin-stat-value admin-stat-value--money" id="pp-cost-stat-margin" dir="ltr">QAR 0.00</p></div>
+            <div class="admin-stat"><p class="admin-stat-label">Avg Margin %</p><p class="admin-stat-value admin-stat-value--money" id="pp-cost-stat-pct" dir="ltr">0.0%</p></div>
+          </div>
+          <div class="admin-card">
+            <h2>Frozen Cost per Dress &amp; Margin</h2>
+            <p class="admin-card-lead">Locked at completion time (materials + labour + other). Older batches never change when future material prices change.</p>
+            <div class="admin-scroll">
+              <table class="admin-table" id="pp-costs-table"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- EMPLOYEES / HR MODULE -->
+        <section class="admin-view" data-view="my-attendance" hidden>
+          <div class="admin-card">
+            <div class="hr-clock-panel">
+              <div>
+                <p class="admin-stat-label">Asia/Qatar Time</p>
+                <p class="hr-clock-time" id="hr-live-time" dir="ltr">--:--:--</p>
+                <p id="hr-clock-state" style="margin:0.35rem 0 0;font-size:0.84rem;color:var(--ink-muted)" aria-live="polite">Checking shift status…</p>
+              </div>
+              <div class="hr-clock-actions">
+                <label class="sr-only" for="hr-clock-note">Shift note (optional)</label>
+                <input id="hr-clock-note" type="text" maxlength="300" placeholder="Optional shift note">
+                <button type="button" class="btn-solid" id="hr-clock-btn" data-mode="in">Clock in</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-card admin-card--plain">
+            <div class="admin-card-head">
+              <div>
+                <h2>My Attendance History</h2>
+                <p class="admin-card-lead" style="margin-bottom:0">Corrections require manager or owner approval.</p>
+              </div>
+              <button type="button" class="btn-outline" id="hr-corr-new-btn" style="min-height:38px;padding:0.3rem 0.9rem;font-size:0.72rem">Report missed shift</button>
+            </div>
+            <div class="admin-scroll"><table class="admin-table" id="hr-my-att-table"></table></div>
+          </div>
+
+          <div class="admin-card admin-card--plain">
+            <h2>My Correction Requests</h2>
+            <div class="admin-scroll"><table class="admin-table" id="hr-my-corr-table"></table></div>
+          </div>
+        </section>
+
+        <section class="admin-view" data-view="my-leave" hidden>
+          <div class="admin-card admin-card--plain">
+            <h2>My Leave Balances</h2>
+            <p class="admin-card-lead">Balances are configured directly by the owner.</p>
+            <div class="admin-scroll"><table class="admin-table" id="hr-my-bal-table"></table></div>
+          </div>
+
+          <div class="admin-card">
+            <h2>Request Leave</h2>
+            <form id="hr-lr-form">
+              <div class="field-grid field-grid--2">
+                <div class="field"><label for="hr-lr-type">Leave type</label><select id="hr-lr-type" name="leave_type_id" required></select></div>
+                <div class="field"><label for="hr-lr-days">Days requested</label><input id="hr-lr-days" name="days_requested" type="number" min="0.5" step="0.5" required placeholder="e.g. 2"></div>
+                <div class="field"><label for="hr-lr-start">Start date</label><input id="hr-lr-start" name="start_date" type="date" required></div>
+                <div class="field"><label for="hr-lr-end">End date</label><input id="hr-lr-end" name="end_date" type="date" required></div>
+              </div>
+              <div class="field" style="margin-top:0.8rem"><label for="hr-lr-reason">Reason</label><input id="hr-lr-reason" name="reason" maxlength="400" placeholder="Optional note for your manager"></div>
+              <div class="admin-form-actions"><button type="submit" class="btn-solid">Submit leave request</button></div>
+            </form>
+          </div>
+
+          <div class="admin-card admin-card--plain">
+            <h2>My Leave Requests</h2>
+            <div class="admin-scroll"><table class="admin-table" id="hr-my-leave-table"></table></div>
+          </div>
+        </section>
+
+        <section class="admin-view" data-view="employees" hidden>
+          <div class="admin-stats admin-stats--3">
+            <div class="admin-stat"><p class="admin-stat-label">Active Staff</p><p class="admin-stat-value" id="hr-emp-stat-active">0</p></div>
+            <div class="admin-stat"><p class="admin-stat-label">Disabled / Left</p><p class="admin-stat-value" id="hr-emp-stat-left">0</p></div>
+            <div class="admin-stat"><p class="admin-stat-label">Total Profiles</p><p class="admin-stat-value" id="hr-emp-stat-total">0</p></div>
+          </div>
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <div>
+                <h2>Employees &amp; Roles</h2>
+                <p class="admin-card-lead" style="margin-bottom:0">Create individual Auth logins in Supabase Dashboard &rarr; Authentication &rarr; Users. <strong>Do not store ID numbers or bank account numbers here.</strong></p>
+              </div>
+              <button type="button" class="btn-solid" id="hr-add-emp-btn" style="min-height:38px;padding:0.35rem 1rem;font-size:0.72rem">+ Add employee</button>
+            </div>
+            <div class="admin-scroll"><table class="admin-table" id="hr-emp-table"></table></div>
+          </div>
+        </section>
+
+        <section class="admin-view" data-view="attendance" hidden>
+          <div class="admin-card">
+            <h2>Pending Attendance Corrections</h2>
+            <p class="admin-card-lead">Managers cannot approve their own corrections.</p>
+            <div class="admin-scroll"><table class="admin-table" id="hr-corr-queue"></table></div>
+          </div>
+          <div class="admin-card admin-card--plain">
+            <h2>Team Attendance Log</h2>
+            <div class="admin-scroll"><table class="admin-table" id="hr-team-att-table"></table></div>
+          </div>
+        </section>
+
+        <section class="admin-view" data-view="leave" hidden>
+          <div class="admin-filter-pills" role="tablist" aria-label="Leave management sections">
+            <button type="button" class="admin-pill-btn" data-hr-leave-tab="requests" aria-pressed="true">Requests</button>
+            <button type="button" class="admin-pill-btn" data-hr-leave-tab="setup" aria-pressed="false" data-owner-only="1">Types &amp; Balances</button>
+          </div>
+          <div data-hr-leave-panel="requests" class="admin-card">
+            <h2>Leave Requests</h2>
+            <p class="admin-card-lead">Approving deducts exact days requested from the employee's balance.</p>
+            <div class="admin-scroll"><table class="admin-table" id="hr-leave-req-table"></table></div>
+          </div>
+          <div data-hr-leave-panel="setup" hidden style="display:flex;flex-direction:column;gap:1.15rem">
+            <div class="admin-card">
+              <h2>Add Leave Type</h2>
+              <form id="hr-lt-form">
+                <div class="field-grid field-grid--2">
+                  <div class="field"><label for="lt-name">Leave type name</label><input id="lt-name" name="name" required maxlength="60" placeholder="e.g. Annual, Sick, Emergency"></div>
+                  <div class="field" style="justify-content:center"><label class="admin-check"><input type="checkbox" name="paid" checked><span>Paid leave</span></label></div>
+                </div>
+                <div class="admin-form-actions"><button type="submit" class="btn-solid">Add leave type</button></div>
+              </form>
+              <div class="admin-scroll" style="margin-top:1rem"><table class="admin-table" id="hr-lt-table"></table></div>
+            </div>
+            <div class="admin-card admin-card--plain">
+              <h2>Set Employee Leave Balance</h2>
+              <form id="hr-bal-form">
+                <div class="field-grid field-grid--2">
+                  <div class="field"><label for="hr-bal-emp">Employee</label><select id="hr-bal-emp" name="user_id" required></select></div>
+                  <div class="field"><label for="hr-bal-type">Leave type</label><select id="hr-bal-type" name="leave_type_id" required></select></div>
+                  <div class="field"><label for="hr-bal-year">Year</label><input id="hr-bal-year" name="year" type="number" min="2020" max="2100" required></div>
+                  <div class="field"><label for="hr-bal-days">Entitled days</label><input id="hr-bal-days" name="entitled_days" type="number" min="0" step="0.5" required></div>
+                </div>
+                <div class="admin-form-actions"><button type="submit" class="btn-solid">Save balance</button></div>
+              </form>
+              <div class="admin-scroll" style="margin-top:1rem"><table class="admin-table" id="hr-bal-table"></table></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="admin-view" data-view="salaries" hidden>
+          <div class="admin-stats admin-stats--3">
+            <div class="admin-stat"><p class="admin-stat-label">Total Net Payroll</p><p class="admin-stat-value admin-stat-value--money" id="hr-sal-stat-total" dir="ltr">QAR 0.00</p></div>
+            <div class="admin-stat"><p class="admin-stat-label">Paid Out</p><p class="admin-stat-value admin-stat-value--money" id="hr-sal-stat-paid" dir="ltr">QAR 0.00</p></div>
+            <div class="admin-stat"><p class="admin-stat-label">Open Advances</p><p class="admin-stat-value admin-stat-value--money" id="hr-sal-stat-adv" dir="ltr">QAR 0.00</p></div>
+          </div>
+          <div class="admin-filter-pills" role="tablist" aria-label="Payroll sections">
+            <button type="button" class="admin-pill-btn" data-hr-sal-tab="records" aria-pressed="true">Salary Records</button>
+            <button type="button" class="admin-pill-btn" data-hr-sal-tab="advances" aria-pressed="false">Advances</button>
+          </div>
+          <div data-hr-sal-panel="records" class="admin-card">
+            <div class="admin-card-head">
+              <div>
+                <h2>Salary Records (Owner Only)</h2>
+                <p class="admin-card-lead" style="margin-bottom:0">Manual QAR amounts only (no tax or statutory formulas). Kept separate from Expenses / Daily Cash. <strong>Do not store bank account numbers.</strong></p>
+              </div>
+              <button type="button" class="btn-solid" id="hr-add-sal-btn" style="min-height:38px;padding:0.35rem 1rem;font-size:0.72rem">+ Add salary record</button>
+            </div>
+            <div class="admin-scroll"><table class="admin-table" id="hr-sal-table"></table></div>
+          </div>
+          <div data-hr-sal-panel="advances" hidden class="admin-card">
+            <h2>Record Salary Advance</h2>
+            <form id="hr-adv-form">
+              <div class="field-grid field-grid--2">
+                <div class="field"><label for="hr-adv-emp">Employee</label><select id="hr-adv-emp" name="user_id" required></select></div>
+                <div class="field"><label for="hr-adv-date">Advance date</label><input id="hr-adv-date" name="advance_date" type="date" required></div>
+                <div class="field"><label for="hr-adv-amt">Amount (QAR)</label><input id="hr-adv-amt" name="amount" type="number" min="0.01" step="0.01" required></div>
+                <div class="field"><label for="hr-adv-method">Method</label><select id="hr-adv-method" name="payment_method"><option value="cash">Cash</option><option value="card">Card</option><option value="bank_transfer">Bank transfer</option></select></div>
+              </div>
+              <div class="field" style="margin-top:0.8rem"><label for="hr-adv-note">Note (optional)</label><input id="hr-adv-note" name="note" maxlength="300"></div>
+              <div class="admin-form-actions"><button type="submit" class="btn-solid">Save advance</button></div>
+            </form>
+            <div class="admin-scroll" style="margin-top:1.15rem"><table class="admin-table" id="hr-adv-table"></table></div>
+          </div>
+        </section>
+
+        <section class="admin-view" data-view="hr-audit" hidden>
+          <div class="admin-card">
+            <div class="admin-toolbar">
+              <div class="admin-filter-pills" id="hr-audit-filters" role="group" aria-label="Filter HR audit log">
+                <button type="button" class="admin-pill-btn" data-audit-filter="" aria-pressed="true">All</button>
+                <button type="button" class="admin-pill-btn" data-audit-filter="role" aria-pressed="false">Roles</button>
+                <button type="button" class="admin-pill-btn" data-audit-filter="attendance" aria-pressed="false">Attendance</button>
+                <button type="button" class="admin-pill-btn" data-audit-filter="leave" aria-pressed="false">Leave</button>
+                <button type="button" class="admin-pill-btn" data-audit-filter="salary" aria-pressed="false">Salaries</button>
+                <button type="button" class="admin-pill-btn" data-audit-filter="advance" aria-pressed="false">Advances</button>
+              </div>
+            </div>
+            <div class="admin-scroll"><table class="admin-table" id="hr-audit-table"></table></div>
+          </div>
+        </section>
+
+        <!-- CRM: Customers, Purchase History, WhatsApp Enquiries & Follow-ups (#crm, Owner only) -->
+        <section class="admin-view" data-view="crm" hidden>
+          <div class="admin-filter-pills" role="tablist" aria-label="CRM sections">
+            <button type="button" class="admin-pill-btn" data-crm-tab="customers" aria-pressed="true">Customers</button>
+            <button type="button" class="admin-pill-btn" data-crm-tab="enquiries" aria-pressed="false">WhatsApp Enquiries</button>
+            <button type="button" class="admin-pill-btn" data-crm-tab="followups" aria-pressed="false">Follow-ups</button>
+          </div>
+
+          <!-- CRM Panel 1: Customers -->
+          <div data-crm-panel="customers" style="display:flex;flex-direction:column;gap:1.15rem">
+            <div class="admin-stats">
+              <div class="admin-stat"><p class="admin-stat-label">Customers</p><p class="admin-stat-value" id="crm-stat-total">0</p></div>
+              <div class="admin-stat"><p class="admin-stat-label">Net Spent</p><p class="admin-stat-value admin-stat-value--money" id="crm-stat-spent" dir="ltr">QAR 0.00</p></div>
+              <div class="admin-stat"><p class="admin-stat-label">VIP Tagged</p><p class="admin-stat-value" id="crm-stat-vip">0</p></div>
+              <div class="admin-stat"><p class="admin-stat-label">WhatsApp Opt-in</p><p class="admin-stat-value" id="crm-stat-optin">0</p></div>
+            </div>
+
+            <div class="admin-card">
+              <div class="admin-toolbar">
+                <label class="sr-only" for="crm-cust-search">Search customers</label>
+                <input type="search" id="crm-cust-search" class="admin-search-input" placeholder="Search name, phone, size, or tag…">
+                <button type="button" class="btn-solid" id="crm-add-cust-btn" style="min-height:38px;padding:0.35rem 1rem;font-size:0.72rem">+ Add Customer</button>
+              </div>
+              <div class="admin-scroll">
+                <table class="admin-table" id="crm-cust-table"></table>
+              </div>
+            </div>
+          </div>
+
+          <!-- CRM Panel 2: WhatsApp Enquiries -->
+          <div data-crm-panel="enquiries" hidden>
+            <div class="admin-card">
+              <div class="admin-toolbar">
+                <div class="admin-filter-pills" id="crm-enq-filters" role="group" aria-label="Filter enquiries">
+                  <button type="button" class="admin-pill-btn" data-enq-filter="" aria-pressed="true">All</button>
+                  <button type="button" class="admin-pill-btn" data-enq-filter="new" aria-pressed="false">New</button>
+                  <button type="button" class="admin-pill-btn" data-enq-filter="replied" aria-pressed="false">Replied</button>
+                  <button type="button" class="admin-pill-btn" data-enq-filter="converted" aria-pressed="false">Converted</button>
+                  <button type="button" class="admin-pill-btn" data-enq-filter="closed" aria-pressed="false">Closed</button>
+                </div>
+                <button type="button" class="btn-solid" id="crm-add-enq-btn" style="min-height:38px;padding:0.35rem 1rem;font-size:0.72rem">+ Log Enquiry</button>
+              </div>
+              <div class="admin-scroll">
+                <table class="admin-table" id="crm-enq-table"></table>
+              </div>
+            </div>
+          </div>
+
+          <!-- CRM Panel 3: Follow-ups -->
+          <div data-crm-panel="followups" hidden>
+            <div class="admin-card">
+              <div class="admin-toolbar">
+                <div class="admin-filter-pills" id="crm-fu-filters" role="group" aria-label="Filter follow-ups">
+                  <button type="button" class="admin-pill-btn" data-fu-filter="due" aria-pressed="true">Due / Overdue</button>
+                  <button type="button" class="admin-pill-btn" data-fu-filter="overdue" aria-pressed="false">Overdue Only</button>
+                  <button type="button" class="admin-pill-btn" data-fu-filter="upcoming" aria-pressed="false">Upcoming</button>
+                  <button type="button" class="admin-pill-btn" data-fu-filter="done" aria-pressed="false">Done</button>
+                </div>
+              </div>
+              <div class="admin-scroll">
+                <table class="admin-table" id="crm-fu-table"></table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Receipt Preview & Print Modal -->
+  <dialog class="atelier-dialog" id="receipt-dlg" style="width:min(640px,95vw)">
+    <div class="dialog-head">
+      <h3 class="dialog-title">Receipt Preview &amp; Print</h3>
+      <button type="button" class="dialog-close" id="rc-close-btn" aria-label="Close">&times;</button>
+    </div>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-block:0.85rem">
+      <select id="rc-format" style="min-height:38px;padding:0.3rem 0.6rem;border:1px solid var(--line-strong)">
+        <option value="80mm">80mm Thermal</option>
+        <option value="a4">A4 Invoice</option>
+      </select>
+      <select id="rc-lang" style="min-height:38px;padding:0.3rem 0.6rem;border:1px solid var(--line-strong)">
+        <option value="bilingual">English + Arabic</option>
+        <option value="en">English only</option>
+        <option value="ar">Arabic only</option>
+      </select>
+      <button type="button" class="btn-solid" id="rc-print-btn" style="min-height:38px;padding:0.35rem 1.2rem;font-size:0.74rem">Print Receipt</button>
+    </div>
+    <div id="rc-preview" style="border:1px solid var(--line);padding:0.75rem;background:var(--bg-soft);overflow-x:auto"></div>
+  </dialog>
+
+  <!-- Return / Exchange Modal -->
+  <dialog class="atelier-dialog" id="return-dlg" style="width:min(680px,95vw)">
+    <form id="return-form">
+      <div class="dialog-head">
+        <h3 class="dialog-title" id="ret-heading">Return / Exchange</h3>
+        <button type="button" class="dialog-close" id="ret-close-btn" aria-label="Close">&times;</button>
+      </div>
+      <div class="admin-scroll" style="margin-top:0.85rem">
+        <table class="admin-table">
+          <thead><tr><th>Item</th><th>Sold / Returned</th><th>Return Qty</th><th>Condition</th></tr></thead>
+          <tbody id="ret-lines"></tbody>
+        </table>
+      </div>
+      <div class="field-grid field-grid--2" style="margin-top:1rem">
+        <div class="field">
+          <label for="ret-method">Refund / net payment method</label>
+          <select id="ret-method"><option value="cash">Cash</option><option value="card">Card</option></select>
+        </div>
+        <div class="field">
+          <label for="ret-exchange-var">Exchange for (optional)</label>
+          <select id="ret-exchange-var"><option value="">None (refund only)</option></select>
+        </div>
+      </div>
+      <div class="field" style="margin-top:0.85rem">
+        <label for="ret-reason">Reason (required)</label>
+        <input id="ret-reason" required maxlength="300" placeholder="e.g. Size exchange or seam defect">
+      </div>
+      <div class="dialog-actions">
+        <button type="submit" class="btn-solid" data-net-req="1">Process Return / Exchange</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Stock Adjustment Modal -->
+  <dialog class="atelier-dialog" id="stock-dlg">
+    <form id="stock-form">
+      <input type="hidden" id="stk-variant-id">
+      <div class="dialog-head">
+        <div>
+          <h3 class="dialog-title" id="stk-heading">Adjust Stock</h3>
+          <p id="stk-current" style="margin:0.2rem 0 0;font-size:0.78rem;color:var(--ink-muted)"></p>
+        </div>
+        <button type="button" class="dialog-close" id="stk-close-btn" aria-label="Close">&times;</button>
+      </div>
+      <div class="field-grid field-grid--2" style="margin-top:1rem">
+        <div class="field">
+          <label for="stk-type">Movement type</label>
+          <select id="stk-type">
+            <option value="opening_stock">Opening stock (set exact count)</option>
+            <option value="new_stock">New stock received (+ qty)</option>
+            <option value="adjustment">Manual adjustment (+ or − qty)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="stk-qty">Quantity</label>
+          <input id="stk-qty" type="number" step="1" required>
+        </div>
+        <div class="field">
+          <label for="stk-cost">Unit cost QAR (Owner only, optional)</label>
+          <input id="stk-cost" type="number" min="0" step="0.01">
+        </div>
+        <div class="field">
+          <label for="stk-reason">Reason (required)</label>
+          <input id="stk-reason" required maxlength="300" placeholder="e.g. Initial count or batch delivery">
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button type="submit" class="btn-solid" data-net-req="1">Save Stock</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- CRM Customer Profile & Unified Purchase History Modal -->
+  <dialog class="atelier-dialog" id="crm-cust-dlg" style="width:min(860px,95vw)">
+    <div class="dialog-head">
+      <div>
+        <h3 class="dialog-title" id="crm-cust-dlg-title">Customer</h3>
+        <p id="crm-cust-summary" style="margin:0.2rem 0 0;font-size:0.78rem;color:var(--ink-muted)"></p>
+      </div>
+      <div style="display:flex;gap:0.5rem;align-items:center">
+        <a id="crm-cust-wa" class="btn-outline" href="https://wa.me/97431346654" target="_blank" rel="noopener noreferrer" style="min-height:36px;padding:0.3rem 0.85rem;font-size:0.7rem" hidden>WhatsApp</a>
+        <button type="button" class="dialog-close" id="crm-cust-close" aria-label="Close">&times;</button>
+      </div>
+    </div>
+
+    <form id="crm-cust-form" style="margin-top:1rem">
+      <input type="hidden" name="id">
+      <div class="field-grid field-grid--2">
+        <div class="field">
+          <label for="cc-name">Name</label>
+          <input id="cc-name" name="name" required maxlength="100">
+        </div>
+        <div class="field">
+          <label for="cc-phone">Phone / WhatsApp</label>
+          <input id="cc-phone" name="phone_display" type="tel" required dir="ltr" placeholder="+974 ...">
+        </div>
+        <div class="field">
+          <label for="cc-size">Preferred size (opt.)</label>
+          <input id="cc-size" name="preferred_size" maxlength="20" placeholder="e.g. M">
+        </div>
+        <div class="field">
+          <label for="cc-tags">Tags (comma-separated)</label>
+          <input id="cc-tags" name="tags" placeholder="e.g. VIP, Regular, Evening">
+        </div>
+      </div>
+      <div class="field" style="margin-top:0.8rem">
+        <label for="cc-notes">Notes</label>
+        <textarea id="cc-notes" name="notes" maxlength="600" placeholder="Style preferences or follow-up context"></textarea>
+      </div>
+      <label class="admin-check" style="margin-top:0.75rem">
+        <input type="checkbox" name="whatsapp_opt_in">
+        <span>Customer opted in to WhatsApp updates</span>
+      </label>
+      <div class="admin-form-actions">
+        <button type="submit" class="btn-solid">Save Customer</button>
+      </div>
+    </form>
+
+    <div id="crm-cust-history" hidden style="margin-top:1.5rem;padding-top:1.1rem;border-top:1px solid var(--line)">
+      <h4 style="margin:0 0 0.65rem;font-size:0.82rem;letter-spacing:0.1em;text-transform:uppercase">Unified Purchase &amp; Enquiry History</h4>
+      <div class="admin-scroll">
+        <table class="admin-table">
+          <thead><tr><th>Date</th><th>Source</th><th>Ref / Status</th><th>Details</th><th>Amount</th></tr></thead>
+          <tbody id="crm-cust-history-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- CRM Enquiry / Follow-up Modal -->
+  <dialog class="atelier-dialog" id="crm-enq-dlg" style="width:min(560px,95vw)">
+    <form id="crm-enq-form">
+      <input type="hidden" name="id">
+      <div class="dialog-head">
+        <h3 class="dialog-title" id="crm-enq-dlg-title">Log Enquiry / Follow-up</h3>
+        <button type="button" class="dialog-close" id="crm-enq-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="field-grid field-grid--2" style="margin-top:1rem">
+        <div class="field">
+          <label for="ce-name">Contact name</label>
+          <input id="ce-name" name="contact_name" required maxlength="100">
+        </div>
+        <div class="field">
+          <label for="ce-phone">Phone / WhatsApp</label>
+          <input id="ce-phone" name="phone_display" type="tel" dir="ltr" placeholder="+974 ...">
+        </div>
+        <div class="field">
+          <label for="ce-chan">Channel</label>
+          <select id="ce-chan" name="channel">
+            <option value="whatsapp">WhatsApp</option>
+            <option value="instagram">Instagram</option>
+            <option value="phone">Phone</option>
+            <option value="walk_in">Walk-in</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ce-status">Status</label>
+          <select id="ce-status" name="status">
+            <option value="new">New</option>
+            <option value="replied">Replied</option>
+            <option value="converted">Converted</option>
+            <option value="closed">Closed</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ce-subject">Dress / enquiry topic</label>
+          <input id="ce-subject" name="subject" required maxlength="160" placeholder="e.g. Silk Abaya size M availability">
+        </div>
+        <div class="field">
+          <label for="ce-fu">Follow-up date</label>
+          <input id="ce-fu" name="follow_up_date" type="date">
+        </div>
+      </div>
+      <div class="field" style="margin-top:0.85rem">
+        <label for="ce-notes">Notes</label>
+        <textarea id="ce-notes" name="notes" maxlength="600"></textarea>
+      </div>
+      <div class="dialog-actions">
+        <button type="submit" class="btn-solid">Save Enquiry</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Purchases & Production Modals -->
+  <dialog class="atelier-dialog" id="pp-sup-dlg" style="width:min(680px,95vw)">
+    <form id="pp-sup-form">
+      <input type="hidden" name="id">
+      <div class="dialog-head">
+        <h3 class="dialog-title" id="pp-sup-dlg-title">Add Supplier</h3>
+        <button type="button" class="dialog-close" id="pp-sup-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="field-grid field-grid--2" style="margin-top:1rem">
+        <div class="field"><label for="ps-name">Supplier name</label><input id="ps-name" name="name" required maxlength="120"></div>
+        <div class="field"><label for="ps-contact">Contact person</label><input id="ps-contact" name="contact_name" maxlength="100"></div>
+        <div class="field"><label for="ps-phone">Phone</label><input id="ps-phone" name="phone" dir="ltr" maxlength="30"></div>
+        <div class="field"><label for="ps-email">Email</label><input id="ps-email" name="email" type="email" maxlength="120"></div>
+        <div class="field"><label for="ps-addr">Address</label><input id="ps-addr" name="address" maxlength="240"></div>
+        <div class="field" style="justify-content:center"><label class="admin-check"><input type="checkbox" name="active" checked><span>Active supplier</span></label></div>
+      </div>
+      <div class="field" style="margin-top:0.8rem"><label for="ps-notes">Notes</label><textarea id="ps-notes" name="notes" maxlength="600"></textarea></div>
+      <div class="dialog-actions"><button type="submit" class="btn-solid">Save Supplier</button></div>
+    </form>
+    <div id="pp-sup-history" hidden style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--line)">
+      <h4 style="margin:0 0 0.5rem;font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase">Purchase History</h4>
+      <div class="admin-scroll"><table class="admin-table"><thead><tr><th>PO No</th><th>Date</th><th>Total</th><th>Status</th></tr></thead><tbody id="pp-sup-history-body"></tbody></table></div>
+    </div>
+  </dialog>
+
+  <dialog class="atelier-dialog" id="pp-pay-dlg" style="width:min(480px,95vw)">
+    <form id="pp-pay-form">
+      <input type="hidden" name="supplier_id">
+      <input type="hidden" name="purchase_id">
+      <div class="dialog-head">
+        <div>
+          <h3 class="dialog-title">Record Supplier Payment</h3>
+          <p id="pp-pay-sub" style="margin:0.2rem 0 0;font-size:0.78rem;color:var(--ink-muted)"></p>
+        </div>
+        <button type="button" class="dialog-close" id="pp-pay-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="field-grid field-grid--2" style="margin-top:1rem">
+        <div class="field"><label for="py-date">Payment date</label><input id="py-date" name="business_date" type="date" required></div>
+        <div class="field"><label for="py-amt">Amount (QAR)</label><input id="py-amt" name="amount" type="number" min="0.01" step="0.01" required></div>
+        <div class="field"><label for="py-method">Method</label><select id="py-method" name="payment_method"><option value="cash">Cash</option><option value="card">Card</option><option value="bank_transfer">Bank Transfer</option></select></div>
+        <div class="field"><label for="py-note">Note (opt.)</label><input id="py-note" name="note" maxlength="300"></div>
+      </div>
+      <div class="dialog-actions"><button type="submit" class="btn-solid" data-net-req="1">Record Payment</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="atelier-dialog" id="pp-mat-dlg" style="width:min(520px,95vw)">
+    <form id="pp-mat-form">
+      <input type="hidden" name="id">
+      <div class="dialog-head">
+        <h3 class="dialog-title" id="pp-mat-dlg-title">Add Material</h3>
+        <button type="button" class="dialog-close" id="pp-mat-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="field-grid field-grid--2" style="margin-top:1rem">
+        <div class="field"><label for="pm-name">Material name</label><input id="pm-name" name="name" required maxlength="120" placeholder="e.g. Champagne Silk"></div>
+        <div class="field"><label for="pm-cat">Category</label><select id="pm-cat" name="category"><option value="cloth">Cloth</option><option value="crystals">Crystals</option><option value="accessories">Accessories</option></select></div>
+        <div class="field"><label for="pm-unit">Unit</label><select id="pm-unit" name="unit"><option value="metre">Metre</option><option value="piece">Piece</option><option value="gram">Gram</option></select></div>
+        <div class="field"><label for="pm-alert">Low-stock alert level</label><input id="pm-alert" name="reorder_level" type="number" min="0" step="0.001" value="5"></div>
+      </div>
+      <div class="field" style="margin-top:0.8rem"><label for="pm-notes">Notes</label><input id="pm-notes" name="notes" maxlength="300"></div>
+      <div class="dialog-actions"><button type="submit" class="btn-solid">Save Material</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="atelier-dialog" id="pp-mat-stk-dlg" style="width:min(500px,95vw)">
+    <form id="pp-mat-stk-form">
+      <input type="hidden" name="material_id">
+      <div class="dialog-head">
+        <div>
+          <h3 class="dialog-title" id="pp-ms-title">Adjust Material Stock</h3>
+          <p id="pp-ms-current" style="margin:0.2rem 0 0;font-size:0.78rem;color:var(--ink-muted)"></p>
+        </div>
+        <button type="button" class="dialog-close" id="pp-ms-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="field-grid field-grid--2" style="margin-top:1rem">
+        <div class="field"><label for="ms-type">Type</label><select id="ms-type" name="movement_type"><option value="opening_stock">Opening stock (set exact)</option><option value="adjustment">Adjustment (+ or − qty)</option></select></div>
+        <div class="field"><label for="ms-qty">Quantity</label><input id="ms-qty" name="qty_delta" type="number" step="0.001" required></div>
+        <div class="field" id="pp-ms-cost-wrap"><label for="ms-cost">Unit cost QAR (opt.)</label><input id="ms-cost" name="unit_cost" type="number" min="0" step="0.0001"></div>
+        <div class="field"><label for="ms-reason">Reason (required)</label><input id="ms-reason" name="reason" required maxlength="300"></div>
+      </div>
+      <div class="dialog-actions"><button type="submit" class="btn-solid" data-net-req="1">Save Stock</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="atelier-dialog" id="pp-po-dlg" style="width:min(720px,95vw)">
+    <form id="pp-po-form">
+      <div class="dialog-head">
+        <h3 class="dialog-title">New Purchase</h3>
+        <button type="button" class="dialog-close" id="pp-po-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="field-grid field-grid--2" style="margin-top:1rem">
+        <div class="field"><label for="po-sup">Supplier</label><select id="po-sup" name="supplier_id" required></select></div>
+        <div class="field"><label for="po-date">Purchase date</label><input id="po-date" name="business_date" type="date" required></div>
+      </div>
+      <div style="margin-top:1rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
+          <span style="font-size:0.74rem;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.1em">Items Received</span>
+          <button type="button" class="btn-outline" id="pp-po-add-line" style="min-height:32px;padding:0.2rem 0.7rem;font-size:0.7rem">+ Add Line</button>
+        </div>
+        <div id="pp-po-lines"></div>
+        <p style="margin:0.5rem 0 0;font-size:0.86rem">Total: <strong id="pp-po-calc-total" dir="ltr">QAR 0.00</strong></p>
+      </div>
+      <div class="field-grid field-grid--2" style="margin-top:1rem">
+        <div class="field"><label for="po-pay">Initial payment (QAR, 0 for unpaid)</label><input id="po-pay" name="initial_payment" type="number" min="0" step="0.01" value="0.00"></div>
+        <div class="field"><label for="po-method">Payment method</label><select id="po-method" name="payment_method"><option value="cash">Cash</option><option value="card">Card</option><option value="bank_transfer">Bank Transfer</option></select></div>
+        <div class="field"><label for="po-inv">Invoice photo / PDF (private, max 5 MB)</label><input id="po-inv" name="invoice" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
+        <div class="field"><label for="po-notes">Notes (opt.)</label><input id="po-notes" name="notes" maxlength="400"></div>
+      </div>
+      <div class="dialog-actions"><button type="submit" class="btn-solid" data-net-req="1">Save Purchase</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="atelier-dialog" id="pp-po-cancel-dlg" style="width:min(460px,95vw)">
+    <form id="pp-po-cancel-form">
+      <input type="hidden" name="purchase_id">
+      <div class="dialog-head">
+        <div>
+          <h3 class="dialog-title">Cancel Purchase</h3>
+          <p id="pp-po-cancel-sub" style="margin:0.2rem 0 0;font-size:0.78rem;color:var(--ink-muted)"></p>
+        </div>
+        <button type="button" class="dialog-close" id="pp-po-cancel-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="field" style="margin-top:1rem"><label for="poc-reason">Cancellation reason (required)</label><input id="poc-reason" name="reason" required maxlength="300"></div>
+      <div class="dialog-actions"><button type="submit" class="btn-solid" data-net-req="1">Confirm Cancel</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="atelier-dialog" id="pp-prd-dlg" style="width:min(720px,95vw)">
+    <form id="pp-prd-form">
+      <div class="dialog-head">
+        <h3 class="dialog-title">New Production Order</h3>
+        <button type="button" class="dialog-close" id="pp-prd-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="field-grid field-grid--2" style="margin-top:1rem">
+        <div class="field"><label for="pp-prd-product">Dress design</label><select id="pp-prd-product" name="product_id" required></select></div>
+        <div class="field"><label for="prd-worker">Assigned worker</label><input id="prd-worker" name="assigned_worker" maxlength="100" placeholder="e.g. Atelier Team A"></div>
+        <div class="field"><label for="prd-due">Due date</label><input id="prd-due" name="due_date" type="date"></div>
+        <div class="field"><label for="prd-notes">Notes (opt.)</label><input id="prd-notes" name="notes" maxlength="500"></div>
+      </div>
+      <div style="margin-top:1rem">
+        <p style="margin:0 0 0.45rem;font-size:0.74rem;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.1em">Quantity per Size</p>
+        <div class="field-grid field-grid--2" id="pp-prd-sizes"></div>
+      </div>
+      <div style="margin-top:1rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem">
+          <span style="font-size:0.74rem;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.1em">Planned Materials Needed</span>
+          <button type="button" class="btn-outline" id="pp-prd-add-mat" style="min-height:32px;padding:0.2rem 0.7rem;font-size:0.7rem">+ Add Material</button>
+        </div>
+        <div id="pp-prd-mats"></div>
+      </div>
+      <div class="field-grid field-grid--2" id="pp-prd-cost-wrap" style="margin-top:1rem">
+        <div class="field"><label for="prd-lab">Planned labour cost total (QAR)</label><input id="prd-lab" name="planned_labour_cost" type="number" min="0" step="0.01" value="0.00"></div>
+        <div class="field"><label for="prd-oth">Planned other cost total (QAR)</label><input id="prd-oth" name="planned_other_cost" type="number" min="0" step="0.01" value="0.00"></div>
+      </div>
+      <div class="dialog-actions"><button type="submit" class="btn-solid" data-net-req="1">Create Production Order</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="atelier-dialog" id="pp-prd-detail-dlg" style="width:min(860px,95vw)">
+    <div class="dialog-head">
+      <div>
+        <h3 class="dialog-title" id="pp-pd-title">Production Order</h3>
+        <p id="pp-pd-meta" style="margin:0.2rem 0 0;font-size:0.78rem;color:var(--ink-muted)"></p>
+      </div>
+      <button type="button" class="dialog-close" id="pp-pd-close" aria-label="Close">&times;</button>
+    </div>
+
+    <div style="display:flex;gap:0.65rem;flex-wrap:wrap;align-items:center;margin-top:1rem">
+      <label class="sr-only" for="pp-pd-stage">Stage</label>
+      <select id="pp-pd-stage" style="min-height:38px;padding:0.35rem 0.65rem;border:1px solid var(--line-strong);background:var(--bg)">
+        <option value="planned">Planned</option>
+        <option value="cutting">Cutting</option>
+        <option value="stitching">Stitching</option>
+        <option value="finishing">Finishing</option>
+      </select>
+      <button type="button" class="btn-outline" id="pp-pd-stage-btn" style="min-height:38px;padding:0.3rem 0.9rem;font-size:0.72rem">Update Stage</button>
+    </div>
+
+    <div style="margin-top:1.15rem;padding-top:1rem;border-top:1px solid var(--line)">
+      <h4 style="margin:0 0 0.5rem;font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase">Planned Materials</h4>
+      <div class="admin-scroll"><table class="admin-table"><thead><tr><th>Material</th><th>Planned</th><th>Available</th></tr></thead><tbody id="pp-pd-plan-body"></tbody></table></div>
+    </div>
+
+    <form id="pp-pd-log-form" style="margin-top:1.15rem;padding-top:1rem;border-top:1px solid var(--line)">
+      <h4 style="margin:0 0 0.6rem;font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase">Log Materials Used &amp; Wasted</h4>
+      <div class="field-grid field-grid--2">
+        <div class="field"><label for="pp-pd-log-mat">Material</label><select id="pp-pd-log-mat" name="material_id" required></select></div>
+        <div class="field"><label for="pd-log-note">Note (opt.)</label><input id="pd-log-note" name="note" maxlength="260" placeholder="Cutting batch 1"></div>
+        <div class="field"><label for="pd-log-used">Qty Used</label><input id="pd-log-used" name="qty_used" type="number" min="0" step="0.001" value="0"></div>
+        <div class="field"><label for="pd-log-waste">Qty Wasted</label><input id="pd-log-waste" name="qty_wasted" type="number" min="0" step="0.001" value="0"></div>
+      </div>
+      <div class="admin-form-actions"><button type="submit" class="btn-solid" data-net-req="1">Log Materials</button></div>
+    </form>
+
+    <div style="margin-top:1rem">
+      <div class="admin-scroll"><table class="admin-table" id="pp-pd-logs-table"></table></div>
+    </div>
+
+    <form id="pp-pd-comp-form" style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--line)">
+      <h4 style="margin:0 0 0.6rem;font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase">Complete Dresses (Partial or Full)</h4>
+      <div class="field-grid field-grid--2" id="pp-pd-comp-lines"></div>
+      <div class="field-grid field-grid--2" id="pp-pd-comp-costs" style="margin-top:0.8rem">
+        <div class="field"><label for="pd-comp-lab">Batch labour cost QAR (blank = pro-rata planned)</label><input id="pd-comp-lab" name="labour_cost" type="number" min="0" step="0.01"></div>
+        <div class="field"><label for="pd-comp-oth">Batch other cost QAR (blank = pro-rata planned)</label><input id="pd-comp-oth" name="other_cost" type="number" min="0" step="0.01"></div>
+      </div>
+      <div class="admin-form-actions"><button type="submit" class="btn-solid" data-net-req="1">Complete Batch &amp; Add to Stock</button></div>
+    </form>
+
+    <div style="margin-top:1rem">
+      <h4 style="margin:0 0 0.5rem;font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase">Completed Batches</h4>
+      <div class="admin-scroll"><table class="admin-table" id="pp-pd-comps-table"></table></div>
+    </div>
+
+    <div id="pp-pd-cancel-wrap" style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--line)">
+      <h4 style="margin:0 0 0.5rem;font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase;color:#7c2d2d">Cancel Remaining Order</h4>
+      <form id="pp-pd-cancel-form">
+        <div class="field-grid field-grid--2" id="pp-pd-ret-mats"></div>
+        <div class="field" style="margin-top:0.65rem"><label for="pp-pd-cancel-reason">Reason (required)</label><input id="pp-pd-cancel-reason" required maxlength="300" placeholder="e.g. Fabric defect or cancelled batch"></div>
+        <div class="admin-form-actions"><button type="submit" class="btn-outline" data-net-req="1">Cancel Remaining Qty</button></div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Employees / HR Modals -->
+  <dialog class="atelier-dialog" id="hr-corr-dlg" style="width:min(520px,95vw)">
+    <form id="hr-corr-form">
+      <input type="hidden" name="attendance_id">
+      <div class="dialog-head">
+        <h3 class="dialog-title">Request Attendance Correction</h3>
+        <button type="button" class="dialog-close" id="hr-corr-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="field-grid field-grid--2" style="margin-top:1rem">
+        <div class="field"><label for="hc-date">Work date</label><input id="hc-date" name="work_date" type="date" required></div>
+        <div class="field"><label for="hc-in">Correct clock-in</label><input id="hc-in" name="requested_check_in_at" type="datetime-local" required></div>
+        <div class="field"><label for="hc-out">Correct clock-out (optional)</label><input id="hc-out" name="requested_check_out_at" type="datetime-local"></div>
+        <div class="field"><label for="hc-reason">Reason (required)</label><input id="hc-reason" name="reason" required maxlength="300"></div>
+      </div>
+      <div class="dialog-actions"><button type="submit" class="btn-solid">Submit correction</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="atelier-dialog" id="hr-emp-dlg" style="width:min(680px,95vw)">
+    <form id="hr-emp-form">
+      <div class="dialog-head">
+        <h3 class="dialog-title" id="hr-emp-dlg-title">Add employee</h3>
+        <button type="button" class="dialog-close" id="hr-emp-close" aria-label="Close">&times;</button>
+      </div>
+      <p style="margin:0.65rem 0 0;font-size:0.76rem;color:var(--ink-muted)">Work profile only. Do not store national ID, passport, IBAN, or bank account numbers.</p>
+      <div class="field-grid field-grid--2" style="margin-top:0.85rem">
+        <div class="field"><label for="he-uid">Supabase User ID (UUID)</label><input id="he-uid" name="user_id" required></div>
+        <div class="field"><label for="he-name">Display name</label><input id="he-name" name="display_name" required maxlength="100"></div>
+        <div class="field"><label for="he-role">Role</label><select id="he-role" name="role"><option value="production_staff">Production staff</option><option value="cashier">Cashier</option><option value="manager">Manager</option><option value="owner">Owner</option></select></div>
+        <div class="field"><label for="he-title">Job title</label><input id="he-title" name="job_title" maxlength="80"></div>
+        <div class="field"><label for="he-dept">Department</label><input id="he-dept" name="department" maxlength="80"></div>
+        <div class="field"><label for="he-hire">Hire date</label><input id="he-hire" name="hire_date" type="date"></div>
+        <div class="field"><label for="he-phone">Work phone</label><input id="he-phone" name="work_phone" dir="ltr" maxlength="30"></div>
+        <div class="field"><label for="he-email">Email label</label><input id="he-email" name="email_label" type="email" maxlength="120"></div>
+        <div class="field"><label for="he-pct">Cashier max discount %</label><input id="he-pct" name="max_discount_pct" type="number" min="0" max="100" step="0.01" value="0"></div>
+        <div class="field"><label for="he-qar">Cashier max discount QAR</label><input id="he-qar" name="max_discount_qar" type="number" min="0" step="0.01" value="0"></div>
+        <div class="field"><label class="admin-check"><input type="checkbox" name="can_view_costs"><span>Can view costs (manager)</span></label></div>
+        <div class="field"><label class="admin-check"><input type="checkbox" name="active" checked><span>Active access</span></label></div>
+      </div>
+      <div class="dialog-actions"><button type="submit" class="btn-solid">Save employee</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="atelier-dialog" id="hr-dis-dlg" style="width:min(460px,95vw)">
+    <form id="hr-dis-form">
+      <input type="hidden" name="user_id">
+      <div class="dialog-head">
+        <div>
+          <h3 class="dialog-title">Disable Employee Access</h3>
+          <p id="hr-dis-sub" style="margin:0.2rem 0 0;font-size:0.78rem;color:var(--ink-muted)"></p>
+        </div>
+        <button type="button" class="dialog-close" id="hr-dis-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="field" style="margin-top:1rem"><label for="hd-reason">Reason (required)</label><input id="hd-reason" name="reason" required maxlength="300" placeholder="e.g. Resigned / left company"></div>
+      <div class="dialog-actions"><button type="submit" class="btn-solid">Disable access</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="atelier-dialog" id="hr-sal-dlg" style="width:min(680px,95vw)">
+    <form id="hr-sal-form">
+      <input type="hidden" name="id">
+      <div class="dialog-head">
+        <h3 class="dialog-title" id="hr-sal-dlg-title">Add salary record</h3>
+        <button type="button" class="dialog-close" id="hr-sal-close" aria-label="Close">&times;</button>
+      </div>
+      <p style="margin:0.65rem 0 0;font-size:0.76rem;color:var(--ink-muted)">Enter amounts directly in QAR. No tax or statutory formulas applied. No bank account numbers stored.</p>
+      <div class="field-grid field-grid--2" style="margin-top:0.85rem">
+        <div class="field"><label for="hr-sal-user">Employee</label><select id="hr-sal-user" name="user_id" required></select></div>
+        <div class="field"><label for="hs-period">Pay period (YYYY-MM)</label><input id="hs-period" name="pay_period" required pattern="\d{4}-(0[1-9]|1[0-2])" placeholder="2026-12"></div>
+        <div class="field"><label for="hs-basic">Basic pay (QAR)</label><input id="hs-basic" name="basic_pay" type="number" min="0" step="0.01" value="0.00"></div>
+        <div class="field"><label for="hs-allow">Allowances (QAR)</label><input id="hs-allow" name="allowances" type="number" min="0" step="0.01" value="0.00"></div>
+        <div class="field"><label for="hs-ot">Overtime pay (QAR)</label><input id="hs-ot" name="overtime_pay" type="number" min="0" step="0.01" value="0.00"></div>
+        <div class="field"><label for="hs-otn">Overtime note (optional)</label><input id="hs-otn" name="overtime_note" maxlength="160" placeholder="e.g. 6 hrs agreed"></div>
+        <div class="field"><label for="hs-ded">Deductions (QAR)</label><input id="hs-ded" name="deductions" type="number" min="0" step="0.01" value="0.00"></div>
+        <div class="field"><label for="hs-adv">Advance deducted (QAR)</label><input id="hs-adv" name="advances_deducted" type="number" min="0" step="0.01" value="0.00"></div>
+        <div class="field"><label for="hr-sal-adv-id">Link open advance (optional)</label><select id="hr-sal-adv-id" name="advance_id"><option value="">None</option></select></div>
+        <div class="field"><label for="hs-status">Payment status</label><select id="hs-status" name="payment_status"><option value="draft">Draft</option><option value="approved">Approved</option><option value="paid">Paid</option></select></div>
+        <div class="field"><label for="hs-method">Payment method</label><select id="hs-method" name="payment_method"><option value="cash">Cash</option><option value="card">Card</option><option value="bank_transfer">Bank transfer</option></select></div>
+        <div class="field"><label for="hs-pdate">Payment date (optional)</label><input id="hs-pdate" name="payment_date" type="date"></div>
+      </div>
+      <div class="field" style="margin-top:0.8rem"><label for="hs-notes">Notes (optional)</label><input id="hs-notes" name="notes" maxlength="400"></div>
+      <p style="margin:0.9rem 0 0;font-size:0.95rem">Net pay: <strong id="hr-sal-net-preview" dir="ltr">QAR 0.00</strong></p>
+      <div class="dialog-actions"><button type="submit" class="btn-solid">Save salary record</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="atelier-dialog" id="hr-slip-dlg" style="width:min(720px,95vw)">
+    <div class="dialog-head">
+      <h3 class="dialog-title">Payslip Preview &amp; Print</h3>
+      <button type="button" class="dialog-close" id="hr-slip-close" aria-label="Close">&times;</button>
+    </div>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-block:0.85rem">
+      <label class="sr-only" for="hr-slip-lang">Payslip language</label>
+      <select id="hr-slip-lang" style="min-height:38px;padding:0.3rem 0.6rem;border:1px solid var(--line-strong)">
+        <option value="bilingual">English + Arabic</option>
+        <option value="en">English only</option>
+        <option value="ar">Arabic only</option>
+      </select>
+      <button type="button" class="btn-solid" id="hr-slip-print" style="min-height:38px;padding:0.35rem 1.2rem;font-size:0.74rem">Print payslip</button>
+    </div>
+    <div id="hr-slip-preview" style="border:1px solid var(--line);padding:0.75rem;background:var(--bg-soft);overflow-x:auto"></div>
+  </dialog>
+
+  <!-- Isolated Print Surface -->
+  <div id="print-root" hidden></div>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script defer src="config.js?v=20261227e"></script>
+  <script defer src="barcode.js?v=20261227e"></script>
+  <script defer src="pos-print.js?v=20261227e"></script>
+  <script defer src="pos-store.js?v=20261227e"></script>
+  <script defer src="pos-ui.js?v=20261227e"></script>
+  <script defer src="crm-store.js?v=20261227e"></script>
+  <script defer src="crm-ui.js?v=20261227e"></script>
+  <script defer src="pp-store.js?v=20261227e"></script>
+  <script defer src="pp-ui.js?v=20261227e"></script>
+  <script defer src="hr-store.js?v=20261227e"></script>
+  <script defer src="hr-ui.js?v=20261227e"></script>
+  <script defer src="dashboard-store.js?v=20261227e"></script>
+  <script defer src="dashboard-ui.js?v=20261227e"></script>
+  <script defer src="admin.js?v=20261227e"></script>
+</body>
+</html>

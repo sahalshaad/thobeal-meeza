@@ -1,0 +1,96 @@
+(() => {
+  const DICT = {
+    en: {
+      allCategories: "All",
+      catEvening: "Evening",
+      catEmbroidered: "Embroidered",
+      catFloral: "Floral",
+      badgeNew: "New",
+      soldOut: "Sold out",
+      askForPrice: "Ask for price",
+      photoComingSoon: "Photo coming soon",
+      orderBtn: "Order this dress",
+      viewAll: "View all",
+      showLess: "Show fewer",
+      addWish: "Save to wishlist",
+      removeWish: "Remove from wishlist",
+      wishEmpty: "Your wishlist is empty. Tap the heart icon on any dress to save it.",
+      wishOrder: "Order",
+      wishRemove: "Remove",
+      filteringLabel: "Showing",
+      clearFilter: "Clear",
+      emptyCollection: "No dresses match right now. Message us on WhatsApp for available pieces.",
+      loadError: "Unable to load dresses right now. Please message us on WhatsApp.",
+      sample1Name: "Evening Dress Collection",
+      sample2Name: "Embroidered Thobe Collection",
+      sample3Name: "Floral Dress Collection",
+      sample4Name: "Signature Silk Collection",
+      submitOrder: "Send order",
+      sendingOrder: "Sending…",
+      whatsappOrder: "Send via WhatsApp",
+      orderSuccess: "Order received. We will contact you shortly to confirm availability and pickup.",
+      orderError: "Order could not be sent. Please try again or message us directly on WhatsApp.",
+      waOpening: "Opening WhatsApp with your order details…",
+      waHeader: "New Order — Thobe Al-Meeza for Women's Sewing",
+      waDress: "Dress",
+      waSize: "Size",
+      waQty: "Quantity",
+      waCustomer: "Name",
+      waPhone: "Phone",
+      waNotes: "Notes",
+      oneSize: "Standard",
+    },
+
+    ar: {
+      allCategories: "الكل",
+      catEvening: "سهرات",
+      catEmbroidered: "مطرز",
+      catFloral: "زهري",
+      badgeNew: "جديد",
+      soldOut: "نفدت الكمية",
+      askForPrice: "اسألي عن السعر",
+      photoComingSoon: "الصورة قريباً",
+      orderBtn: "اطلبي هذا الفستان",
+      viewAll: "عرض الكل",
+      showLess: "عرض أقل",
+      addWish: "حفظ في المفضلة",
+      removeWish: "إزالة من المفضلة",
+      wishEmpty: "قائمة المفضلة فارغة. اضغطي على أيقونة القلب لحفظ أي فستان.",
+      wishOrder: "طلب",
+      wishRemove: "إزالة",
+      filteringLabel: "نتائج العرض",
+      clearFilter: "مسح",
+      emptyCollection: "لا توجد فساتين مطابقة حالياً. راسلينا عبر واتساب للاستفسار عن المتوفر.",
+      loadError: "تعذّر تحميل التشكيلة حالياً. يُرجى التواصل معنا عبر واتساب.",
+      sample1Name: "تشكيلة فساتين السهرة",
+      sample2Name: "تشكيلة الأثواب المطرزة",
+      sample3Name: "تشكيلة الفساتين الزهرية",
+      sample4Name: "تشكيلة الحرير المميزة",
+      submitOrder: "إرسال الطلب",
+      sendingOrder: "جارٍ الإرسال…",
+      whatsappOrder: "إرسال عبر واتساب",
+      orderSuccess: "تم استلام طلبك بنجاح. سنتواصل معك قريباً لتأكيد التوفر والاستلام.",
+      orderError: "لم نتمكن من إرسال الطلب. حاولي مجدداً أو راسلينا مباشرة عبر واتساب.",
+      waOpening: "جارٍ فتح واتساب مع تفاصيل طلبك…",
+      waHeader: "طلب جديد — الثوب الميزع للخياطة النسائية",
+      waDress: "الفستان / الثوب",
+      waSize: "المقاس",
+      waQty: "الكمية",
+      waCustomer: "الاسم",
+      waPhone: "الجوال",
+      waNotes: "ملاحظات",
+      oneSize: "موحد",
+    },
+  };
+
+  function getLang() {
+    return document.documentElement.lang === "ar" ? "ar" : "en";
+  }
+
+  function t(key) {
+    const lang = getLang();
+    return (DICT[lang] && DICT[lang][key]) || DICT.en[key] || key;
+  }
+
+  window.I18N = { getLang, t };
+})();

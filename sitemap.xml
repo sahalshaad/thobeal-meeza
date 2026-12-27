@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://REPLACE-WITH-VERCEL-URL.vercel.app/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://REPLACE-WITH-VERCEL-URL.vercel.app/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://REPLACE-WITH-VERCEL-URL.vercel.app/ar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://REPLACE-WITH-VERCEL-URL.vercel.app/" />
+    <image:image>
+      <image:loc>https://REPLACE-WITH-VERCEL-URL.vercel.app/img/hero-desktop.webp</image:loc>
+      <image:title>Illustrative editorial image — modest ivory silk thobe with champagne-gold embroidery</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://REPLACE-WITH-VERCEL-URL.vercel.app/img/detail-silk.webp</image:loc>
+      <image:title>Close-up of ivory and obsidian silk fabric with champagne-gold thread edge</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://REPLACE-WITH-VERCEL-URL.vercel.app/img/detail-embroidery.webp</image:loc>
+      <image:title>Close-up of champagne-gold floral embroidery on ivory silk crepe</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://REPLACE-WITH-VERCEL-URL.vercel.app/img/detail-crystal.webp</image:loc>
+      <image:title>Close-up of crystal and pearl beadwork on champagne-ivory chiffon</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://REPLACE-WITH-VERCEL-URL.vercel.app/ar/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://REPLACE-WITH-VERCEL-URL.vercel.app/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://REPLACE-WITH-VERCEL-URL.vercel.app/ar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://REPLACE-WITH-VERCEL-URL.vercel.app/" />
+    <image:image>
+      <image:loc>https://REPLACE-WITH-VERCEL-URL.vercel.app/img/hero-desktop.webp</image:loc>
+      <image:title>صورة توضيحية — ثوب حرير عاجي محتشم بتطريز ذهبي شامبين</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://REPLACE-WITH-VERCEL-URL.vercel.app/img/detail-silk.webp</image:loc>
+      <image:title>تفاصيل قماش الحرير العاجي والأسود بحافة خيوط ذهبية شامبين</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://REPLACE-WITH-VERCEL-URL.vercel.app/img/detail-embroidery.webp</image:loc>
+      <image:title>تفاصيل التطريز الزهري بالخيوط الذهبية الشامبين واللؤلؤ</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://REPLACE-WITH-VERCEL-URL.vercel.app/img/detail-crystal.webp</image:loc>
+      <image:title>تفاصيل الكريستال وحبات اللؤلؤ على قماش شيفون عاجي</image:title>
+    </image:image>
+  </url>
+</urlset>
