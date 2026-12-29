@@ -49,6 +49,8 @@ export function SiteFooter({ lang }: { lang: Lang }) {
               <li><Link href={`/${lang}/shop`}>{dict.navShop}</Link></li>
               <li><Link href={`/${lang}/offers`}>{dict.navOffers}</Link></li>
               <li><Link href={`/${lang}/new-arrivals`}>{dict.navNewArrivals}</Link></li>
+              <li><Link href={`/${lang}/cart`}>{dict.navBag}</Link></li>
+              <li><Link href={`/${lang}/orders`}>{dict.navOrders}</Link></li>
               <li><Link href={`/${lang}/wishlist`}>{dict.navWishlist}</Link></li>
               <li><Link href={`/${lang}/about`}>{dict.navAbout}</Link></li>
               <li><Link href={`/${lang}/contact`}>{dict.navContact}</Link></li>

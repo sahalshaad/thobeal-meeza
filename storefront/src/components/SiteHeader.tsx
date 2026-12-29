@@ -7,6 +7,7 @@ import { SITE, whatsappUrl, type Lang } from "@/lib/site";
 import { getDict } from "@/lib/i18n";
 import type { CategoryDef } from "@/lib/catalog";
 import { useWishlist } from "./WishlistProvider";
+import { useCart } from "./CartProvider";
 
 export function SiteHeader({
   lang,
@@ -22,6 +23,7 @@ export function SiteHeader({
   const searchParams = useSearchParams();
   const router = useRouter();
   const { count } = useWishlist();
+  const { count: bagCount, openDrawer: openBag } = useCart();
 
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -151,6 +153,7 @@ export function SiteHeader({
               </div>
               <Link href={`/${lang}/offers`}>{dict.navOffers}</Link>
               <Link href={`/${lang}/new-arrivals`}>{dict.navNewArrivals}</Link>
+              <Link href={`/${lang}/orders`}>{dict.navOrders}</Link>
               <Link href={`/${lang}/contact`}>{dict.navContact}</Link>
             </nav>
 
@@ -194,18 +197,23 @@ export function SiteHeader({
               {count > 0 ? <span className="icon-count">{count}</span> : null}
             </Link>
 
-            <a
-              className="icon-btn"
-              href={whatsappUrl()}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={dict.whatsapp}
+            <button
+              type="button"
+              className="icon-btn bag-trigger"
+              aria-label={dict.bagTitle}
+              onClick={() => {
+                setMenuOpen(false);
+                setSearchOpen(false);
+                openBag();
+              }}
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                <path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z" />
-                <path d="M9.5 9.2c.2-.4.5-.4.8-.4h.5c.2 0 .4.1.5.4l.7 1.7c.1.2 0 .5-.1.7l-.5.5c.4.8 1.2 1.6 2 2l.5-.5c.2-.2.5-.2.7-.1l1.7.7c.3.1.4.3.4.5v.5c0 .3 0 .6-.4.8-.7.4-1.8.5-3.4-.3-1.6-.8-2.9-2.1-3.7-3.7-.8-1.6-.7-2.7-.3-3.4z" />
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
               </svg>
-            </a>
+              {bagCount > 0 ? <span className="icon-count">{bagCount}</span> : null}
+            </button>
           </div>
         </div>
       </header>
@@ -285,6 +293,8 @@ export function SiteHeader({
               })}
               <Link href={`/${lang}/offers`} onClick={() => setMenuOpen(false)}>{dict.navOffers}</Link>
               <Link href={`/${lang}/new-arrivals`} onClick={() => setMenuOpen(false)}>{dict.navNewArrivals}</Link>
+              <Link href={`/${lang}/cart`} onClick={() => setMenuOpen(false)}>{dict.navBag}</Link>
+              <Link href={`/${lang}/orders`} onClick={() => setMenuOpen(false)}>{dict.navOrders}</Link>
               <Link href={`/${lang}/wishlist`} onClick={() => setMenuOpen(false)}>{dict.navWishlist}</Link>
               <Link href={`/${lang}/about`} onClick={() => setMenuOpen(false)}>{dict.navAbout}</Link>
               <Link href={`/${lang}/contact`} onClick={() => setMenuOpen(false)}>{dict.navContact}</Link>

@@ -30,6 +30,12 @@
       cta: "",
       go: "",
     },
+    "online-orders": {
+      title: "Online Orders",
+      sub: "Web, WhatsApp, and manual pickup/COD orders plus delivery settings.",
+      cta: "",
+      go: "",
+    },
     products: {
       title: "Products",
       sub: "Manage ready-made dresses, prices, sizes, and stock.",
@@ -236,6 +242,7 @@
   let hrApi = null;
   let empApi = null;
   let catOffersApi = null;
+  let onlineOrdersApi = null;
   let dashApi = null;
   let activeView = "overview";
   let orderStatusFilter = "";
@@ -1080,6 +1087,13 @@
       });
     }
 
+    if (!onlineOrdersApi && window.ONLINE_ORDERS_UI && !isDemo) {
+      onlineOrdersApi = window.ONLINE_ORDERS_UI.init({
+        getRole: () => currentRole,
+        say,
+      });
+    }
+
     if (!dashApi && window.DASHBOARD_UI) {
       dashApi = window.DASHBOARD_UI.init({
         isDemo: () => demoMode,
@@ -1235,7 +1249,7 @@
     }
 
     renderTables(o.data || [], p.data || []);
-    await Promise.all([posApi?.refresh(), crmApi?.refresh(), ppApi?.refresh(), hrApi?.refresh(), empApi?.refresh?.(), catOffersApi?.refresh?.(), dashApi?.refresh()]);
+    await Promise.all([posApi?.refresh(), crmApi?.refresh(), ppApi?.refresh(), hrApi?.refresh(), empApi?.refresh?.(), catOffersApi?.refresh?.(), onlineOrdersApi?.refresh?.(), dashApi?.refresh()]);
   }
 
   if (!db) {

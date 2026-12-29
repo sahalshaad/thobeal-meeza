@@ -257,6 +257,13 @@
             <span class="admin-nav-toggle-meta"><span class="admin-nav-count admin-nav-group-count" hidden>0</span><svg class="admin-nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg></span>
           </button>
           <div class="admin-nav-items" id="nav-grp-online" hidden>
+          <a class="admin-nav-link" href="#online-orders" data-nav="online-orders">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              Online Orders
+            </span>
+            <span class="admin-nav-count" id="nav-online-orders-count" hidden>0</span>
+          </a>
           <a class="admin-nav-link" href="#orders" data-nav="orders">
             <span class="admin-nav-link-inner">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M9 5h10M9 12h10M9 19h10M4 5h.01M4 12h.01M4 19h.01"/></svg>
@@ -549,6 +556,55 @@
         </section>
 
         <!-- PAGE 2: Orders -->
+        <section class="admin-view" data-view="online-orders" hidden>
+          <div class="admin-card" style="margin-bottom:1.1rem">
+            <div class="admin-toolbar" style="flex-wrap:wrap;gap:0.75rem">
+              <div class="admin-filter-pills" id="oo-status-filters" role="group" aria-label="Filter online orders by status">
+                <button type="button" class="admin-pill-btn" data-oo-fstatus="" aria-pressed="true">All</button>
+                <button type="button" class="admin-pill-btn" data-oo-fstatus="new" aria-pressed="false">New</button>
+                <button type="button" class="admin-pill-btn" data-oo-fstatus="confirmed" aria-pressed="false">Confirmed</button>
+                <button type="button" class="admin-pill-btn" data-oo-fstatus="preparing" aria-pressed="false">Preparing</button>
+                <button type="button" class="admin-pill-btn" data-oo-fstatus="ready_for_pickup" aria-pressed="false">Ready</button>
+                <button type="button" class="admin-pill-btn" data-oo-fstatus="out_for_delivery" aria-pressed="false">Out for delivery</button>
+                <button type="button" class="admin-pill-btn" data-oo-fstatus="delivered" aria-pressed="false">Delivered</button>
+                <button type="button" class="admin-pill-btn" data-oo-fstatus="cancelled" aria-pressed="false">Cancelled</button>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center">
+                <select id="oo-channel-filter" class="admin-select" style="min-height:36px">
+                  <option value="">All channels</option>
+                  <option value="web">Web</option>
+                  <option value="whatsapp">WhatsApp</option>
+                  <option value="manual">Manual</option>
+                </select>
+                <input id="oo-search" type="search" class="admin-search" placeholder="Search order #, name, phone…" style="min-height:36px">
+                <button type="button" id="oo-add-manual-btn" class="btn-solid" style="min-height:36px;padding:0.4rem 0.95rem;font-size:0.78rem">+ Add manual order</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="oo-list"></div>
+
+          <div class="admin-card" style="margin-top:1.5rem">
+            <h3 style="margin:0 0 0.85rem">Delivery &amp; Storefront Settings</h3>
+            <form id="oo-settings-form">
+              <div class="field-grid field-grid--2">
+                <label style="display:flex;align-items:center;gap:0.5rem"><input id="oo-s-pickup-on" type="checkbox"> Enable Free Store Pickup (Al Aziziya)</label>
+                <label style="display:flex;align-items:center;gap:0.5rem"><input id="oo-s-cod-on" type="checkbox"> Enable Cash on Delivery (Qatar)</label>
+                <div class="field"><label for="oo-s-cod-fee">COD delivery fee (QAR)</label><input id="oo-s-cod-fee" type="number" min="0" step="0.5"></div>
+                <div class="field"><label for="oo-s-free-min">Free delivery threshold (QAR, blank = off)</label><input id="oo-s-free-min" type="number" min="0" step="1" placeholder="e.g. 500"></div>
+                <div class="field"><label for="oo-s-hours-en">Pickup hours (EN)</label><input id="oo-s-hours-en" maxlength="160"></div>
+                <div class="field"><label for="oo-s-hours-ar">Pickup hours (AR)</label><input id="oo-s-hours-ar" dir="rtl" lang="ar" maxlength="160"></div>
+                <label style="display:flex;align-items:center;gap:0.5rem;grid-column:1 / -1"><input id="oo-s-promo-on" type="checkbox"> Show top promo bar (when no active licensed offer)</label>
+                <div class="field"><label for="oo-s-promo-en">Promo bar text (EN)</label><input id="oo-s-promo-en" maxlength="160"></div>
+                <div class="field"><label for="oo-s-promo-ar">Promo bar text (AR)</label><input id="oo-s-promo-ar" dir="rtl" lang="ar" maxlength="160"></div>
+              </div>
+              <div style="margin-top:1rem">
+                <button type="submit" id="oo-settings-save" class="btn-solid">Save delivery settings</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
         <section class="admin-view" data-view="orders" hidden>
           <div class="admin-card">
             <div class="admin-toolbar">
@@ -2417,6 +2473,35 @@
     </form>
   </dialog>
 
+  <dialog id="oo-manual-dialog" class="admin-dialog">
+    <form id="oo-manual-form" class="dialog-form">
+      <div class="dialog-head">
+        <h3>Add manual order (WhatsApp / IG / call)</h3>
+        <button type="button" class="dialog-close" onclick="this.closest('dialog').close()" aria-label="Close">&times;</button>
+      </div>
+      <div class="field-grid field-grid--2">
+        <div class="field"><label for="oo-m-fulfill">Fulfillment</label><select id="oo-m-fulfill"><option value="cod">Cash on Delivery</option><option value="pickup">Store Pickup</option></select></div>
+        <div class="field"><label for="oo-m-fee">Delivery fee (QAR)</label><input id="oo-m-fee" type="number" min="0" step="0.5" value="25"></div>
+        <div class="field"><label for="oo-m-name">Customer name *</label><input id="oo-m-name" required maxlength="100"></div>
+        <div class="field"><label for="oo-m-phone">Phone / WhatsApp *</label><input id="oo-m-phone" type="tel" dir="ltr" required maxlength="24"></div>
+        <div class="field"><label for="oo-m-product">Dress / item *</label><input id="oo-m-product" required maxlength="140"></div>
+        <div class="field"><label for="oo-m-size">Size</label><input id="oo-m-size" value="M" maxlength="40"></div>
+        <div class="field"><label for="oo-m-qty">Qty</label><input id="oo-m-qty" type="number" min="1" max="20" value="1"></div>
+        <div class="field"><label for="oo-m-price">Unit price (QAR, blank = confirm)</label><input id="oo-m-price" type="number" min="0" step="0.5"></div>
+      </div>
+      <div id="oo-m-addr-box" class="field-grid field-grid--2" style="margin-top:0.75rem">
+        <div class="field"><label for="oo-m-area">Area</label><input id="oo-m-area" maxlength="80" placeholder="Al Aziziya"></div>
+        <div class="field"><label for="oo-m-zone">Zone #</label><input id="oo-m-zone" maxlength="20"></div>
+        <div class="field"><label for="oo-m-street">Street #</label><input id="oo-m-street" maxlength="40"></div>
+        <div class="field"><label for="oo-m-bldg">Building #</label><input id="oo-m-bldg" maxlength="40"></div>
+        <div class="field"><label for="oo-m-flat">Flat / Floor</label><input id="oo-m-flat" maxlength="40"></div>
+        <div class="field"><label for="oo-m-map">Google Maps link</label><input id="oo-m-map" type="url" dir="ltr" maxlength="300"></div>
+      </div>
+      <div class="field" style="margin-top:0.75rem"><label for="oo-m-notes">Notes</label><textarea id="oo-m-notes" maxlength="500"></textarea></div>
+      <div class="dialog-actions"><button type="submit" id="oo-manual-save-btn" class="btn-solid">Save order</button></div>
+    </form>
+  </dialog>
+
   <!-- Isolated Print Surface -->
   <div id="print-root" hidden></div>
 
@@ -2436,8 +2521,10 @@
   <script defer src="__ADMIN_BASE__/emp-ui.js?v=20261228a"></script>
   <script defer src="__ADMIN_BASE__/cat-offers-store.js?v=20261228b"></script>
   <script defer src="__ADMIN_BASE__/cat-offers-ui.js?v=20261228b"></script>
+  <script defer src="__ADMIN_BASE__/online-orders-store.js?v=20261229a"></script>
+  <script defer src="__ADMIN_BASE__/online-orders-ui.js?v=20261229a"></script>
   <script defer src="__ADMIN_BASE__/dashboard-store.js?v=20261227e"></script>
   <script defer src="__ADMIN_BASE__/dashboard-ui.js?v=20261227e"></script>
-  <script defer src="__ADMIN_BASE__/admin.js?v=20261228b"></script>
+  <script defer src="__ADMIN_BASE__/admin.js?v=20261229a"></script>
 </body>
 </html>

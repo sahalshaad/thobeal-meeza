@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { Alexandria, Aref_Ruqaa } from "next/font/google";
 import { SITE, getDir, type Lang } from "@/lib/site";
 import { WishlistProvider } from "@/components/WishlistProvider";
+import { CartProvider } from "@/components/CartProvider";
 import "./globals.css";
 
 const alexandria = Alexandria({
@@ -35,7 +36,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={lang} dir={getDir(lang)} className={`${alexandria.variable} ${arefRuqaa.variable}`}>
       <body>
-        <WishlistProvider>{children}</WishlistProvider>
+        <WishlistProvider>
+          <CartProvider>{children}</CartProvider>
+        </WishlistProvider>
       </body>
     </html>
   );

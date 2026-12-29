@@ -194,6 +194,50 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         </div>
       </section>
 
+      {/* Trust & Fulfillment Strip */}
+      <section className="trust-strip" aria-label={dict.trustPickupTitle}>
+        <div className="container">
+          <div className="trust-grid">
+            <div className="trust-item">
+              <span className="trust-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
+                  <path d="M3 9l2-5h14l2 5" />
+                  <path d="M5 9v11h14V9" />
+                  <path d="M9 20v-6h6v6" />
+                </svg>
+              </span>
+              <div>
+                <p className="trust-title">{dict.trustPickupTitle}</p>
+                <p className="trust-sub">{dict.trustPickupSub}</p>
+              </div>
+            </div>
+            <div className="trust-item">
+              <span className="trust-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
+                  <rect x="2" y="6" width="20" height="12" rx="2" />
+                  <circle cx="12" cy="12" r="2.5" />
+                </svg>
+              </span>
+              <div>
+                <p className="trust-title">{dict.trustCodTitle}</p>
+                <p className="trust-sub">{dict.trustCodSub}</p>
+              </div>
+            </div>
+            <div className="trust-item">
+              <span className="trust-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
+                  <path d="M12 2l2.6 6.2L21 9l-4.8 4.4L17.6 20 12 16.7 6.4 20l1.4-6.6L3 9l6.4-.8z" />
+                </svg>
+              </span>
+              <div>
+                <p className="trust-title">{dict.trustCraftTitle}</p>
+                <p className="trust-sub">{dict.trustCraftSub}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* 2. New Arrivals Preview */}
       <section className="section">
         <div className="container">
