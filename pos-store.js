@@ -838,12 +838,17 @@
       },
 
       async listCatalog() {
-        const [pRes, vRes] = await Promise.all([
+        const [pRes, vRes, prRes] = await Promise.all([
           db.from("products").select("*").order("created_at", { ascending: false }),
           db.from("product_variants").select("*").order("created_at", { ascending: true }),
+          db.from("public_product_pricing").select("*").then((r) => r, () => ({ error: true, data: [] })),
         ]);
         if (pRes.error) throw new Error(pRes.error.message);
         if (vRes.error) throw new Error(vRes.error.message);
+
+        const priceMap = !prRes.error && Array.isArray(prRes.data)
+          ? Object.fromEntries(prRes.data.map((x) => [x.product_id, x]))
+          : {};
 
         let costMap = {};
         if (ctx.getRole() === "owner") {
@@ -853,7 +858,19 @@
           }
         }
         return {
-          products: pRes.data || [],
+          products: (pRes.data || []).map((p) => {
+            const pr = priceMap[p.id];
+            if (!pr) return p;
+            return {
+              ...p,
+              base_price: pr.base_price,
+              effective_price: pr.final_price,
+              has_offer: Boolean(pr.has_offer),
+              offer_discount_amount: Number(pr.discount_amount || 0),
+              offer_name: pr.offer_name_en || "",
+              moci_licence_no: pr.moci_licence_no || "",
+            };
+          }),
           variants: (vRes.data || []).map((v) =>
             ctx.getRole() === "owner" ? { ...v, cost_price: costMap[v.id] ?? 0 } : v
           ),

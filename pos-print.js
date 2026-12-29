@@ -75,13 +75,20 @@
 
     const items = Array.isArray(sale.items) ? sale.items : [];
     const rows = items
-      .map(
-        (it) => `<tr>
-          <td><strong>${esc(it.name || it.product_name_snapshot)}</strong> (${esc(it.size || it.size_snapshot)})${it.returned_qty > 0 ? `<br><small>Returned: ${Number(it.returned_qty)}</small>` : ""}</td>
+      .map((it) => {
+        const hasOffer =
+          it.original_unit_price !== undefined &&
+          it.original_unit_price !== null &&
+          Number(it.original_unit_price) > Number(it.unit_price);
+        const offerLine = hasOffer
+          ? `<br><small dir="ltr">Was ${money(it.original_unit_price)}${it.offer_name || it.offer_name_snapshot ? ` · ${esc(it.offer_name || it.offer_name_snapshot)}` : ""}${it.moci_licence_no || it.moci_licence_snapshot ? ` · Lic: ${esc(it.moci_licence_no || it.moci_licence_snapshot)}` : ""}</small>`
+          : "";
+        return `<tr>
+          <td><strong>${esc(it.name || it.product_name_snapshot)}</strong> (${esc(it.size || it.size_snapshot)})${offerLine}${it.returned_qty > 0 ? `<br><small>Returned: ${Number(it.returned_qty)}</small>` : ""}</td>
           <td style="text-align:center">${Number(it.qty)}</td>
           <td style="text-align:end" dir="ltr">${money(it.line_total)}</td>
-        </tr>`
-      )
+        </tr>`;
+      })
       .join("");
 
     const returnsHtml = returns.length

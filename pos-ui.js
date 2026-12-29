@@ -117,12 +117,16 @@
       }
       existing.qty += 1;
     } else {
+      const chargePrice = prod.has_offer && prod.effective_price !== undefined ? Number(prod.effective_price) : Number(prod.price);
       cart.push({
         variant_id: variant.id,
         name: prod.name,
         size: variant.size,
         barcode: variant.barcode,
-        unit_price: round2(Number(prod.price)),
+        original_unit_price: prod.has_offer ? round2(Number(prod.base_price ?? prod.price)) : round2(chargePrice),
+        unit_price: round2(chargePrice),
+        offer_name: prod.has_offer ? prod.offer_name || "" : "",
+        moci_licence_no: prod.has_offer ? prod.moci_licence_no || "" : "",
         qty: 1,
         stock_qty: Number(variant.stock_qty),
       });
@@ -151,7 +155,12 @@
     grid.innerHTML = list
       .map((p) => {
         const vars = catalog.variants.filter((v) => v.product_id === p.id && v.active !== false);
-        const priceLabel = p.price !== null && p.price !== undefined && p.price !== "" ? money(p.price) : "Price not set";
+        const hasOffer = Boolean(p.has_offer && p.effective_price !== undefined && Number(p.effective_price) < Number(p.base_price ?? p.price));
+        const priceLabel = p.price !== null && p.price !== undefined && p.price !== ""
+          ? hasOffer
+            ? `<s style="opacity:0.55;margin-inline-end:0.35rem">${esc(money(p.base_price ?? p.price))}</s><strong>${esc(money(p.effective_price))}</strong>${p.offer_name ? `<br><small style="color:#8a5a00">${esc(p.offer_name)}${p.moci_licence_no ? ` · Lic ${esc(p.moci_licence_no)}` : ""}</small>` : ""}`
+            : esc(money(p.price))
+          : "Price not set";
         const sizeButtons = vars.length
           ? vars
               .map(
@@ -164,7 +173,7 @@
           <div class="pos-prod-card">
             <div>
               <h3>${esc(p.name)}</h3>
-              <p class="pos-prod-price" dir="ltr">${esc(priceLabel)}</p>
+              <p class="pos-prod-price" dir="ltr">${priceLabel}</p>
             </div>
             <div class="pos-size-row">${sizeButtons}</div>
           </div>`;
@@ -185,7 +194,7 @@
           <div class="pos-cart-row">
             <div>
               <strong>${esc(c.name)}</strong> (${esc(c.size)})<br>
-              <span style="color:var(--ink-muted);font-size:0.74rem" dir="ltr">${money(c.unit_price)} each</span>
+              <span style="color:var(--ink-muted);font-size:0.74rem" dir="ltr">${c.original_unit_price && c.original_unit_price > c.unit_price ? `<s>${money(c.original_unit_price)}</s> ` : ""}${money(c.unit_price)} each${c.moci_licence_no ? ` · Lic ${esc(c.moci_licence_no)}` : ""}</span>
             </div>
             <div class="pos-qty-ctrl">
               <button type="button" data-cart-dec="${i}" aria-label="Decrease quantity">&minus;</button>

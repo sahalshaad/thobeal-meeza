@@ -1,0 +1,22 @@
+# Thobe Al-Meeza for Women's Sewing
+
+> Ready-made women's thobes and dresses crafted in-house in Al Aziziya, Qatar.
+
+## Location & Contact
+- Address: Building 07, Othman Bin Affan Street, Al Aziziya, Qatar
+- C.R. No.: 139529
+- WhatsApp / Phone: +974 3134 6654
+- Email: thoubalmeeza2020@gmail.com
+- Instagram: @thobealmeeza
+
+## Public Routes (English & Arabic RTL)
+- Home: /en and /ar
+- All Products: /en/shop and /ar/shop
+- Categories: /en/shop/[category] and /ar/shop/[category]
+- Product Detail: /en/product/[slug] and /ar/product/[slug]
+- New Arrivals: /en/new-arrivals and /ar/new-arrivals
+- Wishlist: /en/wishlist and /ar/wishlist
+- About: /en/about and /ar/about
+- Contact: /en/contact and /ar/contact
+- Privacy: /en/privacy and /ar/privacy
+- Sitemap: /sitemap.xml

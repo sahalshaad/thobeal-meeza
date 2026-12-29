@@ -1,8 +1,8 @@
 # Setup
 
 1. Create a Supabase project.
-   - **New database:** Run `schema.sql`, `migration_physical_shop.sql`, `migration_crm.sql`, `migration_purchases_production.sql`, `migration_employees.sql`, and `migration_dashboard.sql` in the SQL Editor.
-   - **Existing database:** Take a backup first (Dashboard → Database → Backups or `pg_dump`), then run `migration_ready_made.sql`, `migration_storefront_cms.sql`, `migration_physical_shop.sql`, `migration_crm.sql`, `migration_purchases_production.sql`, `migration_employees.sql`, and `migration_dashboard.sql` (non-destructive; preserves existing data).
+   - **New database:** Run `schema.sql`, `migration_physical_shop.sql`, `migration_crm.sql`, `migration_purchases_production.sql`, `migration_employees.sql`, `migration_employee_records.sql`, and `migration_dashboard.sql` in the SQL Editor.
+   - **Existing database:** Take a backup first (Dashboard → Database → Backups or `pg_dump`), then run `migration_ready_made.sql`, `migration_storefront_cms.sql`, `migration_physical_shop.sql`, `migration_crm.sql`, `migration_purchases_production.sql`, `migration_employees.sql`, `migration_employee_records.sql`, and `migration_dashboard.sql` (non-destructive; preserves existing data).
 2. Authentication > Users > Add user (your Owner email/password, plus any Cashier accounts).
 3. In the SQL Editor:
    - Owner: `insert into admins select id from auth.users where email = 'OWNER_EMAIL';` and `insert into staff_profiles (user_id, display_name, role, max_discount_pct, max_discount_qar) select id, 'Owner', 'owner', 100, 999999.99 from auth.users where email = 'OWNER_EMAIL';`

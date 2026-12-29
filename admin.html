@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261227e">
+  <link rel="stylesheet" href="style.css?v=20261228a">
 </head>
 <body class="admin-body">
   <!-- Login View -->
@@ -608,11 +608,18 @@
                 </div>
                 <div class="field">
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem">
-                    <label for="pf-cat">Category</label>
+                    <label for="pf-cat-id">Category</label>
                     <button type="button" class="btn-text" data-go="tabs" style="min-height:auto;font-size:0.7rem;color:var(--champagne-ink)">+ Manage categories</button>
                   </div>
-                  <select id="pf-cat" name="category" data-cat-select="required" required>
+                  <select id="pf-cat-id" name="category_id" required>
                     <option value="">Select a category…</option>
+                  </select>
+                  <input type="hidden" id="pf-cat" name="category">
+                </div>
+                <div class="field">
+                  <label for="pf-sub-id">Subcategory (optional)</label>
+                  <select id="pf-sub-id" name="subcategory_id">
+                    <option value="">No subcategories</option>
                   </select>
                 </div>
                 <div class="field">
@@ -721,8 +728,26 @@
 
         <!-- PAGE 6: Discount Offer Banner -->
         <section class="admin-view" data-view="offers" hidden>
+          <div class="admin-stats admin-stats--4" style="margin-bottom:1rem">
+            <div class="admin-stat"><p class="admin-stat-label">Active Now</p><p class="admin-stat-value" id="co-off-stat-active">0</p></div>
+            <div class="admin-stat"><p class="admin-stat-label">Scheduled</p><p class="admin-stat-value" id="co-off-stat-sched">0</p></div>
+            <div class="admin-stat"><p class="admin-stat-label">Draft</p><p class="admin-stat-value" id="co-off-stat-draft">0</p></div>
+            <div class="admin-stat"><p class="admin-stat-label">Ended</p><p class="admin-stat-value" id="co-off-stat-ended">0</p></div>
+          </div>
+
+          <div class="admin-card" style="margin-bottom:1rem">
+            <div class="admin-card-head">
+              <div>
+                <h2>Promotions &amp; Offers (MOCI Licence Enforced)</h2>
+                <p class="admin-card-lead" style="margin-bottom:0">Offers start and end automatically in <strong>Asia/Qatar</strong> time with no redeploy. Overlapping offers never stack — the lowest price wins on both website and counter billing.</p>
+              </div>
+              <button type="button" class="btn-solid" id="co-add-offer-btn" style="min-height:38px;padding:0.35rem 1rem;font-size:0.72rem">+ New offer</button>
+            </div>
+            <div class="admin-scroll"><table class="admin-table" id="co-offers-table"></table></div>
+          </div>
+
           <div class="admin-card">
-            <h2>Discount Offer Banner</h2>
+            <h2>Legacy Homepage Offer Banner (Optional)</h2>
             <p class="admin-card-lead">Hidden on the public storefront by default. Only enable this when you are running a real offer with a title.</p>
             <form id="cms-offer">
               <label class="admin-check" style="margin-bottom:1.15rem">
@@ -785,48 +810,64 @@
           </div>
         </section>
 
-        <!-- PAGE 7: Categories -->
+        <!-- PAGE 7: Categories & Subcategories (2 Levels) -->
         <section class="admin-view" data-view="tabs" hidden>
           <div class="admin-card">
-            <h2 id="cat-form-heading">Add Category</h2>
-            <p class="admin-card-lead">Saved categories appear automatically in the Add Dress, Offer Banner, Hero Banner, Editorial Grid, and Collection Tiles dropdowns, and as storefront tabs under New Arrivals.</p>
-            <form id="cms-tabs">
-              <input type="hidden" name="edit_index" value="">
+            <h2 id="co-cat-form-heading">Add Category or Subcategory</h2>
+            <p class="admin-card-lead">Supports strictly 2 levels (Category &rarr; Subcategory) with images, English/Arabic names, reordering, and hide/show. Categories with products, subcategories, or active offers cannot be deleted.</p>
+            <form id="co-cat-form">
+              <input type="hidden" name="id" value="">
               <div class="field-grid field-grid--2">
                 <div class="field">
-                  <label for="cat-label-en">English name</label>
-                  <input id="cat-label-en" name="label_en" placeholder="e.g. Evening" required maxlength="60">
+                  <label for="co-cat-parent">Level / Parent</label>
+                  <select id="co-cat-parent" name="parent_id">
+                    <option value="">Top-level Category</option>
+                  </select>
                 </div>
                 <div class="field">
-                  <label for="cat-label-ar">Arabic name (optional)</label>
-                  <input id="cat-label-ar" name="label_ar" dir="rtl" placeholder="مثال: سهرات" maxlength="60">
+                  <label for="co-cat-slug">URL slug (optional — auto-generated from English name)</label>
+                  <input id="co-cat-slug" name="slug" placeholder="e.g. evening or silk-evening" maxlength="80">
                 </div>
                 <div class="field">
-                  <label for="cat-value">Category key (optional — defaults to English name)</label>
-                  <input id="cat-value" name="value" placeholder="e.g. Evening" maxlength="60">
+                  <label for="co-cat-en">English name</label>
+                  <input id="co-cat-en" name="name_en" placeholder="e.g. Evening" required maxlength="80">
+                </div>
+                <div class="field">
+                  <label for="co-cat-ar">Arabic name (optional)</label>
+                  <input id="co-cat-ar" name="name_ar" dir="rtl" lang="ar" placeholder="مثال: سهرات" maxlength="80">
+                </div>
+                <div class="field">
+                  <label for="co-cat-img-url">Image URL (optional)</label>
+                  <input id="co-cat-img-url" name="image_url" placeholder="https://... or upload below">
+                </div>
+                <div class="field">
+                  <label for="co-cat-img-file">Upload image (optional)</label>
+                  <input id="co-cat-img-file" name="image_file" type="file" accept="image/jpeg,image/png,image/webp">
                 </div>
               </div>
+              <div style="margin-top:0.85rem">
+                <label class="admin-check"><input type="checkbox" name="active" checked><span>Visible on website</span></label>
+              </div>
               <div class="admin-form-actions">
-                <button type="submit" class="btn-solid" id="cat-save-btn">+ Add category</button>
-                <button type="reset" class="btn-outline" id="cat-reset-btn">Clear</button>
+                <button type="submit" class="btn-solid" id="co-cat-save-btn">+ Save category</button>
+                <button type="reset" class="btn-outline" id="co-cat-reset-btn">Clear</button>
               </div>
             </form>
           </div>
 
           <div class="admin-card admin-card--plain">
-            <div class="admin-card-head">
-              <div>
-                <h2>Saved Categories</h2>
-                <p class="admin-card-lead" style="margin-bottom:0">Manage categories available across your store.</p>
-              </div>
-            </div>
+            <h2>Categories &amp; Subcategories</h2>
+            <p class="admin-card-lead">Use &uarr; / &darr; arrows to reorder categories and subcategories. Changes appear immediately on the storefront menu and <code>/shop</code>.</p>
             <div class="admin-scroll">
-              <table class="admin-table" id="cats-table"></table>
+              <table class="admin-table" id="co-cats-table"></table>
             </div>
-            <p style="margin:1.15rem 0 0;font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-muted)">Storefront Tab Preview</p>
-            <div class="admin-tab-preview" id="tabs-preview" aria-label="Tab preview" style="margin-top:0.5rem">
-              <span class="admin-tab-chip">All</span>
-            </div>
+          </div>
+
+          <div class="admin-card admin-card--plain" hidden>
+            <h2 id="cat-form-heading">Add Category</h2>
+            <form id="cms-tabs"><input type="hidden" name="edit_index" value=""><input name="label_en"><input name="label_ar"><input name="value"><button type="submit" id="cat-save-btn">Save</button></form>
+            <table id="cats-table"></table>
+            <div id="tabs-preview"></div>
           </div>
         </section>
 
@@ -1326,20 +1367,100 @@
         </section>
 
         <section class="admin-view" data-view="employees" hidden>
-          <div class="admin-stats admin-stats--3">
-            <div class="admin-stat"><p class="admin-stat-label">Active Staff</p><p class="admin-stat-value" id="hr-emp-stat-active">0</p></div>
-            <div class="admin-stat"><p class="admin-stat-label">Disabled / Left</p><p class="admin-stat-value" id="hr-emp-stat-left">0</p></div>
-            <div class="admin-stat"><p class="admin-stat-label">Total Profiles</p><p class="admin-stat-value" id="hr-emp-stat-total">0</p></div>
+          <div class="admin-filter-pills" role="tablist" aria-label="Employee sections" style="margin-bottom:1rem">
+            <button type="button" class="admin-pill-btn" data-emp-tab="directory" aria-pressed="true">Employee Directory</button>
+            <button type="button" class="admin-pill-btn" data-emp-tab="logins" aria-pressed="false">Console Logins &amp; Roles</button>
           </div>
-          <div class="admin-card">
-            <div class="admin-card-head">
-              <div>
-                <h2>Employees &amp; Roles</h2>
-                <p class="admin-card-lead" style="margin-bottom:0">Create individual Auth logins in Supabase Dashboard &rarr; Authentication &rarr; Users. <strong>Do not store ID numbers or bank account numbers here.</strong></p>
-              </div>
-              <button type="button" class="btn-solid" id="hr-add-emp-btn" style="min-height:38px;padding:0.35rem 1rem;font-size:0.72rem">+ Add employee</button>
+
+          <div data-emp-panel="directory">
+            <div class="admin-stats emp-stats-row">
+              <div class="admin-stat"><p class="admin-stat-label">Active Employees</p><p class="admin-stat-value" id="emp-stat-active">0</p></div>
+              <div class="admin-stat"><p class="admin-stat-label">Left</p><p class="admin-stat-value" id="emp-stat-left">0</p></div>
+              <div class="admin-stat"><p class="admin-stat-label">Total Records</p><p class="admin-stat-value" id="emp-stat-total">0</p></div>
+              <div class="admin-stat emp-stat-alert" id="emp-stat-due30-card" hidden><p class="admin-stat-label">QID &le;30d / Expired</p><p class="admin-stat-value" id="emp-stat-due30">0</p></div>
+              <div class="admin-stat emp-stat-warn" id="emp-stat-due60-card" hidden><p class="admin-stat-label">QID 31&ndash;60 Days</p><p class="admin-stat-value" id="emp-stat-due60">0</p></div>
             </div>
-            <div class="admin-scroll"><table class="admin-table" id="hr-emp-table"></table></div>
+
+            <div class="emp-mfa-bar">
+              <div class="emp-mfa-bar-info">
+                <span class="admin-badge" id="emp-mfa-pill">2FA Locked (aal1)</span>
+                <span id="emp-local-mode-note" class="emp-local-note" hidden>In-memory dummy preview only &mdash; never saved to browser storage.</span>
+              </div>
+              <div class="emp-mfa-bar-actions">
+                <button type="button" class="btn-outline" id="emp-mfa-verify-btn" style="min-height:36px;padding:0.3rem 0.9rem;font-size:0.72rem">Verify 2FA (Unlock QID)</button>
+                <button type="button" class="btn-outline" id="emp-mfa-lock-btn" hidden style="min-height:36px;padding:0.3rem 0.9rem;font-size:0.72rem">Lock 2FA</button>
+              </div>
+            </div>
+
+            <div class="emp-mfa-notice" id="emp-mfa-notice">
+              <div>
+                <strong>Protected Identity Fields Locked</strong>
+                <p>Only the Owner signed in with two-factor authentication (2FA) can view or edit QID numbers, date of birth, QID expiry dates, and expiry alerts.</p>
+              </div>
+              <button type="button" class="btn-solid" id="emp-notice-mfa-btn" style="min-height:36px;padding:0.3rem 0.95rem;font-size:0.72rem">Verify with 2FA</button>
+            </div>
+
+            <div class="emp-alert-banner" id="emp-expiry-banner" hidden></div>
+
+            <div class="admin-card">
+              <div class="admin-card-head">
+                <div>
+                  <h2>Employee Directory (Owner Only)</h2>
+                  <p class="admin-card-lead" style="margin-bottom:0">Full employee records including workshop staff without console logins. Photos live in a private bucket with 60-second signed links. <strong>No bank details, IBAN, passport, or visa stored.</strong></p>
+                </div>
+                <button type="button" class="btn-solid" id="emp-add-rec-btn" style="min-height:38px;padding:0.35rem 1rem;font-size:0.72rem">+ Add employee</button>
+              </div>
+
+              <div class="admin-toolbar emp-toolbar">
+                <label class="sr-only" for="emp-search">Search employees</label>
+                <input id="emp-search" type="search" autocomplete="off" placeholder="Search code, name, mobile, job title (never QID)…" class="emp-search-input">
+                <select id="emp-filter-status" aria-label="Filter by status">
+                  <option value="">All statuses</option>
+                  <option value="active">Active</option>
+                  <option value="left">Left</option>
+                </select>
+                <select id="emp-filter-role" aria-label="Filter by role">
+                  <option value="">All roles</option>
+                  <option value="owner">Owner</option>
+                  <option value="manager">Manager</option>
+                  <option value="cashier">Cashier</option>
+                  <option value="production_staff">Production staff</option>
+                  <option value="none">No login</option>
+                </select>
+                <select id="emp-filter-nat" aria-label="Filter by nationality">
+                  <option value="">All nationalities</option>
+                </select>
+                <span id="emp-filter-expiry-wrap" hidden>
+                  <select id="emp-filter-expiry" aria-label="Filter by QID expiry">
+                    <option value="">All QID statuses</option>
+                    <option value="expired">Expired</option>
+                    <option value="urgent">Expired or &le;30 days</option>
+                    <option value="due_60">31&ndash;60 days</option>
+                    <option value="missing">QID expiry not set</option>
+                  </select>
+                </span>
+              </div>
+
+              <div class="admin-scroll"><table class="admin-table" id="emp-dir-table"></table></div>
+            </div>
+          </div>
+
+          <div data-emp-panel="logins" hidden>
+            <div class="admin-stats admin-stats--3">
+              <div class="admin-stat"><p class="admin-stat-label">Active Logins</p><p class="admin-stat-value" id="hr-emp-stat-active">0</p></div>
+              <div class="admin-stat"><p class="admin-stat-label">Disabled Logins</p><p class="admin-stat-value" id="hr-emp-stat-left">0</p></div>
+              <div class="admin-stat"><p class="admin-stat-label">Total Login Profiles</p><p class="admin-stat-value" id="hr-emp-stat-total">0</p></div>
+            </div>
+            <div class="admin-card">
+              <div class="admin-card-head">
+                <div>
+                  <h2>Console Logins &amp; Roles</h2>
+                  <p class="admin-card-lead" style="margin-bottom:0">Link Supabase Auth logins to console roles and cashier discount caps. <strong>No QID, DOB, or bank details are stored in <code>staff_profiles</code>.</strong></p>
+                </div>
+                <button type="button" class="btn-solid" id="hr-add-emp-btn" style="min-height:38px;padding:0.35rem 1rem;font-size:0.72rem">+ Add login profile</button>
+              </div>
+              <div class="admin-scroll"><table class="admin-table" id="hr-emp-table"></table></div>
+            </div>
           </div>
         </section>
 
@@ -1430,7 +1551,11 @@
         </section>
 
         <section class="admin-view" data-view="hr-audit" hidden>
-          <div class="admin-card">
+          <div class="admin-filter-pills" role="tablist" aria-label="Audit log sections" style="margin-bottom:1rem">
+            <button type="button" class="admin-pill-btn" data-hr-audit-tab="hr" aria-pressed="true">HR Activity</button>
+            <button type="button" class="admin-pill-btn" data-hr-audit-tab="sensitive" aria-pressed="false">Sensitive / QID Access (2FA)</button>
+          </div>
+          <div data-hr-audit-panel="hr" class="admin-card">
             <div class="admin-toolbar">
               <div class="admin-filter-pills" id="hr-audit-filters" role="group" aria-label="Filter HR audit log">
                 <button type="button" class="admin-pill-btn" data-audit-filter="" aria-pressed="true">All</button>
@@ -1442,6 +1567,19 @@
               </div>
             </div>
             <div class="admin-scroll"><table class="admin-table" id="hr-audit-table"></table></div>
+          </div>
+          <div data-hr-audit-panel="sensitive" hidden class="admin-card">
+            <div id="emp-sens-audit-locked" class="emp-mfa-notice">
+              <div>
+                <strong>2FA Required to View Sensitive Access Log</strong>
+                <p>Records every view, reveal, and edit of QID, date of birth, and QID expiry (masked last 4 digits only — never full QID).</p>
+              </div>
+              <button type="button" class="btn-solid" id="emp-audit-mfa-btn" style="min-height:36px;padding:0.3rem 0.95rem;font-size:0.72rem">Verify with 2FA</button>
+            </div>
+            <div id="emp-sens-audit-wrap" hidden>
+              <p class="admin-card-lead">Immutable log of who viewed, revealed, or edited protected identity fields. <strong>Full QID numbers are never logged.</strong></p>
+              <div class="admin-scroll"><table class="admin-table" id="emp-sens-audit-table"></table></div>
+            </div>
           </div>
         </section>
 
@@ -2045,23 +2183,261 @@
     <div id="hr-slip-preview" style="border:1px solid var(--line);padding:0.75rem;background:var(--bg-soft);overflow-x:auto"></div>
   </dialog>
 
+  <!-- Employee Records, Private Photos & 2FA-Protected Identity Dialogs -->
+  <datalist id="emp-nat-list">
+    <option value="Qatari"></option>
+    <option value="Indian"></option>
+    <option value="Filipino"></option>
+    <option value="Egyptian"></option>
+    <option value="Pakistani"></option>
+    <option value="Bangladeshi"></option>
+    <option value="Nepalese"></option>
+    <option value="Sri Lankan"></option>
+    <option value="Moroccan"></option>
+    <option value="Jordanian"></option>
+    <option value="Syrian"></option>
+    <option value="Tunisian"></option>
+    <option value="Sudanese"></option>
+    <option value="Kenyan"></option>
+    <option value="Indonesian"></option>
+  </datalist>
+
+  <dialog class="atelier-dialog" id="emp-view-dlg" style="width:min(700px,95vw)">
+    <div class="dialog-head">
+      <div class="emp-view-head">
+        <div class="emp-avatar emp-avatar--lg">
+          <img id="emp-view-photo" alt="" referrerpolicy="no-referrer" hidden>
+          <span class="emp-avatar-fallback" id="emp-view-photo-fallback" aria-hidden="true">?</span>
+        </div>
+        <div>
+          <h3 class="dialog-title" id="emp-view-name-en">Employee</h3>
+          <p id="emp-view-name-ar" dir="rtl" lang="ar" style="margin:0.1rem 0 0;color:var(--ink-muted)" hidden></p>
+          <p style="margin:0.25rem 0 0;display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap">
+            <code class="emp-code" id="emp-view-code">—</code>
+            <span class="admin-badge" id="emp-view-status">Active</span>
+          </p>
+        </div>
+      </div>
+      <button type="button" class="dialog-close" id="emp-view-close" aria-label="Close">&times;</button>
+    </div>
+
+    <div class="emp-kv-grid">
+      <div class="emp-kv"><span>Job Title</span><strong id="emp-view-job">—</strong></div>
+      <div class="emp-kv"><span>Role</span><strong id="emp-view-role">—</strong></div>
+      <div class="emp-kv"><span>Mobile</span><strong id="emp-view-mobile" dir="ltr">—</strong></div>
+      <div class="emp-kv"><span>Nationality</span><strong id="emp-view-nationality">—</strong></div>
+      <div class="emp-kv"><span>Gender</span><strong id="emp-view-gender">—</strong></div>
+      <div class="emp-kv"><span>Joining Date</span><strong id="emp-view-joined" dir="ltr">—</strong></div>
+      <div class="emp-kv"><span>Emergency Contact</span><strong id="emp-view-em-name">—</strong></div>
+      <div class="emp-kv"><span>Emergency Phone</span><strong id="emp-view-em-phone" dir="ltr">—</strong></div>
+      <div class="emp-kv emp-kv--full"><span>Console Login</span><strong id="emp-view-login" dir="ltr">—</strong></div>
+      <div class="emp-kv emp-kv--full" id="emp-view-left-row" hidden><span>Left Date / Reason</span><strong id="emp-view-left">—</strong></div>
+    </div>
+
+    <div class="emp-sens-box">
+      <h4>Protected Identity (Owner + 2FA Only)</h4>
+      <div id="emp-view-sens-locked" class="emp-mfa-notice" style="margin-bottom:0">
+        <div>
+          <strong>Locked (requires 2FA verification)</strong>
+          <p>QID number, date of birth, and QID expiry are hidden until verified with two-factor authentication.</p>
+        </div>
+        <button type="button" class="btn-solid" id="emp-view-mfa-btn" style="min-height:36px;padding:0.3rem 0.9rem;font-size:0.72rem">Verify 2FA</button>
+      </div>
+      <div id="emp-view-sens-unlocked" hidden>
+        <div class="emp-kv-grid" style="margin-top:0.5rem">
+          <div class="emp-kv"><span>Date of Birth</span><strong id="emp-view-dob" dir="ltr">—</strong></div>
+          <div class="emp-kv"><span>QID Expiry Date</span><strong id="emp-view-expiry" dir="ltr">—</strong> <span id="emp-view-expiry-badge" style="margin-inline-start:0.35rem"></span></div>
+          <div class="emp-kv emp-kv--full">
+            <span>QID Number (masked by default; every reveal is logged)</span>
+            <div class="emp-qid-reveal-row">
+              <code id="emp-view-qid-val" class="emp-qid-val" dir="ltr">Not set</code>
+              <span id="emp-reveal-countdown" class="emp-reveal-countdown" hidden></span>
+            </div>
+            <div class="emp-reveal-controls">
+              <input id="emp-reveal-reason" type="text" maxlength="300" autocomplete="off" placeholder="Optional reason for audit log (e.g. renewal check)">
+              <button type="button" class="btn-outline" id="emp-reveal-btn" style="min-height:36px;padding:0.3rem 0.85rem;font-size:0.72rem">Reveal QID</button>
+              <button type="button" class="btn-outline" id="emp-hide-qid-btn" hidden style="min-height:36px;padding:0.3rem 0.85rem;font-size:0.72rem">Hide QID</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dialog-actions">
+      <button type="button" class="btn-solid" id="emp-view-edit-btn">Edit record</button>
+    </div>
+  </dialog>
+
+  <dialog class="atelier-dialog" id="emp-rec-dlg" style="width:min(740px,95vw)">
+    <form id="emp-rec-form" autocomplete="off">
+      <input type="hidden" name="id">
+      <div class="dialog-head">
+        <h3 class="dialog-title" id="emp-rec-dlg-title">Add employee</h3>
+        <button type="button" class="dialog-close" id="emp-rec-close" aria-label="Close">&times;</button>
+      </div>
+      <p style="margin:0.55rem 0 0;font-size:0.76rem;color:var(--ink-muted)"><strong>Do not store bank details, IBAN, account numbers, passport, or visa numbers.</strong></p>
+
+      <p class="emp-section-label">Basic Details</p>
+      <div class="field-grid field-grid--2">
+        <div class="field"><label for="er-code">Employee code</label><input id="er-code" name="employee_code" required maxlength="24" pattern="[A-Za-z0-9][A-Za-z0-9_-]{1,23}" placeholder="EMP-001"></div>
+        <div class="field"><label for="er-join">Joining date</label><input id="er-join" name="joining_date" type="date" required></div>
+        <div class="field"><label for="er-name-en">Full name (English)</label><input id="er-name-en" name="full_name_en" required maxlength="120"></div>
+        <div class="field"><label for="er-name-ar">Full name (Arabic, optional)</label><input id="er-name-ar" name="full_name_ar" dir="rtl" lang="ar" maxlength="120"></div>
+        <div class="field"><label for="er-mobile">Mobile number</label><input id="er-mobile" name="mobile" dir="ltr" maxlength="30" placeholder="+974 ..."></div>
+        <div class="field"><label for="er-nat">Nationality</label><input id="er-nat" name="nationality" list="emp-nat-list" maxlength="60" placeholder="e.g. Qatari"></div>
+        <div class="field"><label for="er-gender">Gender (optional)</label><select id="er-gender" name="gender"><option value="">Unspecified</option><option value="female">Female</option><option value="male">Male</option></select></div>
+        <div class="field">
+          <label for="er-photo">Photo (private bucket, max 2 MB)</label>
+          <input id="er-photo" name="photo_file" type="file" accept="image/jpeg,image/png,image/webp">
+          <small id="emp-photo-current" style="color:var(--ink-muted);display:block;margin-top:0.2rem">JPEG, PNG, or WebP only (SVG blocked).</small>
+          <button type="button" class="btn-outline" id="emp-remove-photo-btn" hidden style="min-height:30px;padding:0.2rem 0.65rem;font-size:0.68rem;margin-top:0.35rem">Remove photo</button>
+        </div>
+      </div>
+
+      <p class="emp-section-label">Job &amp; Console Link</p>
+      <div class="field-grid field-grid--2">
+        <div class="field"><label for="er-job">Job title</label><input id="er-job" name="job_title" maxlength="80" placeholder="e.g. Master Tailor"></div>
+        <div class="field"><label for="er-role">Role</label><select id="er-role" name="role"><option value="none">No console login</option><option value="production_staff">Production staff</option><option value="cashier">Cashier</option><option value="manager">Manager</option><option value="owner">Owner</option></select></div>
+        <div class="field field--full"><label for="er-uid">Linked Supabase Auth UUID (optional — leave blank if no console login)</label><input id="er-uid" name="user_id" dir="ltr" maxlength="64" placeholder="Optional UUID from Authentication → Users"></div>
+      </div>
+
+      <p class="emp-section-label">Emergency Contact</p>
+      <div class="field-grid field-grid--2">
+        <div class="field"><label for="er-em-name">Contact name</label><input id="er-em-name" name="emergency_contact_name" maxlength="100"></div>
+        <div class="field"><label for="er-em-phone">Contact mobile</label><input id="er-em-phone" name="emergency_contact_phone" dir="ltr" maxlength="30" placeholder="+974 ..."></div>
+      </div>
+
+      <div class="emp-sens-box">
+        <h4>Protected Identity (Owner + 2FA Only)</h4>
+        <div id="emp-form-sens-locked" class="emp-mfa-notice" style="margin-bottom:0">
+          <div>
+            <strong>2FA verification required to view or edit QID, DOB &amp; expiry</strong>
+            <p>You can still save the basic details above without unlocking 2FA.</p>
+          </div>
+          <button type="button" class="btn-outline" id="emp-form-mfa-btn" style="min-height:36px;padding:0.3rem 0.9rem;font-size:0.72rem">Verify 2FA</button>
+        </div>
+        <div id="emp-form-sens-fields" hidden>
+          <div class="field-grid field-grid--2" style="margin-top:0.5rem">
+            <div class="field"><label for="er-dob">Date of birth</label><input id="er-dob" name="date_of_birth" type="date" autocomplete="off"></div>
+            <div class="field"><label for="er-exp">QID expiry date</label><input id="er-exp" name="qid_expiry_date" type="date" autocomplete="off"></div>
+            <div class="field field--full" id="emp-update-qid-wrap" hidden>
+              <label class="admin-check"><input type="checkbox" id="emp-update-qid" name="update_qid"><span>Change or clear QID number (current: <code class="emp-code" id="emp-form-qid-current">Not set</code>)</span></label>
+            </div>
+            <div class="field field--full" id="emp-qid-input-wrap">
+              <label for="er-qid">QID number (11 digits, unique, dummy data only in test mode)</label>
+              <input id="er-qid" name="qid_number" inputmode="numeric" maxlength="11" pattern="\d{11}" autocomplete="off" spellcheck="false" data-lpignore="true" placeholder="11 digits (leave blank if not yet issued)">
+            </div>
+            <div class="field field--full"><label for="er-sens-reason">Reason / audit note (optional)</label><input id="er-sens-reason" name="sens_reason" maxlength="300" autocomplete="off" placeholder="e.g. Initial onboarding or QID renewed"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dialog-actions"><button type="submit" class="btn-solid" id="emp-rec-save-btn">Save employee</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="atelier-dialog" id="emp-deact-dlg" style="width:min(480px,95vw)">
+    <form id="emp-deact-form">
+      <input type="hidden" name="employee_id">
+      <div class="dialog-head">
+        <div>
+          <h3 class="dialog-title">Deactivate Employee</h3>
+          <p id="emp-deact-sub" style="margin:0.2rem 0 0;font-size:0.78rem;color:var(--ink-muted)"></p>
+        </div>
+        <button type="button" class="dialog-close" id="emp-deact-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="field-grid" style="margin-top:0.9rem">
+        <div class="field"><label for="ed-left-date">Last working / left date</label><input id="ed-left-date" name="left_date" type="date" required></div>
+        <div class="field"><label for="ed-left-reason">Reason (required)</label><input id="ed-left-reason" name="reason" required maxlength="300" placeholder="e.g. Resigned / contract ended"></div>
+      </div>
+      <div class="dialog-actions"><button type="submit" class="btn-solid">Mark as Left</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="atelier-dialog" id="emp-mfa-dlg" style="width:min(460px,95vw)">
+    <form id="emp-mfa-form" autocomplete="off">
+      <div class="dialog-head">
+        <h3 class="dialog-title">Two-Factor Verification (2FA)</h3>
+        <button type="button" class="dialog-close" id="emp-mfa-close" aria-label="Close">&times;</button>
+      </div>
+      <p id="emp-mfa-local-note" class="emp-local-box" hidden>
+        <strong>Local preview only:</strong> Real TOTP enforcement runs in Supabase Auth &amp; Postgres RLS (<code>aal2</code>). Enter dummy code <code>123456</code> to simulate unlocking QID fields in memory.
+      </p>
+      <div id="emp-mfa-enroll-box" hidden style="margin-top:0.85rem;text-align:center">
+        <p style="font-size:0.8rem;color:var(--ink-muted);margin:0 0 0.65rem">Scan this QR code in your authenticator app (Google Authenticator, 1Password, Authy), then enter the 6-digit code below.</p>
+        <div id="emp-mfa-qr-wrap" style="display:flex;justify-content:center;margin-bottom:0.55rem"></div>
+        <p style="font-size:0.74rem;color:var(--ink-muted);margin:0">Manual key: <code id="emp-mfa-secret" style="user-select:all"></code></p>
+      </div>
+      <div class="field" style="margin-top:0.9rem">
+        <label for="em-code">6-digit authenticator code</label>
+        <input id="em-code" name="code" inputmode="numeric" maxlength="6" pattern="\d{6}" autocomplete="one-time-code" required placeholder="000000">
+      </div>
+      <p id="emp-mfa-msg" class="admin-status" role="status" aria-live="polite" style="margin-top:0.55rem"></p>
+      <div class="dialog-actions"><button type="submit" class="btn-solid" id="emp-mfa-submit">Verify code &amp; unlock</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="atelier-dialog" id="co-off-dlg" style="width:min(740px,95vw)">
+    <form id="co-off-form">
+      <input type="hidden" name="id">
+      <div class="dialog-head">
+        <h3 class="dialog-title" id="co-off-dlg-title">New offer</h3>
+        <button type="button" class="dialog-close" id="co-off-close" aria-label="Close">&times;</button>
+      </div>
+      <p style="margin:0.55rem 0 0;font-size:0.76rem;color:var(--ink-muted)">All times are interpreted as <strong>Asia/Qatar (UTC+03:00)</strong>. Cannot be set to Scheduled or Active without a <strong>MOCI licence number</strong>.</p>
+      <div class="field-grid field-grid--2" style="margin-top:0.85rem">
+        <div class="field"><label for="co-of-en">Offer name (English)</label><input id="co-of-en" name="name_en" required maxlength="120" placeholder="e.g. National Day Offer"></div>
+        <div class="field"><label for="co-of-ar">Offer name (Arabic)</label><input id="co-of-ar" name="name_ar" dir="rtl" lang="ar" maxlength="120" placeholder="مثال: عرض اليوم الوطني"></div>
+        <div class="field"><label for="co-of-type">Discount type</label><select id="co-of-type" name="discount_type"><option value="percent">Percentage (%)</option><option value="fixed">Fixed amount (QAR)</option></select></div>
+        <div class="field"><label for="co-of-val">Discount value</label><input id="co-of-val" name="discount_value" type="number" min="0.01" step="0.01" required placeholder="e.g. 20 or 100"></div>
+        <div class="field"><label for="co-of-start">Starts at (Qatar time)</label><input id="co-of-start" name="starts_at" type="datetime-local" required></div>
+        <div class="field"><label for="co-of-end">Ends at (Qatar time)</label><input id="co-of-end" name="ends_at" type="datetime-local" required></div>
+        <div class="field"><label for="co-of-moci">MOCI licence number (required to schedule/activate)</label><input id="co-of-moci" name="moci_licence_no" maxlength="80" placeholder="e.g. MOCI-2026-12345"></div>
+        <div class="field"><label for="co-of-status">Status</label><select id="co-of-status" name="status"><option value="draft">Draft</option><option value="scheduled">Scheduled (auto-starts)</option><option value="active">Active (auto-ends)</option><option value="ended">Ended</option></select></div>
+        <div class="field field--full"><label for="co-of-scope">Applies to</label><select id="co-of-scope" name="scope_type"><option value="products">Selected products</option><option value="category">Entire category</option><option value="subcategory">Subcategory</option></select></div>
+      </div>
+
+      <div id="co-off-cat-box" class="field" hidden style="margin-top:0.8rem">
+        <label for="co-off-scope-cat">Target category / subcategory</label>
+        <select id="co-off-scope-cat" name="scope_category_id"></select>
+      </div>
+      <div id="co-off-products-box" style="margin-top:0.8rem;max-height:190px;overflow-y:auto;border:1px solid var(--line);padding:0.75rem;display:flex;flex-direction:column;gap:0.45rem"></div>
+
+      <p class="emp-section-label">Banner Copy (optional — shown on Home &amp; /offers)</p>
+      <div class="field-grid field-grid--2">
+        <div class="field"><label for="co-bf-ten">Banner title (EN)</label><input id="co-bf-ten" name="banner_title_en" maxlength="120"></div>
+        <div class="field"><label for="co-bf-tar">Banner title (AR)</label><input id="co-bf-tar" name="banner_title_ar" dir="rtl" lang="ar" maxlength="120"></div>
+        <div class="field"><label for="co-bf-sen">Banner subtitle (EN)</label><input id="co-bf-sen" name="banner_sub_en" maxlength="280"></div>
+        <div class="field"><label for="co-bf-sar">Banner subtitle (AR)</label><input id="co-bf-sar" name="banner_sub_ar" dir="rtl" lang="ar" maxlength="280"></div>
+        <div class="field"><label for="co-bf-url">Banner image URL</label><input id="co-bf-url" name="banner_image_url" placeholder="https://... or upload"></div>
+        <div class="field"><label for="co-bf-file">Upload banner image</label><input id="co-bf-file" name="banner_image_file" type="file" accept="image/jpeg,image/png,image/webp"></div>
+      </div>
+
+      <div class="dialog-actions"><button type="submit" class="btn-solid" id="co-off-save-btn">Save offer</button></div>
+    </form>
+  </dialog>
+
   <!-- Isolated Print Surface -->
   <div id="print-root" hidden></div>
 
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script defer src="config.js?v=20261227e"></script>
   <script defer src="barcode.js?v=20261227e"></script>
-  <script defer src="pos-print.js?v=20261227e"></script>
-  <script defer src="pos-store.js?v=20261227e"></script>
-  <script defer src="pos-ui.js?v=20261227e"></script>
+  <script defer src="pos-print.js?v=20261228b"></script>
+  <script defer src="pos-store.js?v=20261228b"></script>
+  <script defer src="pos-ui.js?v=20261228b"></script>
   <script defer src="crm-store.js?v=20261227e"></script>
   <script defer src="crm-ui.js?v=20261227e"></script>
   <script defer src="pp-store.js?v=20261227e"></script>
   <script defer src="pp-ui.js?v=20261227e"></script>
   <script defer src="hr-store.js?v=20261227e"></script>
   <script defer src="hr-ui.js?v=20261227e"></script>
+  <script defer src="emp-store.js?v=20261228a"></script>
+  <script defer src="emp-ui.js?v=20261228a"></script>
+  <script defer src="cat-offers-store.js?v=20261228b"></script>
+  <script defer src="cat-offers-ui.js?v=20261228b"></script>
   <script defer src="dashboard-store.js?v=20261227e"></script>
   <script defer src="dashboard-ui.js?v=20261227e"></script>
-  <script defer src="admin.js?v=20261227e"></script>
+  <script defer src="admin.js?v=20261228b"></script>
 </body>
 </html>

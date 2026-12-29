@@ -1,0 +1,310 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { SITE, whatsappUrl, type Lang } from "@/lib/site";
+import { getDict } from "@/lib/i18n";
+import type { CategoryDef } from "@/lib/catalog";
+import { useWishlist } from "./WishlistProvider";
+
+export function SiteHeader({
+  lang,
+  overlay = false,
+  categories = [],
+}: {
+  lang: Lang;
+  overlay?: boolean;
+  categories?: CategoryDef[];
+}) {
+  const dict = getDict(lang);
+  const pathname = usePathname() || `/${lang}`;
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const { count } = useWishlist();
+
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [shopDropOpen, setShopDropOpen] = useState(false);
+  const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    if (!overlay) {
+      setScrolled(true);
+      return;
+    }
+    const sync = () => setScrolled(window.scrollY > 36);
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    return () => window.removeEventListener("scroll", sync);
+  }, [overlay]);
+
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSearchOpen(false);
+        setMenuOpen(false);
+        setShopDropOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const otherLang: Lang = lang === "ar" ? "en" : "ar";
+  const pathWithoutLang = pathname.replace(/^\/(en|ar)(?=\/|$)/, "") || "";
+  const qs = searchParams?.toString();
+  const switchHref = `/${otherLang}${pathWithoutLang}${qs ? `?${qs}` : ""}`;
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = query.trim();
+    setSearchOpen(false);
+    setMenuOpen(false);
+    router.push(clean ? `/${lang}/shop?q=${encodeURIComponent(clean)}` : `/${lang}/shop`);
+  };
+
+  return (
+    <>
+      <header className={`site-header${overlay ? "" : " site-header--solid"}${scrolled ? " is-scrolled" : ""}`} id="site-header">
+        <div className="nav-grid">
+          <div className="nav-left">
+            <button
+              type="button"
+              className="menu-btn"
+              aria-expanded={menuOpen}
+              aria-controls="menu-drawer"
+              aria-label={dict.openMenu}
+              onClick={() => {
+                setSearchOpen(false);
+                setShopDropOpen(false);
+                setMenuOpen(true);
+              }}
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+                <line x1="3" y1="8" x2="21" y2="8" />
+                <line x1="3" y1="16" x2="21" y2="16" />
+              </svg>
+            </button>
+
+            <nav className="nav-links" aria-label={lang === "ar" ? "التنقل الرئيسي" : "Primary navigation"}>
+              <div
+                className="nav-drop-wrap"
+                onMouseEnter={() => categories.length && setShopDropOpen(true)}
+                onMouseLeave={() => setShopDropOpen(false)}
+              >
+                <Link
+                  href={`/${lang}/shop`}
+                  aria-haspopup={categories.length ? "true" : undefined}
+                  aria-expanded={categories.length ? shopDropOpen : undefined}
+                  onFocus={() => categories.length && setShopDropOpen(true)}
+                >
+                  {dict.navShop}
+                </Link>
+                {shopDropOpen && categories.length > 0 ? (
+                  <div className="nav-drop-menu" role="menu">
+                    <div className="nav-drop-col">
+                      <Link href={`/${lang}/shop`} className="nav-drop-all" onClick={() => setShopDropOpen(false)}>
+                        {dict.browseAll}
+                      </Link>
+                      {categories.map((cat) => {
+                        const label = lang === "ar" ? cat.label_ar || cat.label_en : cat.label_en || cat.label_ar;
+                        return (
+                          <div key={cat.slug} className="nav-drop-group">
+                            <Link
+                              href={`/${lang}/shop/${encodeURIComponent(cat.slug)}`}
+                              className="nav-drop-cat"
+                              onClick={() => setShopDropOpen(false)}
+                            >
+                              {label}
+                            </Link>
+                            {cat.children && cat.children.length > 0 ? (
+                              <div className="nav-drop-subs">
+                                {cat.children.map((sub) => {
+                                  const subLabel = lang === "ar" ? sub.label_ar || sub.label_en : sub.label_en || sub.label_ar;
+                                  return (
+                                    <Link
+                                      key={sub.slug}
+                                      href={`/${lang}/shop/${encodeURIComponent(cat.slug)}/${encodeURIComponent(sub.slug)}`}
+                                      onClick={() => setShopDropOpen(false)}
+                                    >
+                                      {subLabel}
+                                    </Link>
+                                  );
+                                })}
+                              </div>
+                            ) : null}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+              <Link href={`/${lang}/offers`}>{dict.navOffers}</Link>
+              <Link href={`/${lang}/new-arrivals`}>{dict.navNewArrivals}</Link>
+              <Link href={`/${lang}/contact`}>{dict.navContact}</Link>
+            </nav>
+
+            <Link
+              className="lang-link"
+              href={switchHref}
+              hrefLang={otherLang}
+              lang={otherLang}
+              aria-label={dict.switchLangAria}
+            >
+              {dict.switchLangLabel}
+            </Link>
+          </div>
+
+          <Link className="nav-brand" href={`/${lang}`}>
+            {lang === "ar" ? SITE.brandAr : SITE.brandEn}
+          </Link>
+
+          <div className="nav-right">
+            <button
+              type="button"
+              className="icon-btn"
+              aria-expanded={searchOpen}
+              aria-controls="search-bar"
+              aria-label={dict.openSearch}
+              onClick={() => {
+                setMenuOpen(false);
+                setSearchOpen((v) => !v);
+              }}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="16.5" y1="16.5" x2="21" y2="21" />
+              </svg>
+            </button>
+
+            <Link className="icon-btn" href={`/${lang}/wishlist`} aria-label={dict.wishlist}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                <path d="M12 20s-7.5-4.7-9.2-9.2C1.7 7.8 3.6 4.5 7 4.5c2 0 3.6 1.1 5 2.9 1.4-1.8 3-2.9 5-2.9 3.4 0 5.3 3.3 4.2 6.3C19.5 15.3 12 20 12 20z" />
+              </svg>
+              {count > 0 ? <span className="icon-count">{count}</span> : null}
+            </Link>
+
+            <a
+              className="icon-btn"
+              href={whatsappUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={dict.whatsapp}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                <path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z" />
+                <path d="M9.5 9.2c.2-.4.5-.4.8-.4h.5c.2 0 .4.1.5.4l.7 1.7c.1.2 0 .5-.1.7l-.5.5c.4.8 1.2 1.6 2 2l.5-.5c.2-.2.5-.2.7-.1l1.7.7c.3.1.4.3.4.5v.5c0 .3 0 .6-.4.8-.7.4-1.8.5-3.4-.3-1.6-.8-2.9-2.1-3.7-3.7-.8-1.6-.7-2.7-.3-3.4z" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </header>
+
+      {searchOpen ? (
+        <div className="search-bar" id="search-bar">
+          <form className="search-bar-inner" onSubmit={handleSearch}>
+            <label className="sr-only" htmlFor="header-search-input">
+              {dict.openSearch}
+            </label>
+            <input
+              id="header-search-input"
+              type="search"
+              className="search-input"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={dict.searchPlaceholder}
+              autoFocus
+            />
+            <button type="submit" className="btn-outline" style={{ minHeight: 38, padding: "0.3rem 1rem", fontSize: "0.74rem" }}>
+              {dict.searchSubmit}
+            </button>
+            <button type="button" className="drawer-close" aria-label={dict.close} onClick={() => setSearchOpen(false)}>
+              &times;
+            </button>
+          </form>
+        </div>
+      ) : null}
+
+      {menuOpen ? (
+        <div
+          className="drawer"
+          id="menu-drawer"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setMenuOpen(false);
+          }}
+        >
+          <div className="drawer-panel">
+            <div className="drawer-head">
+              <p className="drawer-title">{dict.menu}</p>
+              <button type="button" className="drawer-close" aria-label={dict.close} onClick={() => setMenuOpen(false)}>
+                &times;
+              </button>
+            </div>
+            <nav className="drawer-nav" aria-label={lang === "ar" ? "تنقل الجوال" : "Mobile navigation"}>
+              <Link href={`/${lang}`} onClick={() => setMenuOpen(false)}>{dict.navHome}</Link>
+              <Link href={`/${lang}/shop`} onClick={() => setMenuOpen(false)}>{dict.navShop}</Link>
+              {categories.map((cat) => {
+                const label = lang === "ar" ? cat.label_ar || cat.label_en : cat.label_en || cat.label_ar;
+                return (
+                  <div key={cat.slug} className="drawer-cat-block">
+                    <Link
+                      href={`/${lang}/shop/${encodeURIComponent(cat.slug)}`}
+                      className="drawer-cat-link"
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      {label}
+                    </Link>
+                    {cat.children && cat.children.length > 0 ? (
+                      <div className="drawer-sub-links">
+                        {cat.children.map((sub) => {
+                          const subLabel = lang === "ar" ? sub.label_ar || sub.label_en : sub.label_en || sub.label_ar;
+                          return (
+                            <Link
+                              key={sub.slug}
+                              href={`/${lang}/shop/${encodeURIComponent(cat.slug)}/${encodeURIComponent(sub.slug)}`}
+                              onClick={() => setMenuOpen(false)}
+                            >
+                              {subLabel}
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
+              <Link href={`/${lang}/offers`} onClick={() => setMenuOpen(false)}>{dict.navOffers}</Link>
+              <Link href={`/${lang}/new-arrivals`} onClick={() => setMenuOpen(false)}>{dict.navNewArrivals}</Link>
+              <Link href={`/${lang}/wishlist`} onClick={() => setMenuOpen(false)}>{dict.navWishlist}</Link>
+              <Link href={`/${lang}/about`} onClick={() => setMenuOpen(false)}>{dict.navAbout}</Link>
+              <Link href={`/${lang}/contact`} onClick={() => setMenuOpen(false)}>{dict.navContact}</Link>
+              <Link href={`/${lang}/privacy`} onClick={() => setMenuOpen(false)}>{dict.navPrivacy}</Link>
+              <Link href={switchHref} hrefLang={otherLang} lang={otherLang} onClick={() => setMenuOpen(false)}>
+                {lang === "ar" ? "English" : "العربية"}
+              </Link>
+            </nav>
+            <div className="drawer-meta">
+              <span>{lang === "ar" ? SITE.addressAr : SITE.addressEn}</span>
+              <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" dir="ltr">
+                {SITE.phoneDisplay}
+              </a>
+              <a href={`https://instagram.com/${SITE.instagram}`} target="_blank" rel="noopener noreferrer" dir="ltr">
+                @{SITE.instagram}
+              </a>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}

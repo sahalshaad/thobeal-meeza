@@ -3,8 +3,8 @@
 // then run `node scripts/update-site-url.mjs` to update canonical, hreflang, OG, JSON-LD, robots.txt, and sitemap.xml.
 const CONFIG = {
   siteUrl: "https://REPLACE-WITH-VERCEL-URL.vercel.app",
-  url: "",
-  key: "",
+  url: "https://hyklokmzhbiepplhifgq.supabase.co",
+  key: "sb_publishable_jaS8X0DkUYW9xCjfywv0sg_Q1rPs3ew",
   whatsapp: "97431346654",
   email: "thoubalmeeza2020@gmail.com",
   instagram: "thobealmeeza",

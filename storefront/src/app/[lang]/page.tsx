@@ -1,0 +1,329 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { isLang, safeHref, slugifyCategory, type Lang } from "@/lib/site";
+import { getDict } from "@/lib/i18n";
+import { formatQatarDateTime, loadCatalog, pickLangText } from "@/lib/catalog";
+import { buildPageMetadata, storeJsonLd } from "@/lib/seo";
+import { PageShell } from "@/components/PageShell";
+import { ProductCard } from "@/components/ProductCard";
+import { HeroSilk } from "@/components/HeroSilk";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang: raw } = await params;
+  if (!isLang(raw)) return {};
+  const lang: Lang = raw;
+  return buildPageMetadata({
+    lang,
+    path: "",
+    title:
+      lang === "ar"
+        ? "الثوب الميزع | أثواب وفساتين نسائية جاهزة في قطر"
+        : "Thobe Al-Meeza | Ready-Made Women's Thobes & Dresses, Qatar",
+    description:
+      lang === "ar"
+        ? "الثوب الميزع للخياطة النسائية في العزيزية، قطر. أثواب وفساتين نسائية جاهزة تُنفّذ داخل الدار. تسوقي عبر الموقع أو واتساب."
+        : "Thobe Al-Meeza for Women's Sewing in Al Aziziya, Qatar. Ready-made women's thobes and dresses crafted in-house. Browse online or enquire via WhatsApp.",
+  });
+}
+
+export default async function HomePage({ params }: { params: Promise<{ lang: string }> }) {
+  const { lang: raw } = await params;
+  if (!isLang(raw)) notFound();
+  const lang: Lang = raw;
+  const dict = getDict(lang);
+  const arrow = lang === "ar" ? "←" : "→";
+
+  const { products, categories, activeOffers, content, isSampleMode } = await loadCatalog();
+  const featured = products.slice(0, 8);
+  const liveOffer = activeOffers[0] || null;
+
+  const hero = content.hero;
+  const heroEyebrow = pickLangText(hero as Record<string, unknown>, "eyebrow", lang) || dict.heroEyebrow;
+  const heroHeading = pickLangText(hero as Record<string, unknown>, "heading", lang) || dict.heroHeading;
+  const heroSub = pickLangText(hero as Record<string, unknown>, "sub", lang) || dict.heroSub;
+  const heroCta = pickLangText(hero as Record<string, unknown>, "cta", lang) || dict.heroCta;
+  const heroCtaHref = hero?.cta_category
+    ? `/${lang}/shop/${encodeURIComponent(slugifyCategory(hero.cta_category))}`
+    : safeHref(hero?.cta_href, `/${lang}/shop`);
+  const heroImg = hero?.image_url?.trim() || "";
+  const heroAlt =
+    pickLangText(hero as Record<string, unknown>, "image_alt", lang) ||
+    (lang === "ar"
+      ? "صورة توضيحية لثوب حرير عاجي محتشم بتطريز ذهبي شامبين"
+      : "Illustrative image: modest full-length champagne-ivory silk thobe with fine champagne-gold embroidery");
+
+  const offer = content.offer;
+  const offerTitle = pickLangText(offer as Record<string, unknown>, "title", lang);
+  const showOffer = Boolean(offer && offer.active === true && offerTitle);
+  const offerSub = pickLangText(offer as Record<string, unknown>, "sub", lang);
+  const offerCta = pickLangText(offer as Record<string, unknown>, "cta", lang) || dict.view;
+  const offerHref = offer?.category
+    ? `/${lang}/shop/${encodeURIComponent(slugifyCategory(offer.category))}`
+    : safeHref(offer?.cta_href, `/${lang}/shop`);
+
+  const collectionsHeading =
+    pickLangText(content.collections as Record<string, unknown>, "heading", lang) || dict.collectionsHeading;
+
+  const colDefaults = [
+    {
+      href: `/${lang}/shop/evening`,
+      img: "/img/banner-mobile.webp",
+      title: lang === "ar" ? "سهرات" : "Evening",
+      sub: lang === "ar" ? "فساتين جاهزة راقية" : "Refined ready-to-wear dresses",
+      alt: lang === "ar" ? "صورة توضيحية لأثواب حرير شامبين وفحمي" : "Illustrative editorial image of champagne and charcoal silk thobes",
+    },
+    {
+      href: `/${lang}/shop/embroidered`,
+      img: "/img/detail-embroidery-600.webp",
+      title: lang === "ar" ? "مطرز" : "Embroidered",
+      sub: lang === "ar" ? "تطريز ذهبي شامبين ناعم" : "Fine champagne-gold threadwork",
+      alt: lang === "ar" ? "تفاصيل تطريز ذهبي على حرير عاجي" : "Illustrative close-up of gold embroidery on warm ivory silk",
+    },
+    {
+      href: `/${lang}/shop/floral`,
+      img: "/img/hero-mobile.webp",
+      title: lang === "ar" ? "زهري" : "Floral",
+      sub: lang === "ar" ? "درجات عاجية وزهرية هادئة" : "Calm, airy seasonal palettes",
+      alt: lang === "ar" ? "صورة توضيحية لثوب حرير عاجي محتشم" : "Illustrative editorial image of modest ivory silk thobe",
+    },
+    {
+      href: `/${lang}/shop`,
+      img: "/img/detail-crystal-600.webp",
+      title: lang === "ar" ? "تشكيلة الكريستال" : "Crystal Edit",
+      sub: lang === "ar" ? "لمسات لؤلؤ وكريستال" : "Pearl & crystal finishing",
+      alt: lang === "ar" ? "تفاصيل الكريستال واللؤلؤ" : "Illustrative close-up of delicate crystal and pearl beadwork",
+    },
+  ];
+
+  const colTiles = colDefaults.map((def, i) => {
+    const custom = content.collections?.tiles?.[i];
+    if (!custom) return def;
+    return {
+      href: custom.category
+        ? `/${lang}/shop/${encodeURIComponent(slugifyCategory(custom.category))}`
+        : safeHref(custom.href, def.href),
+      img: custom.image_url?.trim() || def.img,
+      title: pickLangText(custom as Record<string, unknown>, "title", lang) || def.title,
+      sub: pickLangText(custom as Record<string, unknown>, "sub", lang) || def.sub,
+      alt: pickLangText(custom as Record<string, unknown>, "image_alt", lang) || def.alt,
+    };
+  });
+
+  const edDefaults = [
+    {
+      cls: "ed-tile ed-tile--tall",
+      href: `/${lang}/shop/embroidered`,
+      img: "/img/detail-silk.webp",
+      title: lang === "ar" ? "الحرير والانسيابية" : "Silk & Drape",
+      sub: lang === "ar" ? "ساتان ناعم بحافة ذهبية شامبين رقيقة." : "Soft flowing satin finished with fine champagne-gold selvedge lines.",
+      cta: dict.explore,
+      alt: lang === "ar" ? "تفاصيل قماش حرير عاجي وأسود" : "Illustrative close-up of draped warm ivory satin silk and obsidian silk",
+    },
+    {
+      cls: "ed-tile ed-tile--small1",
+      href: `/${lang}/shop/embroidered`,
+      img: "/img/detail-embroidery.webp",
+      title: lang === "ar" ? "التطريز الدقيق" : "Threadwork",
+      sub: lang === "ar" ? "نقوش نباتية بخيوط ذهبية هادئة." : "Botanical motifs in restrained gold thread.",
+      cta: dict.view,
+      alt: lang === "ar" ? "تفاصيل التطريز الذهبي" : "Illustrative close-up of champagne-gold floral threadwork",
+    },
+    {
+      cls: "ed-tile ed-tile--small2",
+      href: `/${lang}/shop/evening`,
+      img: "/img/detail-crystal.webp",
+      title: lang === "ar" ? "تفاصيل الكريستال" : "Crystal Detail",
+      sub: lang === "ar" ? "لمسات لؤلؤ وكريستال ناعمة." : "Subtle pearl and crystal finishing.",
+      cta: dict.view,
+      alt: lang === "ar" ? "تفاصيل الكريستال واللؤلؤ" : "Illustrative close-up of clear crystals and ivory pearl accents",
+    },
+    {
+      cls: "ed-tile ed-tile--wide",
+      href: `/${lang}/shop`,
+      img: "/img/banner-desktop.webp",
+      title: lang === "ar" ? "جاهزة للارتداء" : "Ready to Wear",
+      sub: lang === "ar" ? "تُنفّذ داخل الدار من أقمشة مختارة في العزيزية، قطر." : "Crafted in-house from hand-picked fabrics and accessories in Al Aziziya, Qatar.",
+      cta: dict.heroCta,
+      alt: lang === "ar" ? "صورة توضيحية لأثواب حرير شامبين وفحمي" : "Illustrative image of champagne-beige and charcoal silk thobes",
+    },
+  ];
+
+  return (
+    <PageShell lang={lang} overlayHeader categories={categories}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(storeJsonLd()) }}
+      />
+
+      {/* 1. Hero (subtle 3D silk veil strictly here) */}
+      <section className="hero" id="top">
+        <div className="hero-backdrop">
+          {heroImg ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="hero-fallback-img" src={heroImg} alt={heroAlt} width={1344} height={756} />
+          ) : (
+            <picture>
+              <source media="(max-width: 819px)" type="image/webp" srcSet="/img/hero-mobile.webp" />
+              <source type="image/webp" srcSet="/img/hero-desktop.webp" />
+              <img
+                className="hero-fallback-img"
+                src="/img/hero-desktop.jpg"
+                alt={heroAlt}
+                width={1344}
+                height={756}
+                decoding="async"
+              />
+            </picture>
+          )}
+        </div>
+        <HeroSilk />
+        <div className="hero-scrim" aria-hidden="true" />
+        <div className="hero-content">
+          <div className="hero-copy">
+            <p className="hero-eyebrow">{heroEyebrow}</p>
+            <h1 className="hero-title">{heroHeading}</h1>
+            <p className="hero-sub">{heroSub}</p>
+            <Link className="btn-solid" href={heroCtaHref}>
+              {heroCta}
+            </Link>
+            <p className="hero-disclaimer">{dict.heroDisclaimer}</p>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. New Arrivals Preview */}
+      <section className="section">
+        <div className="container">
+          <h2 className="section-heading">{dict.newArrivalsHeading}</h2>
+          <div className="product-grid">
+            {featured.map((p) => (
+              <ProductCard key={p.id} product={p} lang={lang} />
+            ))}
+          </div>
+          {isSampleMode ? <p className="sample-note">{dict.sampleNotice}</p> : null}
+          <div className="center-action" style={{ gap: "0.75rem", flexWrap: "wrap" }}>
+            <Link href={`/${lang}/new-arrivals`} className="btn-outline">
+              {dict.navNewArrivals}
+            </Link>
+            <Link href={`/${lang}/shop`} className="btn-solid">
+              {dict.viewAll}
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Live database offer banner (Qatar time auto start/end, MOCI licence) or optional legacy CMS offer */}
+      {liveOffer ? (
+        <section className="offer-band">
+          <div className="container">
+            <div className="offer-tile">
+              <div className="offer-copy">
+                <span className="offer-pill-badge">
+                  {liveOffer.discount_type === "percent"
+                    ? lang === "ar" ? `خصم ${liveOffer.discount_value}%` : `${liveOffer.discount_value}% off`
+                    : lang === "ar" ? `خصم QAR ${liveOffer.discount_value}` : `QAR ${liveOffer.discount_value} off`}
+                </span>
+                <h2 className="offer-title">
+                  {(lang === "ar"
+                    ? liveOffer.banner_title_ar || liveOffer.name_ar
+                    : liveOffer.banner_title_en || liveOffer.name_en) || liveOffer.name_en}
+                </h2>
+                {liveOffer.banner_sub_en || liveOffer.banner_sub_ar ? (
+                  <p className="offer-sub">
+                    {lang === "ar"
+                      ? liveOffer.banner_sub_ar || liveOffer.banner_sub_en
+                      : liveOffer.banner_sub_en || liveOffer.banner_sub_ar}
+                  </p>
+                ) : null}
+                <p className="offer-meta-line">
+                  {dict.offerEnds}: <span dir="ltr">{formatQatarDateTime(liveOffer.ends_at, lang)}</span> ({dict.qatarTime}) · {dict.mociLicence}: <strong dir="ltr">{liveOffer.moci_licence_no}</strong>
+                </p>
+                <Link className="btn-solid" href={`/${lang}/offers`}>
+                  {dict.viewOffers}
+                </Link>
+              </div>
+              {liveOffer.banner_image_url ? (
+                <div className="offer-media">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={liveOffer.banner_image_url} alt={liveOffer.name_en} loading="lazy" />
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </section>
+      ) : showOffer ? (
+        <section className="offer-band">
+          <div className="container">
+            <div className="offer-tile">
+              <div className="offer-copy">
+                <h2 className="offer-title">{offerTitle}</h2>
+                {offerSub ? <p className="offer-sub">{offerSub}</p> : null}
+                <Link className="btn-solid" href={offerHref}>
+                  {offerCta}
+                </Link>
+              </div>
+              {offer?.image_url ? (
+                <div className="offer-media">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={offer.image_url}
+                    alt={pickLangText(offer as Record<string, unknown>, "image_alt", lang) || offerTitle}
+                    loading="lazy"
+                  />
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {/* 3. Editorial Grid */}
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="container">
+          <div className="editorial-grid">
+            {edDefaults.map((tile) => (
+              <Link key={tile.cls} className={tile.cls} href={tile.href}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={tile.img} alt={tile.alt} loading="lazy" decoding="async" />
+                <div className="ed-overlay">
+                  <h3 className="ed-title">{tile.title}</h3>
+                  <p className="ed-sub">{tile.sub}</p>
+                  <span className="ed-cta">
+                    {tile.cta} {arrow}
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+          <p className="section-caption">{dict.editorialCaption}</p>
+        </div>
+      </section>
+
+      {/* 4. Curated Collections */}
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="container">
+          <h2 className="section-heading">{collectionsHeading}</h2>
+          <div className="col-grid">
+            {colTiles.map((tile, i) => (
+              <Link key={i} className="col-tile" href={tile.href}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={tile.img} alt={tile.alt} loading="lazy" decoding="async" />
+                <div className="col-overlay">
+                  <h3 className="col-title">{tile.title}</h3>
+                  <p className="col-sub">{tile.sub}</p>
+                  <span className="col-cta">
+                    {dict.explore} {arrow}
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+          <p className="section-caption">{dict.collectionsCaption}</p>
+        </div>
+      </section>
+    </PageShell>
+  );
+}

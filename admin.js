@@ -186,7 +186,7 @@
     },
     employees: {
       title: "Employees",
-      sub: "Individual logins, roles, work profiles, and access disabling.",
+      sub: "Full employee records, private photos, 2FA-protected QID & console logins.",
       cta: "",
       go: "",
       access: "owner",
@@ -214,7 +214,7 @@
     },
     "hr-audit": {
       title: "HR Audit Log",
-      sub: "Immutable record of changes to roles, attendance, leave, and salaries.",
+      sub: "Immutable record of HR changes and 2FA-protected QID views/reveals/edits.",
       cta: "",
       go: "",
       access: "owner",
@@ -234,6 +234,8 @@
   let crmApi = null;
   let ppApi = null;
   let hrApi = null;
+  let empApi = null;
+  let catOffersApi = null;
   let dashApi = null;
   let activeView = "overview";
   let orderStatusFilter = "";
@@ -1058,6 +1060,26 @@
       });
     }
 
+    if (!empApi && window.EMP_UI) {
+      empApi = window.EMP_UI.init({
+        isDemo: () => demoMode,
+        getRole: () => currentRole,
+        getUserId: () => currentUserId,
+        say,
+        disableStaffLogin: (args) => hrApi?.store?.disableEmployee?.(args),
+        refreshHr: () => hrApi?.refresh?.(),
+      });
+    }
+
+    if (!catOffersApi && window.CAT_OFFERS_UI && !isDemo) {
+      catOffersApi = window.CAT_OFFERS_UI.init({
+        getRole: () => currentRole,
+        getProducts: () => prods,
+        say,
+        reloadStore: () => load(),
+      });
+    }
+
     if (!dashApi && window.DASHBOARD_UI) {
       dashApi = window.DASHBOARD_UI.init({
         isDemo: () => demoMode,
@@ -1094,6 +1116,8 @@
     crmApi?.refresh();
     ppApi?.refresh();
     hrApi?.refresh();
+    if (currentRole === "owner") empApi?.refresh?.();
+    else empApi?.clearSensitiveMemory?.();
     dashApi?.refresh();
   }
 
@@ -1211,7 +1235,7 @@
     }
 
     renderTables(o.data || [], p.data || []);
-    await Promise.all([posApi?.refresh(), crmApi?.refresh(), ppApi?.refresh(), hrApi?.refresh(), dashApi?.refresh()]);
+    await Promise.all([posApi?.refresh(), crmApi?.refresh(), ppApi?.refresh(), hrApi?.refresh(), empApi?.refresh?.(), catOffersApi?.refresh?.(), dashApi?.refresh()]);
   }
 
   if (!db) {
@@ -1319,6 +1343,7 @@
         field(pf, k).value = r[k] ?? "";
       });
       syncCategorySelect(field(pf, "category"), r.category ?? "");
+      catOffersApi?.syncProductFormCategories?.(r.category_id ?? "", r.subcategory_id ?? "");
       field(pf, "sizes").value = (Array.isArray(r.sizes) ? r.sizes : DEFAULT_SIZES).join(", ");
       field(pf, "active").checked = Boolean(r.active);
       field(pf, "sold_out").checked = Boolean(r.sold_out);
@@ -1391,9 +1416,13 @@
     saveBtn.disabled = true;
 
     const priceRaw = field(pf, "price").value;
+    const catIdEl = field(pf, "category_id");
+    const subIdEl = field(pf, "subcategory_id");
     const row = {
       name: field(pf, "name").value.trim(),
       category: field(pf, "category").value.trim(),
+      category_id: catIdEl && catIdEl.value ? catIdEl.value : null,
+      subcategory_id: subIdEl && subIdEl.value ? subIdEl.value : null,
       sizes: parseSizes(field(pf, "sizes").value),
       price: priceRaw === "" ? null : Number(priceRaw),
       active: field(pf, "active").checked,
