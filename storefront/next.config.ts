@@ -8,12 +8,8 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "**.supabase.in" },
     ],
   },
-  async rewrites() {
-    return [
-      { source: "/admin", destination: "/admin/index.html" },
-      { source: "/admin/", destination: "/admin/index.html" },
-      { source: "/admin.html", destination: "/admin/index.html" },
-    ];
+  outputFileTracingIncludes: {
+    "/gate/[slug]/[[...asset]]": ["./admin-app/**/*"],
   },
   async headers() {
     return [
@@ -24,12 +20,6 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-        ],
-      },
-      {
-        source: "/admin(.*)",
-        headers: [
-          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
         ],
       },
       {
