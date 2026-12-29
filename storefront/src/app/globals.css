@@ -1121,6 +1121,11 @@ html[lang="ar"] .card-placeholder-text {
 
 .center-action {
   margin-top: 2.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
   text-align: center;
 }
 
