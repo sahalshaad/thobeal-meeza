@@ -1015,6 +1015,8 @@
         : currentRole === "production_staff"
         ? "demo-prod"
         : "demo-cashier");
+    const authBoot = $("#auth-boot");
+    if (authBoot) authBoot.hidden = true;
     $("#login-shell").hidden = true;
     $("#panel").hidden = false;
     const modePill = $("#mode-pill");
@@ -1177,16 +1179,31 @@
     loadDemo(currentRole, currentCanViewCosts, currentUserId);
   });
 
+  function showLoginScreen() {
+    const authBoot = $("#auth-boot");
+    if (authBoot) authBoot.hidden = true;
+    $("#panel").hidden = true;
+    $("#login-shell").hidden = false;
+  }
+
   async function load() {
     if (demoMode) {
       loadDemo(currentRole, currentCanViewCosts, currentUserId);
       return;
     }
 
-    const {
-      data: { session },
-    } = await db.auth.getSession();
-    if (!session) return;
+    let session = null;
+    try {
+      const res = await db.auth.getSession();
+      session = res?.data?.session || null;
+    } catch {
+      showLoginScreen();
+      return;
+    }
+    if (!session) {
+      showLoginScreen();
+      return;
+    }
 
     // Check staff_profiles FIRST so active=false revokes access immediately even if in legacy admins
     let role = null;
@@ -1200,6 +1217,7 @@
     if (prof) {
       if (prof.active === false) {
         await db.auth.signOut();
+        showLoginScreen();
         return sayLogin("This employee account has been disabled.", true);
       }
       if (["owner", "manager", "cashier", "production_staff"].includes(prof.role)) {
@@ -1216,6 +1234,7 @@
 
     if (!role) {
       await db.auth.signOut();
+      showLoginScreen();
       return sayLogin("This account does not have active staff access.", true);
     }
 
@@ -1256,6 +1275,7 @@
   }
 
   if (!db) {
+    showLoginScreen();
     sayLogin("Supabase is not connected in config.js yet. Use a test role below for dynamic local preview.");
     $("#login-btn").disabled = true;
     const testBox = $("#test-admin-box");

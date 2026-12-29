@@ -13,8 +13,15 @@
   <link rel="stylesheet" href="__ADMIN_BASE__/style.css?v=20261228a">
 </head>
 <body class="admin-body">
-  <!-- Login View -->
-  <div class="admin-login-shell" id="login-shell">
+  <!-- Neutral session-check screen prevents login form flash on refresh -->
+  <div id="auth-boot" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.75rem;background:#fcfbf9;color:#5c554c;font-family:'Alexandria',system-ui,sans-serif;font-size:0.86rem">
+    <div style="width:22px;height:22px;border:2px solid rgba(24,22,20,0.16);border-top-color:#181614;border-radius:50%;animation:tam-boot-spin 0.7s linear infinite"></div>
+    <style>@keyframes tam-boot-spin{to{transform:rotate(360deg)}}</style>
+    <span>Loading console…</span>
+  </div>
+
+  <!-- Login View (kept hidden until session check confirms signed out) -->
+  <div class="admin-login-shell" id="login-shell" hidden>
     <header class="admin-header">
       <div class="admin-header-inner">
         <div class="admin-brand">
@@ -2530,6 +2537,6 @@
   <script defer src="__ADMIN_BASE__/online-orders-ui.js?v=20261229a"></script>
   <script defer src="__ADMIN_BASE__/dashboard-store.js?v=20261227e"></script>
   <script defer src="__ADMIN_BASE__/dashboard-ui.js?v=20261227e"></script>
-  <script defer src="__ADMIN_BASE__/admin.js?v=20261229b"></script>
+  <script defer src="__ADMIN_BASE__/admin.js?v=20261229c"></script>
 </body>
 </html>
