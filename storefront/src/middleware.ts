@@ -9,6 +9,9 @@ export function middleware(req: NextRequest) {
     pathname.startsWith("/_next") ||
     pathname.startsWith("/api") ||
     pathname.startsWith("/img/") ||
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/") ||
+    pathname === "/admin.html" ||
     PUBLIC_FILES.has(pathname)
   ) {
     return NextResponse.next();
