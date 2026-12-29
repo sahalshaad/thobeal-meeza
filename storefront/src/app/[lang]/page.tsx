@@ -37,7 +37,8 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   const arrow = lang === "ar" ? "←" : "→";
 
   const { products, categories, activeOffers, content, isSampleMode } = await loadCatalog();
-  const featured = products.slice(0, 8);
+  const newArrivals = products.filter((p) => p.is_new_arrival);
+  const featured = (newArrivals.length ? newArrivals : products).slice(0, 8);
   const liveOffer = activeOffers[0] || null;
 
   const hero = content.hero;

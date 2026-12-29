@@ -878,6 +878,7 @@
         if (prodFilter === "shown" && !r.active) return false;
         if (prodFilter === "hidden" && r.active) return false;
         if (prodFilter === "sold_out" && !r.sold_out) return false;
+        if (prodFilter === "new_arrival" && !r.is_new_arrival) return false;
         if (q) {
           const hay = `${r.name || ""} ${r.category || ""}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -898,6 +899,7 @@
           const sizesList = Array.isArray(r.sizes) && r.sizes.length ? r.sizes.map(esc).join(", ") : "—";
           const badges = [
             `<span class="admin-badge ${r.active ? "is-shown" : ""}">${r.active ? "Shown" : "Hidden"}</span>`,
+            r.is_new_arrival ? `<span class="admin-badge is-shown">New</span>` : "",
             r.sold_out ? `<span class="admin-badge is-sold-out">Sold out</span>` : "",
           ]
             .filter(Boolean)
@@ -911,6 +913,7 @@
             <td>${badges}</td>
             <td><div class="admin-row-actions">
               <button type="button" class="btn-outline" data-edit="${i}">Edit</button>
+              <button type="button" class="btn-outline" data-new-arrival="${i}">${r.is_new_arrival ? "Remove new" : "Mark new"}</button>
               <button type="button" class="btn-outline" data-sold="${i}">${r.sold_out ? "Mark available" : "Mark sold out"}</button>
               <button type="button" class="btn-outline" data-del="${esc(r.id)}">Delete</button>
             </div></td>
@@ -1348,6 +1351,7 @@
   $("#prods")?.addEventListener("click", async (e) => {
     const editBtn = e.target.closest("[data-edit]");
     const soldBtn = e.target.closest("[data-sold]");
+    const newArrBtn = e.target.closest("[data-new-arrival]");
     const delBtn = e.target.closest("[data-del]");
 
     if (editBtn) {
@@ -1361,11 +1365,35 @@
       field(pf, "sizes").value = (Array.isArray(r.sizes) ? r.sizes : DEFAULT_SIZES).join(", ");
       field(pf, "active").checked = Boolean(r.active);
       field(pf, "sold_out").checked = Boolean(r.sold_out);
+      if (field(pf, "is_new_arrival")) field(pf, "is_new_arrival").checked = Boolean(r.is_new_arrival);
       clearPreview();
       if (r.image_url) showPreview(r.image_url);
       $("#pf-heading").textContent = "Edit dress";
       navigate("add-product");
       field(pf, "name").focus();
+      return;
+    }
+
+    if (newArrBtn) {
+      const r = prods[Number(newArrBtn.dataset.newArrival)];
+      if (!r) return;
+      const nextNew = !r.is_new_arrival;
+      if (demoMode) {
+        const list = readDemo(DEMO_KEYS.products, []).map((item) =>
+          item.id === r.id ? { ...item, is_new_arrival: nextNew } : item
+        );
+        writeDemo(DEMO_KEYS.products, list);
+        say(nextNew ? "Added to New Arrivals." : "Removed from New Arrivals.");
+        renderTables(allOrders, list);
+        return;
+      }
+      const { error } = await db
+        .from("products")
+        .update({ is_new_arrival: nextNew })
+        .eq("id", r.id);
+      if (error) return say(error.message, true);
+      say(nextNew ? "Added to New Arrivals." : "Removed from New Arrivals.");
+      load();
       return;
     }
 
@@ -1419,6 +1447,7 @@
     field(pf, "id").value = "";
     field(pf, "sizes").value = DEFAULT_SIZES.join(", ");
     field(pf, "sold_out").checked = false;
+    if (field(pf, "is_new_arrival")) field(pf, "is_new_arrival").checked = true;
     $("#pf-heading").textContent = "Add a new dress";
     if (activeView === "add-product") $("#topbar-title").textContent = "Add Dress";
     clearPreview();
@@ -1441,6 +1470,7 @@
       price: priceRaw === "" ? null : Number(priceRaw),
       active: field(pf, "active").checked,
       sold_out: field(pf, "sold_out").checked,
+      ...(field(pf, "is_new_arrival") ? { is_new_arrival: field(pf, "is_new_arrival").checked } : {}),
     };
 
     try {

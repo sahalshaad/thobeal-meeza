@@ -634,6 +634,7 @@
                 <button type="button" class="admin-pill-btn" data-prod-filter="shown" aria-pressed="false">Shown</button>
                 <button type="button" class="admin-pill-btn" data-prod-filter="hidden" aria-pressed="false">Hidden</button>
                 <button type="button" class="admin-pill-btn" data-prod-filter="sold_out" aria-pressed="false">Sold out</button>
+                <button type="button" class="admin-pill-btn" data-prod-filter="new_arrival" aria-pressed="false">New arrivals</button>
               </div>
               <label class="sr-only" for="product-search">Search products</label>
               <input type="search" id="product-search" class="admin-search-input" placeholder="Search dress name or category…">
@@ -701,6 +702,10 @@
                 <label class="admin-check">
                   <input type="checkbox" name="sold_out">
                   <span>Mark as sold out</span>
+                </label>
+                <label class="admin-check">
+                  <input type="checkbox" name="is_new_arrival" checked>
+                  <span>Show in New Arrivals</span>
                 </label>
               </div>
 
@@ -2525,6 +2530,6 @@
   <script defer src="__ADMIN_BASE__/online-orders-ui.js?v=20261229a"></script>
   <script defer src="__ADMIN_BASE__/dashboard-store.js?v=20261227e"></script>
   <script defer src="__ADMIN_BASE__/dashboard-ui.js?v=20261227e"></script>
-  <script defer src="__ADMIN_BASE__/admin.js?v=20261229a"></script>
+  <script defer src="__ADMIN_BASE__/admin.js?v=20261229b"></script>
 </body>
 </html>

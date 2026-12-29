@@ -32,6 +32,7 @@ export interface ProductRecord {
   image_url: string;
   sizes: string[];
   sold_out: boolean;
+  is_new_arrival: boolean;
   description_en: string;
   description_ar: string;
   created_at: string;
@@ -206,6 +207,7 @@ const SAMPLE_PRODUCTS: ProductRecord[] = [
     image_url: "",
     sizes: DEFAULT_SIZES,
     sold_out: false,
+    is_new_arrival: true,
     description_en:
       "Ready-made evening dresses crafted in-house in Al Aziziya, Qatar. Message us on WhatsApp for current colours, sizes, and QAR pricing.",
     description_ar:
@@ -239,6 +241,7 @@ const SAMPLE_PRODUCTS: ProductRecord[] = [
     image_url: "",
     sizes: DEFAULT_SIZES,
     sold_out: false,
+    is_new_arrival: true,
     description_en:
       "Ready-made embroidered thobes finished with restrained champagne-gold threadwork. Enquire via WhatsApp for in-store availability.",
     description_ar:
@@ -272,6 +275,7 @@ const SAMPLE_PRODUCTS: ProductRecord[] = [
     image_url: "",
     sizes: DEFAULT_SIZES,
     sold_out: false,
+    is_new_arrival: true,
     description_en:
       "Light, graceful floral dresses made ready to wear in Al Aziziya, Qatar. Contact us on WhatsApp for available sizes and QAR pricing.",
     description_ar:
@@ -305,6 +309,7 @@ const SAMPLE_PRODUCTS: ProductRecord[] = [
     image_url: "",
     sizes: DEFAULT_SIZES,
     sold_out: false,
+    is_new_arrival: true,
     description_en:
       "Flowing silk thobes and dresses crafted from hand-selected fabrics and accessories. Enquire on WhatsApp for current availability.",
     description_ar:
@@ -432,6 +437,7 @@ function normalizeProductRow(
     image_url: String(row.image_url || "").trim(),
     sizes: sizes.length ? sizes : DEFAULT_SIZES,
     sold_out: Boolean(row.sold_out),
+    is_new_arrival: Boolean(row.is_new_arrival),
     description_en: String(row.description_en || "").trim(),
     description_ar: String(row.description_ar || "").trim(),
     created_at: String(row.created_at || new Date(0).toISOString()),
@@ -534,7 +540,7 @@ export const loadCatalog = cache(async (): Promise<CatalogSnapshot> => {
   }
 
   const fullSelect =
-    "id, slug, name, name_ar, category, category_id, subcategory_id, price, image_url, sizes, sold_out, active, description_en, description_ar, created_at";
+    "id, slug, name, name_ar, category, category_id, subcategory_id, price, image_url, sizes, sold_out, is_new_arrival, active, description_en, description_ar, created_at";
   const midSelect =
     "id, slug, name, name_ar, category, price, image_url, sizes, sold_out, active, description_en, description_ar, created_at";
   const baseSelect = "id, name, category, price, image_url, sizes, sold_out, active, created_at";

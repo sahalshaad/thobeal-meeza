@@ -101,9 +101,9 @@ export function ProductDetailClient({
                   : `-${Number(product.offer_discount_value)}%`
                 : `-${formatQar(product.discount_amount, lang)}`}
             </span>
-          ) : (
+          ) : product.is_new_arrival ? (
             <span className="product-badge">{dict.badgeNew}</span>
-          )}
+          ) : null}
           {product.image_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={product.image_url} alt={displayName} width={720} height={960} decoding="async" />

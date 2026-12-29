@@ -77,9 +77,9 @@ export function ProductCard({ product, lang }: { product: ProductRecord; lang: L
             <span className="product-badge product-badge--sold">{dict.soldOut}</span>
           ) : showOffer ? (
             <span className="product-badge product-badge--offer">{cardBadgeText(product, lang)}</span>
-          ) : (
+          ) : product.is_new_arrival ? (
             <span className="product-badge">{dict.badgeNew}</span>
-          )}
+          ) : null}
           {product.image_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img

@@ -39,8 +39,9 @@ export default async function NewArrivalsPage({
   const str = (k: string) => (Array.isArray(sp[k]) ? sp[k][0] : sp[k]) || "";
 
   const snapshot = await loadCatalog();
+  const newArrivalItems = snapshot.products.filter((p) => p.is_new_arrival);
   const result = filterCatalog(
-    snapshot.products,
+    newArrivalItems,
     {
       q: str("q"),
       category: str("category"),
