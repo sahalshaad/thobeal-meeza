@@ -101,6 +101,7 @@
         <td class="admin-nowrap">${count} product${count === 1 ? "" : "s"} &middot; ${subs.length} sub</td>
         <td><span class="admin-badge ${root.active ? "is-shown" : "is-sold-out"}">${root.active ? "Visible" : "Hidden"}</span></td>
         <td><div class="admin-row-actions admin-row-actions--compact">
+          <button type="button" class="btn-outline" data-co-add-sub="${esc(root.id)}">+ Add sub</button>
           <button type="button" class="btn-outline" data-co-move="up" data-co-id="${esc(root.id)}" ${ri === 0 ? "disabled" : ""} aria-label="Move up">&uarr;</button>
           <button type="button" class="btn-outline" data-co-move="down" data-co-id="${esc(root.id)}" ${ri === roots.length - 1 ? "disabled" : ""} aria-label="Move down">&darr;</button>
           <button type="button" class="btn-outline" data-co-edit="${esc(root.id)}">Edit</button>
@@ -312,12 +313,28 @@
 
     // Category table actions (reorder, edit, hide/show, delete)
     $("#co-cats-table")?.addEventListener("click", async (e) => {
+      const addSubBtn = e.target.closest("[data-co-add-sub]");
       const moveBtn = e.target.closest("[data-co-move]");
       const editBtn = e.target.closest("[data-co-edit]");
       const togBtn = e.target.closest("[data-co-toggle]");
       const delBtn = e.target.closest("[data-co-del]");
 
       try {
+        if (addSubBtn) {
+          const parent = categories.find((c) => c.id === addSubBtn.dataset.coAddSub);
+          if (!parent) return;
+          const f = $("#co-cat-form");
+          if (!f) return;
+          f.reset();
+          f.elements.id.value = "";
+          syncCategoryParentSelect("");
+          f.elements.parent_id.value = parent.id;
+          $("#co-cat-form-heading").textContent = `Add subcategory under ${parent.name_en}`;
+          if ($("#co-cat-save-btn")) $("#co-cat-save-btn").textContent = "+ Save subcategory";
+          f.scrollIntoView({ behavior: "smooth", block: "start" });
+          f.elements.name_en.focus();
+          return;
+        }
         if (moveBtn) {
           const cat = categories.find((c) => c.id === moveBtn.dataset.coId);
           if (!cat) return;
