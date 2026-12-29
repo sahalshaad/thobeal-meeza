@@ -218,6 +218,26 @@
     }
   }
 
+  let offerPreviewObjUrl = "";
+  function renderOfferBannerPreview(urlOverride = null) {
+    const f = $("#co-off-form");
+    const wrap = $("#co-bf-preview-wrap");
+    const img = $("#co-bf-preview");
+    if (!f || !wrap || !img) return;
+    if (offerPreviewObjUrl && urlOverride === null) {
+      URL.revokeObjectURL(offerPreviewObjUrl);
+      offerPreviewObjUrl = "";
+    }
+    const url = urlOverride !== null ? urlOverride : (f.elements.banner_image_url?.value || "").trim();
+    if (!url) {
+      wrap.hidden = true;
+      img.removeAttribute("src");
+      return;
+    }
+    img.src = url;
+    wrap.hidden = false;
+  }
+
   function openOfferModal(offer = null) {
     const f = $("#co-off-form");
     if (!f) return;
@@ -240,6 +260,7 @@
     f.elements.banner_sub_en.value = offer?.banner_sub_en || "";
     f.elements.banner_sub_ar.value = offer?.banner_sub_ar || "";
     f.elements.banner_image_url.value = offer?.banner_image_url || "";
+    renderOfferBannerPreview();
     syncOfferScopeUI(f.elements.scope_type.value, offer?.scope_category_id || "", offer?.product_ids || []);
     $("#co-off-dlg")?.showModal();
   }
@@ -395,6 +416,21 @@
     $("#co-off-close")?.addEventListener("click", () => $("#co-off-dlg")?.close());
     $("#co-off-form")?.elements?.scope_type?.addEventListener("change", (e) => {
       syncOfferScopeUI(e.target.value, "", []);
+    });
+    $("#co-bf-url")?.addEventListener("input", () => renderOfferBannerPreview());
+    $("#co-bf-file")?.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return renderOfferBannerPreview();
+      if (offerPreviewObjUrl) URL.revokeObjectURL(offerPreviewObjUrl);
+      offerPreviewObjUrl = URL.createObjectURL(file);
+      renderOfferBannerPreview(offerPreviewObjUrl);
+    });
+    $("#co-bf-clear")?.addEventListener("click", () => {
+      const f = $("#co-off-form");
+      if (!f) return;
+      f.elements.banner_image_url.value = "";
+      if (f.elements.banner_image_file) f.elements.banner_image_file.value = "";
+      renderOfferBannerPreview("");
     });
     $("#co-off-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();

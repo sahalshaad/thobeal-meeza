@@ -70,6 +70,14 @@ export interface ActiveOffer {
   product_ids: string[];
 }
 
+export const HERO_POS_DESKTOP = ["74% 16%", "center top", "center center", "left center", "right center", "center bottom"] as const;
+export const HERO_POS_MOBILE = ["center 8%", "center top", "center center", "center bottom", "left center", "right center"] as const;
+
+export function safeImagePosition(raw: unknown, fallback: string, allowed: readonly string[]): string {
+  const val = String(raw ?? "").trim();
+  return allowed.includes(val) ? val : fallback;
+}
+
 export interface HeroContent {
   eyebrow_en?: string;
   eyebrow_ar?: string;
@@ -82,6 +90,10 @@ export interface HeroContent {
   cta_category?: string;
   cta_href?: string;
   image_url?: string;
+  image_mobile_url?: string;
+  image_position_desktop?: string;
+  image_position_mobile?: string;
+  flip_ar?: boolean;
   image_alt_en?: string;
   image_alt_ar?: string;
 }
@@ -97,6 +109,7 @@ export interface OfferContent {
   category?: string;
   cta_href?: string;
   image_url?: string;
+  image_mobile_url?: string;
   image_alt_en?: string;
   image_alt_ar?: string;
 }
@@ -111,6 +124,8 @@ export interface TileContent {
   category?: string;
   href?: string;
   image_url?: string;
+  image_mobile_url?: string;
+  image_position_mobile?: string;
   image_alt_en?: string;
   image_alt_ar?: string;
 }

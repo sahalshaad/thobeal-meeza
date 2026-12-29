@@ -1,9 +1,18 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLang, safeHref, slugifyCategory, type Lang } from "@/lib/site";
 import { getDict } from "@/lib/i18n";
-import { formatQatarDateTime, loadCatalog, pickLangText } from "@/lib/catalog";
+import {
+  HERO_POS_DESKTOP,
+  HERO_POS_MOBILE,
+  formatQatarDateTime,
+  loadCatalog,
+  pickLangText,
+  safeImagePosition,
+  type TileContent,
+} from "@/lib/catalog";
 import { buildPageMetadata, storeJsonLd } from "@/lib/seo";
 import { PageShell } from "@/components/PageShell";
 import { ProductCard } from "@/components/ProductCard";
@@ -50,6 +59,17 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
     ? `/${lang}/shop/${encodeURIComponent(slugifyCategory(hero.cta_category))}`
     : safeHref(hero?.cta_href, `/${lang}/shop`);
   const heroImg = hero?.image_url?.trim() || "";
+  const heroMobileImg = hero?.image_mobile_url?.trim() || "";
+  const heroUsesCustomMedia = Boolean(heroImg || heroMobileImg);
+  const heroDesktopSrc = heroImg || heroMobileImg || "/img/hero-desktop.webp";
+  const heroMobileSrc = heroMobileImg || heroImg || "/img/hero-mobile.webp";
+  const heroFlipAr = heroUsesCustomMedia ? hero?.flip_ar === true : hero?.flip_ar !== false;
+  const heroPosDesktop = safeImagePosition(hero?.image_position_desktop, "74% 16%", HERO_POS_DESKTOP);
+  const heroPosMobile = safeImagePosition(hero?.image_position_mobile, "center 8%", HERO_POS_MOBILE);
+  const heroImgStyle = {
+    "--hero-pos-mobile": heroPosMobile,
+    "--hero-pos-desktop": heroPosDesktop,
+  } as CSSProperties;
   const heroAlt =
     pickLangText(hero as Record<string, unknown>, "image_alt", lang) ||
     (lang === "ar"
@@ -101,20 +121,33 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
 
   const colTiles = colDefaults.map((def, i) => {
     const custom = content.collections?.tiles?.[i];
-    if (!custom) return def;
+    if (!custom) return { ...def, mobileImg: "" };
+    const desktopImg = custom.image_url?.trim() || "";
+    const mobileImg = custom.image_mobile_url?.trim() || "";
     return {
       href: custom.category
         ? `/${lang}/shop/${encodeURIComponent(slugifyCategory(custom.category))}`
         : safeHref(custom.href, def.href),
-      img: custom.image_url?.trim() || def.img,
+      img: desktopImg || mobileImg || def.img,
+      mobileImg: mobileImg || desktopImg || "",
       title: pickLangText(custom as Record<string, unknown>, "title", lang) || def.title,
       sub: pickLangText(custom as Record<string, unknown>, "sub", lang) || def.sub,
       alt: pickLangText(custom as Record<string, unknown>, "image_alt", lang) || def.alt,
     };
   });
 
-  const edDefaults = [
+  const edDefaults: Array<{
+    key: "tall" | "small1" | "small2" | "wide";
+    cls: string;
+    href: string;
+    img: string;
+    title: string;
+    sub: string;
+    cta: string;
+    alt: string;
+  }> = [
     {
+      key: "tall",
       cls: "ed-tile ed-tile--tall",
       href: `/${lang}/shop/embroidered`,
       img: "/img/detail-silk.webp",
@@ -124,6 +157,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       alt: lang === "ar" ? "تفاصيل قماش حرير عاجي وأسود" : "Illustrative close-up of draped warm ivory satin silk and obsidian silk",
     },
     {
+      key: "small1",
       cls: "ed-tile ed-tile--small1",
       href: `/${lang}/shop/embroidered`,
       img: "/img/detail-embroidery.webp",
@@ -133,6 +167,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       alt: lang === "ar" ? "تفاصيل التطريز الذهبي" : "Illustrative close-up of champagne-gold floral threadwork",
     },
     {
+      key: "small2",
       cls: "ed-tile ed-tile--small2",
       href: `/${lang}/shop/evening`,
       img: "/img/detail-crystal.webp",
@@ -142,6 +177,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       alt: lang === "ar" ? "تفاصيل الكريستال واللؤلؤ" : "Illustrative close-up of clear crystals and ivory pearl accents",
     },
     {
+      key: "wide",
       cls: "ed-tile ed-tile--wide",
       href: `/${lang}/shop`,
       img: "/img/banner-desktop.webp",
@@ -151,6 +187,26 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       alt: lang === "ar" ? "صورة توضيحية لأثواب حرير شامبين وفحمي" : "Illustrative image of champagne-beige and charcoal silk thobes",
     },
   ];
+
+  const edTiles = edDefaults.map((def) => {
+    const custom: TileContent | undefined = content.editorial?.[def.key];
+    if (!custom) return { ...def, mobileImg: def.key === "wide" ? "/img/banner-mobile.webp" : "" };
+    const desktopImg = custom.image_url?.trim() || "";
+    const mobileImg = custom.image_mobile_url?.trim() || "";
+    const hasCustomImg = Boolean(desktopImg || mobileImg);
+    return {
+      ...def,
+      href: custom.category
+        ? `/${lang}/shop/${encodeURIComponent(slugifyCategory(custom.category))}`
+        : safeHref(custom.href, def.href),
+      img: desktopImg || mobileImg || def.img,
+      mobileImg: hasCustomImg ? mobileImg || desktopImg : def.key === "wide" ? "/img/banner-mobile.webp" : "",
+      title: pickLangText(custom as Record<string, unknown>, "title", lang) || def.title,
+      sub: pickLangText(custom as Record<string, unknown>, "sub", lang) || def.sub,
+      cta: pickLangText(custom as Record<string, unknown>, "cta", lang) || def.cta,
+      alt: pickLangText(custom as Record<string, unknown>, "image_alt", lang) || def.alt,
+    };
+  });
 
   return (
     <PageShell lang={lang} overlayHeader categories={categories}>
@@ -162,19 +218,38 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       {/* 1. Hero (subtle 3D silk veil strictly here) */}
       <section className="hero" id="top">
         <div className="hero-backdrop">
-          {heroImg ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img className="hero-fallback-img" src={heroImg} alt={heroAlt} width={1344} height={756} />
+          {heroUsesCustomMedia ? (
+            <picture>
+              {heroMobileImg ? (
+                <source media="(max-width: 819px)" srcSet={heroMobileSrc} />
+              ) : null}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                className="hero-fallback-img"
+                data-flip-ar={heroFlipAr ? "true" : "false"}
+                style={heroImgStyle}
+                src={heroDesktopSrc}
+                alt={heroAlt}
+                width={1344}
+                height={756}
+                fetchPriority="high"
+                decoding="async"
+              />
+            </picture>
           ) : (
             <picture>
               <source media="(max-width: 819px)" type="image/webp" srcSet="/img/hero-mobile.webp" />
               <source type="image/webp" srcSet="/img/hero-desktop.webp" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 className="hero-fallback-img"
+                data-flip-ar={heroFlipAr ? "true" : "false"}
+                style={heroImgStyle}
                 src="/img/hero-desktop.jpg"
                 alt={heroAlt}
                 width={1344}
                 height={756}
+                fetchPriority="high"
                 decoding="async"
               />
             </picture>
@@ -310,14 +385,20 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
                   {offerCta}
                 </Link>
               </div>
-              {offer?.image_url ? (
+              {offer?.image_url || offer?.image_mobile_url ? (
                 <div className="offer-media">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={offer.image_url}
-                    alt={pickLangText(offer as Record<string, unknown>, "image_alt", lang) || offerTitle}
-                    loading="lazy"
-                  />
+                  <picture>
+                    {offer.image_mobile_url?.trim() ? (
+                      <source media="(max-width: 767px)" srcSet={offer.image_mobile_url.trim()} />
+                    ) : null}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={offer.image_url?.trim() || offer.image_mobile_url?.trim()}
+                      alt={pickLangText(offer as Record<string, unknown>, "image_alt", lang) || offerTitle}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
                 </div>
               ) : null}
             </div>
@@ -329,10 +410,15 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="container">
           <div className="editorial-grid">
-            {edDefaults.map((tile) => (
+            {edTiles.map((tile) => (
               <Link key={tile.cls} className={tile.cls} href={tile.href}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={tile.img} alt={tile.alt} loading="lazy" decoding="async" />
+                <picture>
+                  {tile.mobileImg ? (
+                    <source media="(max-width: 899px)" srcSet={tile.mobileImg} />
+                  ) : null}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={tile.img} alt={tile.alt} loading="lazy" decoding="async" />
+                </picture>
                 <div className="ed-overlay">
                   <h3 className="ed-title">{tile.title}</h3>
                   <p className="ed-sub">{tile.sub}</p>
@@ -354,8 +440,13 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           <div className="col-grid">
             {colTiles.map((tile, i) => (
               <Link key={i} className="col-tile" href={tile.href}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={tile.img} alt={tile.alt} loading="lazy" decoding="async" />
+                <picture>
+                  {tile.mobileImg ? (
+                    <source media="(max-width: 1023px)" srcSet={tile.mobileImg} />
+                  ) : null}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={tile.img} alt={tile.alt} loading="lazy" decoding="async" />
+                </picture>
                 <div className="col-overlay">
                   <h3 className="col-title">{tile.title}</h3>
                   <p className="col-sub">{tile.sub}</p>

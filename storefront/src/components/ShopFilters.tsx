@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Lang } from "@/lib/site";
@@ -44,6 +44,17 @@ export function ShopFilters({
   const [minPrice, setMinPrice] = useState(applied.minPrice);
   const [maxPrice, setMaxPrice] = useState(applied.maxPrice);
   const [sort, setSort] = useState<SortKey>(applied.sort);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const sync = () => {
+      if (mq.matches) setFiltersOpen(true);
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   const navigateWith = (next: {
     q?: string;
@@ -69,9 +80,15 @@ export function ShopFilters({
     navigateWith({ q, category, size, minPrice, maxPrice, sort });
   };
 
-  const hasFilters = Boolean(
-    applied.q || (!lockedCategory && applied.category) || applied.size || applied.minPrice || applied.maxPrice || applied.sort !== "newest"
-  );
+  const activeCount = [
+    applied.q,
+    !lockedCategory ? applied.category : "",
+    applied.size,
+    applied.minPrice,
+    applied.maxPrice,
+    applied.sort !== "newest" ? applied.sort : "",
+  ].filter(Boolean).length;
+  const hasFilters = activeCount > 0;
 
   return (
     <div className="shop-filters-wrap">
@@ -130,8 +147,27 @@ export function ShopFilters({
         );
       })()}
 
-      {/* URL-synced filter form (works via SSR query params on refresh/share) */}
-      <form className="shop-filter-form" method="get" action={basePath} onSubmit={onSubmit}>
+      {/* URL-synced filter form (collapsible on mobile, always open on desktop) */}
+      <details
+        className="shop-filter-details"
+        open={filtersOpen}
+        onToggle={(e) => setFiltersOpen((e.currentTarget as HTMLDetailsElement).open)}
+      >
+        <summary className="shop-filter-summary">
+          <span className="shop-filter-summary-label">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+              <line x1="4" y1="6" x2="20" y2="6" />
+              <line x1="7" y1="12" x2="17" y2="12" />
+              <line x1="10" y1="18" x2="14" y2="18" />
+            </svg>
+            {dict.filterAndSort}
+            {activeCount > 0 ? (
+              <span className="shop-filter-badge">{dict.activeFiltersCount(activeCount)}</span>
+            ) : null}
+          </span>
+          <span className="shop-filter-chev" aria-hidden="true" />
+        </summary>
+        <form className="shop-filter-form" method="get" action={basePath} onSubmit={onSubmit}>
         <div className="shop-filter-field shop-filter-field--wide">
           <label htmlFor="sf-q">{dict.searchLabel}</label>
           <input
@@ -246,6 +282,7 @@ export function ShopFilters({
           ) : null}
         </div>
       </form>
+      </details>
 
       <div className="shop-meta-row">
         <p className="shop-count">{dict.resultsCount(total)}</p>

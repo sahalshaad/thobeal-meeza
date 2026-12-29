@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SITE, whatsappUrl, type Lang } from "@/lib/site";
@@ -30,6 +30,25 @@ export function SiteHeader({
   const [searchOpen, setSearchOpen] = useState(false);
   const [shopDropOpen, setShopDropOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const desktopSearchInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const syncPromoOffset = () => {
+      const promo = document.querySelector(".promo-bar") as HTMLElement | null;
+      const h = promo ? Math.ceil(promo.getBoundingClientRect().height) : 0;
+      document.documentElement.style.setProperty("--promo-h", `${h}px`);
+    };
+    syncPromoOffset();
+    const promo = document.querySelector(".promo-bar");
+    const ro = promo && typeof ResizeObserver !== "undefined" ? new ResizeObserver(syncPromoOffset) : null;
+    if (promo && ro) ro.observe(promo);
+    window.addEventListener("resize", syncPromoOffset, { passive: true });
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", syncPromoOffset);
+    };
+  }, []);
 
   useEffect(() => {
     if (!overlay) {
@@ -50,11 +69,20 @@ export function SiteHeader({
   }, [menuOpen]);
 
   useEffect(() => {
+    if (!searchOpen) return;
+    const timer = window.setTimeout(() => {
+      searchInputRef.current?.focus({ preventScroll: true });
+    }, 30);
+    return () => window.clearTimeout(timer);
+  }, [searchOpen]);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setSearchOpen(false);
         setMenuOpen(false);
         setShopDropOpen(false);
+        desktopSearchInputRef.current?.blur();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -71,12 +99,39 @@ export function SiteHeader({
     const clean = query.trim();
     setSearchOpen(false);
     setMenuOpen(false);
+    searchInputRef.current?.blur();
+    desktopSearchInputRef.current?.blur();
     router.push(clean ? `/${lang}/shop?q=${encodeURIComponent(clean)}` : `/${lang}/shop`);
   };
 
+  /* From Uiverse.io by garerim - https://uiverse.io/garerim/rare-moth-56
+   * MIT License, Copyright (c) garerim (Matheo GARERI)
+   */
+  const searchSvg = (
+    <svg
+      className="uiv-search-icon"
+      fill="#000000"
+      width="18"
+      height="18"
+      viewBox="0 0 1920 1920"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <path
+        d="M790.588 1468.235c-373.722 0-677.647-303.924-677.647-677.647 0-373.722 303.925-677.647 677.647-677.647 373.723 0 677.647 303.925 677.647 677.647 0 373.723-303.924 677.647-677.647 677.647Zm596.781-160.715c120.396-138.692 193.807-319.285 193.807-516.932C1581.176 354.748 1226.428 0 790.588 0S0 354.748 0 790.588s354.748 790.588 790.588 790.588c197.647 0 378.24-73.411 516.932-193.807l516.028 516.142 79.963-79.963-516.142-516.028Z"
+        fillRule="evenodd"
+      />
+    </svg>
+  );
+
+  const searchPlaceholderShort = lang === "ar" ? "بحث" : "Search";
+
   return (
     <>
-      <header className={`site-header${overlay ? "" : " site-header--solid"}${scrolled ? " is-scrolled" : ""}`} id="site-header">
+      <header
+        className={`site-header${overlay ? "" : " site-header--solid"}${scrolled ? " is-scrolled" : ""}${searchOpen ? " is-searching" : ""}`}
+        id="site-header"
+      >
         <div className="nav-grid">
           <div className="nav-left">
             <button
@@ -173,15 +228,36 @@ export function SiteHeader({
           </Link>
 
           <div className="nav-right">
+            {/* Desktop inline expanding search pill (Uiverse by garerim) */}
+            <form className="uiv-search-wrap uiv-search-desktop" onSubmit={handleSearch} role="search">
+              <label className="sr-only" htmlFor="header-search-desktop">
+                {dict.openSearch}
+              </label>
+              <input
+                ref={desktopSearchInputRef}
+                id="header-search-desktop"
+                type="search"
+                name="q"
+                className={`uiv-search-input${query.trim() ? " has-value" : ""}`}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={searchPlaceholderShort}
+                autoComplete="off"
+                enterKeyHint="search"
+              />
+              {searchSvg}
+            </form>
+
+            {/* Mobile compact search trigger */}
             <button
               type="button"
-              className="icon-btn"
+              className="icon-btn uiv-search-mobile-btn"
               aria-expanded={searchOpen}
-              aria-controls="search-bar"
+              aria-controls="header-search-mobile-bar"
               aria-label={dict.openSearch}
               onClick={() => {
                 setMenuOpen(false);
-                setSearchOpen((v) => !v);
+                setSearchOpen(true);
               }}
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
@@ -216,32 +292,44 @@ export function SiteHeader({
             </button>
           </div>
         </div>
-      </header>
 
-      {searchOpen ? (
-        <div className="search-bar" id="search-bar">
-          <form className="search-bar-inner" onSubmit={handleSearch}>
-            <label className="sr-only" htmlFor="header-search-input">
+        {/* Mobile inline expanding search bar (replaces header row while open) */}
+        <div
+          className={`uiv-search-mobile-bar${searchOpen ? " is-open" : ""}`}
+          id="header-search-mobile-bar"
+          aria-hidden={!searchOpen}
+        >
+          <form className="uiv-search-wrap uiv-search-mobile-form" onSubmit={handleSearch} role="search">
+            <label className="sr-only" htmlFor="header-search-mobile">
               {dict.openSearch}
             </label>
             <input
-              id="header-search-input"
+              ref={searchInputRef}
+              id="header-search-mobile"
               type="search"
-              className="search-input"
+              name="q"
+              className="uiv-search-input uiv-search-input--mobile"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={dict.searchPlaceholder}
-              autoFocus
+              placeholder={searchPlaceholderShort}
+              autoComplete="off"
+              enterKeyHint="search"
             />
-            <button type="submit" className="btn-outline" style={{ minHeight: 38, padding: "0.3rem 1rem", fontSize: "0.74rem" }}>
-              {dict.searchSubmit}
-            </button>
-            <button type="button" className="drawer-close" aria-label={dict.close} onClick={() => setSearchOpen(false)}>
-              &times;
-            </button>
+            {searchSvg}
           </form>
+          <button
+            type="button"
+            className="drawer-close"
+            aria-label={dict.close}
+            onClick={() => {
+              setSearchOpen(false);
+              searchInputRef.current?.blur();
+            }}
+          >
+            &times;
+          </button>
         </div>
-      ) : null}
+      </header>
 
       {menuOpen ? (
         <div

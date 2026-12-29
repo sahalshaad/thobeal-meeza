@@ -2564,6 +2564,224 @@ html[lang="ar"] .dialog-eyebrow {
   color: var(--champagne-ink);
 }
 
+.cms-hint {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.cms-preview-shell {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  background: var(--bg-soft);
+}
+
+.cms-preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+}
+
+.cms-preview-title {
+  margin: 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.cms-preview-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.cms-preview-btn {
+  min-height: 32px;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.cms-preview-btn[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.cms-hero-stage {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background: var(--sand);
+  margin-inline: auto;
+  width: min(100%, 300px);
+  aspect-ratio: 9 / 14;
+  display: flex;
+  align-items: flex-end;
+}
+
+.cms-hero-stage.is-desktop {
+  width: 100%;
+  max-width: 720px;
+  aspect-ratio: 16 / 9;
+  align-items: center;
+}
+
+.cms-hero-stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.cms-hero-stage.is-desktop.is-ar img[data-flip-ar="true"] {
+  transform: scaleX(-1);
+}
+
+.cms-hero-stage-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    to top,
+    rgba(247, 245, 241, 0.94) 0%,
+    rgba(247, 245, 241, 0.68) 42%,
+    rgba(247, 245, 241, 0) 76%
+  );
+}
+
+.cms-hero-stage.is-desktop .cms-hero-stage-scrim {
+  background: linear-gradient(
+    to right,
+    rgba(247, 245, 241, 0.88) 0%,
+    rgba(247, 245, 241, 0.56) 38%,
+    rgba(247, 245, 241, 0) 64%
+  );
+}
+
+.cms-hero-stage.is-desktop.is-ar .cms-hero-stage-scrim {
+  background: linear-gradient(
+    to left,
+    rgba(247, 245, 241, 0.88) 0%,
+    rgba(247, 245, 241, 0.56) 38%,
+    rgba(247, 245, 241, 0) 64%
+  );
+}
+
+.cms-hero-stage-copy {
+  position: relative;
+  z-index: 2;
+  padding: 1rem;
+  max-width: 100%;
+}
+
+.cms-hero-stage.is-desktop .cms-hero-stage-copy {
+  padding: 1.5rem 2rem;
+  max-width: 58%;
+}
+
+.cms-hero-stage-eyebrow {
+  margin: 0 0 0.25rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--champagne-ink);
+}
+
+.cms-hero-stage-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--ink);
+  white-space: pre-line;
+}
+
+.cms-hero-stage.is-desktop .cms-hero-stage-title {
+  font-size: 1.65rem;
+}
+
+.cms-hero-stage-sub {
+  margin: 0.35rem 0 0.65rem;
+  font-size: 0.68rem;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+.cms-hero-stage-cta {
+  display: inline-block;
+  padding: 0.32rem 0.75rem;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 0.66rem;
+  font-weight: 500;
+}
+
+.cms-media-previews {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.35rem;
+}
+
+.cms-media-thumb-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.cms-media-thumb-label {
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.cms-media-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+}
+
+.cms-media-thumb--mobile {
+  aspect-ratio: 3 / 4;
+  max-height: 140px;
+}
+
+.cms-media-thumb-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-muted);
+  font-size: 0.7rem;
+  text-align: center;
+  padding: 0.5rem;
+}
+
+.cms-reset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
 /* ==========================================================================
    Physical Shop / POS Console & Thermal / A4 Print Styles
    ========================================================================== */

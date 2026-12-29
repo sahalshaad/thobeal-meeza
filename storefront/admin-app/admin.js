@@ -580,12 +580,25 @@
             <input id="${prefix}-${d.key}-href" name="${d.key}__href" placeholder="#new-arrivals">
           </div>
           <div class="field">
-            <label for="${prefix}-${d.key}-img-url">Image URL (optional)</label>
+            <label for="${prefix}-${d.key}-mob-img-url">Mobile image URL (optional)</label>
+            <input id="${prefix}-${d.key}-mob-img-url" name="${d.key}__image_mobile_url" placeholder="https://... or upload below">
+            <small class="cms-hint">Portrait 3:4 or 4:5 (auto-compressed to 1080px WebP).</small>
+          </div>
+          <div class="field">
+            <label for="${prefix}-${d.key}-mob-img-file">Upload mobile image (optional)</label>
+            <input id="${prefix}-${d.key}-mob-img-file" name="${d.key}__image_mobile_file" type="file" accept="image/*">
+          </div>
+          <div class="field">
+            <label for="${prefix}-${d.key}-img-url">Desktop image URL (optional)</label>
             <input id="${prefix}-${d.key}-img-url" name="${d.key}__image_url" placeholder="https://... or upload below">
           </div>
           <div class="field">
-            <label for="${prefix}-${d.key}-img-file">Upload image (optional)</label>
+            <label for="${prefix}-${d.key}-img-file">Upload desktop image (optional)</label>
             <input id="${prefix}-${d.key}-img-file" name="${d.key}__image_file" type="file" accept="image/*">
+          </div>
+          <div class="cms-media-previews" data-tile-preview="${prefix}-${d.key}"></div>
+          <div class="cms-reset-row">
+            <button type="button" class="btn-outline" data-tile-clear="${prefix}:${d.key}" style="min-height:30px;padding:0.2rem 0.7rem;font-size:0.7rem">Clear images</button>
           </div>
           <div class="field">
             <label for="${prefix}-${d.key}-alt-en">Image alt text (EN / AR)</label>
@@ -697,10 +710,10 @@
     syncAllCategorySelects();
   }
 
-  async function uploadImage(file, folder = "") {
+  async function uploadImage(file, folder = "", opts = {}) {
     const out = await compressToWebP(file, {
-      maxSide: demoMode ? 1200 : 1400,
-      quality: demoMode ? 0.74 : 0.8,
+      maxSide: demoMode ? 1200 : (opts.maxSide || 1400),
+      quality: demoMode ? 0.74 : (opts.quality || 0.8),
       maxBytes: demoMode ? 220 * 1024 : 0,
     });
     if (demoMode) return out.dataUrl;
@@ -709,6 +722,111 @@
     const { error } = await db.storage.from("products").upload(path, out.file, { contentType: out.file.type });
     if (error) throw error;
     return db.storage.from("products").getPublicUrl(path).data.publicUrl;
+  }
+
+  // --- Mobile-first Live Previews for Hero, Offer, Editorial & Collections ---
+  let heroPreviewVp = "mobile";
+  let heroPreviewLang = "en";
+  const cmsObjectUrls = new Map();
+
+  function getPreviewSrc(key, fileInput, urlInput) {
+    const file = fileInput?.files?.[0];
+    if (file) {
+      const prev = cmsObjectUrls.get(key);
+      if (prev && prev.file === file) return prev.url;
+      if (prev) URL.revokeObjectURL(prev.url);
+      const url = URL.createObjectURL(file);
+      cmsObjectUrls.set(key, { file, url });
+      return url;
+    }
+    const prev = cmsObjectUrls.get(key);
+    if (prev) {
+      URL.revokeObjectURL(prev.url);
+      cmsObjectUrls.delete(key);
+    }
+    return (urlInput?.value || "").trim();
+  }
+
+  function renderDualThumbPreview(container, desktopSrc, mobileSrc) {
+    if (!container) return;
+    const deskHtml = desktopSrc
+      ? `<img class="cms-media-thumb" src="${esc(desktopSrc)}" alt="Desktop preview">`
+      : `<div class="cms-media-thumb cms-media-thumb-empty">Default</div>`;
+    const mobHtml = mobileSrc
+      ? `<img class="cms-media-thumb cms-media-thumb--mobile" src="${esc(mobileSrc)}" alt="Mobile preview">`
+      : `<div class="cms-media-thumb cms-media-thumb--mobile cms-media-thumb-empty">${desktopSrc ? "Uses desktop" : "Default"}</div>`;
+    container.innerHTML =
+      `<div class="cms-media-thumb-card"><span class="cms-media-thumb-label">Mobile</span>${mobHtml}</div>` +
+      `<div class="cms-media-thumb-card"><span class="cms-media-thumb-label">Desktop</span>${deskHtml}</div>`;
+  }
+
+  function updateHeroPreview() {
+    const form = $("#cms-hero");
+    const stage = $("#hr-preview-stage");
+    const img = $("#hr-preview-img");
+    if (!form || !stage || !img) return;
+    const isDesk = heroPreviewVp === "desktop";
+    const isAr = heroPreviewLang === "ar";
+    stage.classList.toggle("is-desktop", isDesk);
+    stage.classList.toggle("is-ar", isAr);
+    stage.setAttribute("dir", isAr ? "rtl" : "ltr");
+
+    const desktopSrc = getPreviewSrc("hero-desk", field(form, "image_file"), field(form, "image_url"));
+    const mobileSrc = getPreviewSrc("hero-mob", field(form, "image_mobile_file"), field(form, "image_mobile_url"));
+    const usesCustom = Boolean(desktopSrc || mobileSrc);
+    const chosen = isDesk
+      ? (desktopSrc || mobileSrc || "/img/hero-desktop.webp")
+      : (mobileSrc || desktopSrc || "/img/hero-mobile.webp");
+    img.src = chosen;
+    const pos = isDesk
+      ? (field(form, "image_position_desktop")?.value || "74% 16%")
+      : (field(form, "image_position_mobile")?.value || "center 8%");
+    img.style.objectPosition = pos;
+    const shouldFlip = usesCustom ? Boolean(field(form, "flip_ar")?.checked) : true;
+    img.dataset.flipAr = shouldFlip ? "true" : "false";
+
+    const eyeDef = isAr ? "تشكيلة جاهزة جديدة" : "New Ready-Made Collection";
+    const headDef = isAr ? "أناقة.\nحرفة.\nجاهزية." : "Elegance.\nCraft.\nReady.";
+    const subDef = isAr
+      ? "أثواب وفساتين نسائية جاهزة تُنفّذ داخل الدار في العزيزية، قطر."
+      : "Ready-made women's thobes and dresses crafted in-house in Al Aziziya, Qatar.";
+    const ctaDef = isAr ? "تسوقي التشكيلة" : "Shop collection";
+
+    const setTxt = (id, fieldName, fallback) => {
+      const el = $(id);
+      if (el) el.textContent = (field(form, fieldName)?.value || "").trim() || fallback;
+    };
+    setTxt("#hr-preview-eyebrow", isAr ? "eyebrow_ar" : "eyebrow_en", eyeDef);
+    setTxt("#hr-preview-title", isAr ? "heading_ar" : "heading_en", headDef);
+    setTxt("#hr-preview-sub", isAr ? "sub_ar" : "sub_en", subDef);
+    setTxt("#hr-preview-cta", isAr ? "cta_ar" : "cta_en", ctaDef);
+  }
+
+  function updateOfferPreview() {
+    const form = $("#cms-offer");
+    const box = $("#of-preview-row");
+    if (!form || !box) return;
+    const desktopSrc = getPreviewSrc("offer-desk", field(form, "image_file"), field(form, "image_url"));
+    const mobileSrc = getPreviewSrc("offer-mob", field(form, "image_mobile_file"), field(form, "image_mobile_url"));
+    renderDualThumbPreview(box, desktopSrc, mobileSrc);
+  }
+
+  function updateTilePreview(form, prefix, key) {
+    if (!form) return;
+    const box = document.querySelector(`[data-tile-preview="${prefix}-${key}"]`);
+    if (!box) return;
+    const desktopSrc = getPreviewSrc(`${prefix}-${key}-desk`, field(form, `${key}__image_file`), field(form, `${key}__image_url`));
+    const mobileSrc = getPreviewSrc(`${prefix}-${key}-mob`, field(form, `${key}__image_mobile_file`), field(form, `${key}__image_mobile_url`));
+    renderDualThumbPreview(box, desktopSrc, mobileSrc);
+  }
+
+  function updateAllCmsPreviews() {
+    updateHeroPreview();
+    updateOfferPreview();
+    const edForm = $("#cms-editorial");
+    EDITORIAL_KEYS.forEach(({ key }) => updateTilePreview(edForm, "ed", key));
+    const colForm = $("#cms-collections");
+    COLLECTION_KEYS.forEach(({ key }) => updateTilePreview(colForm, "col", key));
   }
 
   function setFormValue(form, name, val) {
@@ -725,15 +843,18 @@
     const ofForm = $("#cms-offer");
     const offer = map.offer || {};
     setFormValue(ofForm, "active", offer.active === true);
-    ["title_en", "title_ar", "sub_en", "sub_ar", "cta_en", "cta_ar", "cta_href", "image_url", "image_alt_en", "image_alt_ar"].forEach((k) => {
+    ["title_en", "title_ar", "sub_en", "sub_ar", "cta_en", "cta_ar", "cta_href", "image_url", "image_mobile_url", "image_alt_en", "image_alt_ar"].forEach((k) => {
       setFormValue(ofForm, k, offer[k] ?? (k === "cta_href" ? "#new-arrivals" : ""));
     });
 
     const hrForm = $("#cms-hero");
     const hero = map.hero || {};
-    ["eyebrow_en", "eyebrow_ar", "heading_en", "heading_ar", "sub_en", "sub_ar", "cta_en", "cta_ar", "cta_href", "image_url", "image_alt_en", "image_alt_ar"].forEach((k) => {
+    ["eyebrow_en", "eyebrow_ar", "heading_en", "heading_ar", "sub_en", "sub_ar", "cta_en", "cta_ar", "cta_href", "image_url", "image_mobile_url", "image_alt_en", "image_alt_ar"].forEach((k) => {
       setFormValue(hrForm, k, hero[k] ?? (k === "cta_href" ? "#new-arrivals" : ""));
     });
+    setFormValue(hrForm, "image_position_mobile", hero.image_position_mobile || "center 8%");
+    setFormValue(hrForm, "image_position_desktop", hero.image_position_desktop || "74% 16%");
+    setFormValue(hrForm, "flip_ar", hero.flip_ar === true);
 
     categories = normalizeCategoryList(map.tabs?.items);
     renderCategoriesUI();
@@ -744,7 +865,7 @@
     const ed = map.editorial || {};
     EDITORIAL_KEYS.forEach(({ key }) => {
       const tile = ed[key] || {};
-      ["title_en", "title_ar", "sub_en", "sub_ar", "cta_en", "cta_ar", "href", "image_url", "image_alt_en", "image_alt_ar"].forEach((k) => {
+      ["title_en", "title_ar", "sub_en", "sub_ar", "cta_en", "cta_ar", "href", "image_url", "image_mobile_url", "image_alt_en", "image_alt_ar"].forEach((k) => {
         setFormValue(edForm, `${key}__${k}`, tile[k] ?? "");
       });
       syncCategorySelect(field(edForm, `${key}__category`), tile.category ?? "");
@@ -757,12 +878,13 @@
     const tiles = Array.isArray(col.tiles) ? col.tiles : [];
     COLLECTION_KEYS.forEach(({ key }, i) => {
       const tile = tiles[i] || {};
-      ["title_en", "title_ar", "sub_en", "sub_ar", "cta_en", "cta_ar", "href", "image_url", "image_alt_en", "image_alt_ar"].forEach((k) => {
+      ["title_en", "title_ar", "sub_en", "sub_ar", "cta_en", "cta_ar", "href", "image_url", "image_mobile_url", "image_alt_en", "image_alt_ar"].forEach((k) => {
         setFormValue(colForm, `${key}__${k}`, tile[k] ?? "");
       });
       syncCategorySelect(field(colForm, `${key}__category`), tile.category ?? "");
     });
 
+    updateAllCmsPreviews();
     syncStorefrontSummary();
     syncTopbarBadge();
   }
@@ -1562,9 +1684,17 @@
     const fileInput = field(form, `${key}__image_file`);
     const file = fileInput?.files?.[0];
     if (file) {
-      imageUrl = await uploadImage(file, "site");
+      imageUrl = await uploadImage(file, "site", { maxSide: 1400, quality: 0.8 });
       field(form, `${key}__image_url`).value = imageUrl;
       fileInput.value = "";
+    }
+    let mobileImageUrl = field(form, `${key}__image_mobile_url`)?.value.trim() || "";
+    const mobFileInput = field(form, `${key}__image_mobile_file`);
+    const mobFile = mobFileInput?.files?.[0];
+    if (mobFile) {
+      mobileImageUrl = await uploadImage(mobFile, "site", { maxSide: 1080, quality: 0.8 });
+      field(form, `${key}__image_mobile_url`).value = mobileImageUrl;
+      mobFileInput.value = "";
     }
     return {
       title_en: field(form, `${key}__title_en`).value.trim(),
@@ -1576,10 +1706,80 @@
       category: field(form, `${key}__category`).value.trim(),
       href: field(form, `${key}__href`).value.trim(),
       image_url: imageUrl,
+      image_mobile_url: mobileImageUrl,
       image_alt_en: field(form, `${key}__image_alt_en`).value.trim(),
       image_alt_ar: field(form, `${key}__image_alt_ar`).value.trim(),
     };
   }
+
+  // Live preview bindings for Hero, Offer, Editorial & Collections
+  $("#cms-hero")?.addEventListener("input", updateHeroPreview);
+  $("#cms-hero")?.addEventListener("change", updateHeroPreview);
+  $("#hr-live-preview")?.addEventListener("click", (e) => {
+    const vpBtn = e.target.closest("[data-hr-vp]");
+    if (vpBtn) {
+      heroPreviewVp = vpBtn.dataset.hrVp;
+      document.querySelectorAll("[data-hr-vp]").forEach((b) => b.setAttribute("aria-pressed", String(b === vpBtn)));
+      updateHeroPreview();
+      return;
+    }
+    const langBtn = e.target.closest("[data-hr-lang]");
+    if (langBtn) {
+      heroPreviewLang = langBtn.dataset.hrLang;
+      document.querySelectorAll("[data-hr-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b === langBtn)));
+      updateHeroPreview();
+    }
+  });
+  $("#hr-reset-imgs")?.addEventListener("click", () => {
+    const form = $("#cms-hero");
+    if (!form) return;
+    ["image_url", "image_mobile_url"].forEach((n) => {
+      if (field(form, n)) field(form, n).value = "";
+    });
+    ["image_file", "image_mobile_file"].forEach((n) => {
+      if (field(form, n)) field(form, n).value = "";
+    });
+    if (field(form, "flip_ar")) field(form, "flip_ar").checked = false;
+    updateHeroPreview();
+    sayCms("Hero images cleared. Click \"Save hero banner\" to restore the built-in studio images.");
+  });
+
+  $("#cms-offer")?.addEventListener("input", updateOfferPreview);
+  $("#cms-offer")?.addEventListener("change", updateOfferPreview);
+  $("#of-reset-imgs")?.addEventListener("click", () => {
+    const form = $("#cms-offer");
+    if (!form) return;
+    ["image_url", "image_mobile_url"].forEach((n) => {
+      if (field(form, n)) field(form, n).value = "";
+    });
+    ["image_file", "image_mobile_file"].forEach((n) => {
+      if (field(form, n)) field(form, n).value = "";
+    });
+    updateOfferPreview();
+  });
+
+  const bindTilePreviewListeners = (formId, prefix, defs) => {
+    const form = $(formId);
+    if (!form) return;
+    const syncAll = () => defs.forEach(({ key }) => updateTilePreview(form, prefix, key));
+    form.addEventListener("input", syncAll);
+    form.addEventListener("change", syncAll);
+    form.addEventListener("click", (e) => {
+      const clearBtn = e.target.closest("[data-tile-clear]");
+      if (!clearBtn) return;
+      const [, key] = String(clearBtn.dataset.tileClear || "").split(":");
+      if (!key) return;
+      [`${key}__image_url`, `${key}__image_mobile_url`].forEach((n) => {
+        if (field(form, n)) field(form, n).value = "";
+      });
+      [`${key}__image_file`, `${key}__image_mobile_file`].forEach((n) => {
+        if (field(form, n)) field(form, n).value = "";
+      });
+      updateTilePreview(form, prefix, key);
+    });
+  };
+  bindTilePreviewListeners("#cms-editorial", "ed", EDITORIAL_KEYS);
+  bindTilePreviewListeners("#cms-collections", "col", COLLECTION_KEYS);
 
   $("#cms-offer")?.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -1590,9 +1790,17 @@
       const fileInput = field(form, "image_file");
       const file = fileInput?.files?.[0];
       if (file) {
-        imageUrl = await uploadImage(file, "site");
+        imageUrl = await uploadImage(file, "site", { maxSide: 1400, quality: 0.8 });
         field(form, "image_url").value = imageUrl;
         fileInput.value = "";
+      }
+      let mobileImageUrl = field(form, "image_mobile_url")?.value.trim() || "";
+      const mobFileInput = field(form, "image_mobile_file");
+      const mobFile = mobFileInput?.files?.[0];
+      if (mobFile) {
+        mobileImageUrl = await uploadImage(mobFile, "site", { maxSide: 1080, quality: 0.8 });
+        field(form, "image_mobile_url").value = mobileImageUrl;
+        mobFileInput.value = "";
       }
       const data = {
         active: field(form, "active").checked,
@@ -1605,10 +1813,12 @@
         category: field(form, "category").value.trim(),
         cta_href: field(form, "cta_href").value.trim() || "#new-arrivals",
         image_url: imageUrl,
+        image_mobile_url: mobileImageUrl,
         image_alt_en: field(form, "image_alt_en").value.trim(),
         image_alt_ar: field(form, "image_alt_ar").value.trim(),
       };
       await saveCmsKey("offer", data, btn, "Offer banner saved.");
+      updateOfferPreview();
     } catch (err) {
       sayCms(err?.message || "Could not upload offer image.", true);
     }
@@ -1623,9 +1833,17 @@
       const fileInput = field(form, "image_file");
       const file = fileInput?.files?.[0];
       if (file) {
-        imageUrl = await uploadImage(file, "site");
+        imageUrl = await uploadImage(file, "site", { maxSide: 1920, quality: 0.82 });
         field(form, "image_url").value = imageUrl;
         fileInput.value = "";
+      }
+      let mobileImageUrl = field(form, "image_mobile_url")?.value.trim() || "";
+      const mobFileInput = field(form, "image_mobile_file");
+      const mobFile = mobFileInput?.files?.[0];
+      if (mobFile) {
+        mobileImageUrl = await uploadImage(mobFile, "site", { maxSide: 1080, quality: 0.8 });
+        field(form, "image_mobile_url").value = mobileImageUrl;
+        mobFileInput.value = "";
       }
       const data = {
         eyebrow_en: field(form, "eyebrow_en").value.trim(),
@@ -1639,10 +1857,15 @@
         cta_category: field(form, "cta_category").value.trim(),
         cta_href: field(form, "cta_href").value.trim() || "#new-arrivals",
         image_url: imageUrl,
+        image_mobile_url: mobileImageUrl,
+        image_position_mobile: field(form, "image_position_mobile")?.value || "center 8%",
+        image_position_desktop: field(form, "image_position_desktop")?.value || "74% 16%",
+        flip_ar: Boolean(field(form, "flip_ar")?.checked),
         image_alt_en: field(form, "image_alt_en").value.trim(),
         image_alt_ar: field(form, "image_alt_ar").value.trim(),
       };
       await saveCmsKey("hero", data, btn, "Hero banner saved.");
+      updateHeroPreview();
     } catch (err) {
       sayCms(err?.message || "Could not upload hero image.", true);
     }

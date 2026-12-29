@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="__ADMIN_BASE__/style.css?v=20261228a">
+  <link rel="stylesheet" href="__ADMIN_BASE__/style.css?v=20261229d">
 </head>
 <body class="admin-body">
   <!-- Neutral session-check screen prevents login form flash on refresh -->
@@ -727,8 +727,8 @@
         <!-- PAGE 5: Hero Banner -->
         <section class="admin-view" data-view="hero" hidden>
           <div class="admin-card">
-            <h2>Hero Banner</h2>
-            <p class="admin-card-lead">Leave any field blank to keep the built-in default copy or studio hero image.</p>
+            <h2>Hero Banner (Mobile-First)</h2>
+            <p class="admin-card-lead">Upload a portrait image for phone shoppers (recommended <strong>1080×1350</strong> or <strong>4:5</strong>) and a wide landscape image for desktop (<strong>1920×1080</strong>). Leave any field blank to keep the built-in studio image or copy.</p>
             <form id="cms-hero">
               <div class="field-grid field-grid--2">
                 <div class="field">
@@ -774,19 +774,84 @@
                   <input id="hr-href" name="cta_href" value="#new-arrivals">
                 </div>
                 <div class="field">
-                  <label for="hr-img-url">Hero image URL (optional)</label>
-                  <input id="hr-img-url" name="image_url" placeholder="https://... or upload below">
+                  <label for="hr-mob-img-url">Mobile hero image URL (optional)</label>
+                  <input id="hr-mob-img-url" name="image_mobile_url" placeholder="https://... or upload below">
+                  <small class="cms-hint">Shown on phones (&lt; 820px). Best as portrait 4:5 or 9:16 (auto-compressed to 1080px WebP).</small>
                 </div>
                 <div class="field">
-                  <label for="hr-img-file">Upload new hero image (optional)</label>
+                  <label for="hr-mob-img-file">Upload mobile hero image</label>
+                  <input id="hr-mob-img-file" name="image_mobile_file" type="file" accept="image/*">
+                </div>
+                <div class="field">
+                  <label for="hr-img-url">Desktop hero image URL (optional)</label>
+                  <input id="hr-img-url" name="image_url" placeholder="https://... or upload below">
+                  <small class="cms-hint">Shown on desktop (&ge; 820px). Best as landscape 16:9 (auto-compressed to 1920px WebP).</small>
+                </div>
+                <div class="field">
+                  <label for="hr-img-file">Upload desktop hero image</label>
                   <input id="hr-img-file" name="image_file" type="file" accept="image/*">
+                </div>
+                <div class="field">
+                  <label for="hr-pos-mob">Mobile photo framing</label>
+                  <select id="hr-pos-mob" name="image_position_mobile">
+                    <option value="center 8%">Top (best for full-length dress)</option>
+                    <option value="center top">Very top</option>
+                    <option value="center center">Center</option>
+                    <option value="center bottom">Bottom</option>
+                    <option value="left center">Left</option>
+                    <option value="right center">Right</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="hr-pos-desk">Desktop photo framing</label>
+                  <select id="hr-pos-desk" name="image_position_desktop">
+                    <option value="74% 16%">Right top (default studio look)</option>
+                    <option value="center top">Center top</option>
+                    <option value="center center">Center</option>
+                    <option value="right center">Right center</option>
+                    <option value="left center">Left center</option>
+                    <option value="center bottom">Center bottom</option>
+                  </select>
                 </div>
                 <div class="field">
                   <label for="hr-alt-en">Image alt text (English / Arabic)</label>
                   <input id="hr-alt-en" name="image_alt_en" placeholder="Describe hero image (EN)">
                   <input name="image_alt_ar" dir="rtl" placeholder="وصف الصورة (AR)" style="margin-top:0.4rem">
                 </div>
+                <div class="field" style="justify-content:center">
+                  <label class="admin-check">
+                    <input type="checkbox" name="flip_ar">
+                    <span>Mirror desktop image horizontally on Arabic (<code>/ar</code>)</span>
+                  </label>
+                  <small class="cms-hint">Leave unchecked if your photo has text, logos, or side-specific embroidery.</small>
+                </div>
               </div>
+
+              <div class="cms-preview-shell" id="hr-live-preview">
+                <div class="cms-preview-head">
+                  <p class="cms-preview-title">Live Banner Preview</p>
+                  <div class="cms-preview-tabs">
+                    <button type="button" class="cms-preview-btn" data-hr-vp="mobile" aria-pressed="true">Mobile View</button>
+                    <button type="button" class="cms-preview-btn" data-hr-vp="desktop" aria-pressed="false">Desktop View</button>
+                    <button type="button" class="cms-preview-btn" data-hr-lang="en" aria-pressed="true">EN</button>
+                    <button type="button" class="cms-preview-btn" data-hr-lang="ar" aria-pressed="false">AR</button>
+                  </div>
+                </div>
+                <div class="cms-hero-stage" id="hr-preview-stage" dir="ltr">
+                  <img id="hr-preview-img" src="/img/hero-mobile.webp" alt="Hero preview">
+                  <div class="cms-hero-stage-scrim" aria-hidden="true"></div>
+                  <div class="cms-hero-stage-copy">
+                    <p class="cms-hero-stage-eyebrow" id="hr-preview-eyebrow">New Ready-Made Collection</p>
+                    <h3 class="cms-hero-stage-title" id="hr-preview-title">Elegance.&#10;Craft.&#10;Ready.</h3>
+                    <p class="cms-hero-stage-sub" id="hr-preview-sub">Ready-made women's thobes and dresses crafted in-house in Al Aziziya, Qatar.</p>
+                    <span class="cms-hero-stage-cta" id="hr-preview-cta">Shop collection</span>
+                  </div>
+                </div>
+                <div class="cms-reset-row">
+                  <button type="button" class="btn-outline" id="hr-reset-imgs" style="min-height:34px;padding:0.25rem 0.85rem;font-size:0.72rem">Reset images to default</button>
+                </div>
+              </div>
+
               <div class="admin-form-actions">
                 <button type="submit" class="btn-solid">Save hero banner</button>
               </div>
@@ -858,12 +923,27 @@
                   <input id="of-href" name="cta_href" value="#new-arrivals" placeholder="#new-arrivals">
                 </div>
                 <div class="field">
-                  <label for="of-img-url">Banner image URL (optional)</label>
+                  <label for="of-mob-img-url">Mobile banner image URL (optional)</label>
+                  <input id="of-mob-img-url" name="image_mobile_url" placeholder="https://... or upload below">
+                  <small class="cms-hint">Shown on phones (&lt; 768px) at 4:3 above text.</small>
+                </div>
+                <div class="field">
+                  <label for="of-mob-img-file">Upload mobile banner image</label>
+                  <input id="of-mob-img-file" name="image_mobile_file" type="file" accept="image/*">
+                </div>
+                <div class="field">
+                  <label for="of-img-url">Desktop banner image URL (optional)</label>
                   <input id="of-img-url" name="image_url" placeholder="https://... or upload below">
                 </div>
                 <div class="field">
-                  <label for="of-img-file">Upload banner image (optional)</label>
+                  <label for="of-img-file">Upload desktop banner image</label>
                   <input id="of-img-file" name="image_file" type="file" accept="image/*">
+                </div>
+                <div class="field field--full">
+                  <div class="cms-media-previews" id="of-preview-row"></div>
+                  <div class="cms-reset-row">
+                    <button type="button" class="btn-outline" id="of-reset-imgs" style="min-height:32px;padding:0.2rem 0.75rem;font-size:0.7rem">Clear banner images</button>
+                  </div>
                 </div>
                 <div class="field">
                   <label for="of-alt-en">Image alt text (English / Arabic)</label>
@@ -2477,8 +2557,14 @@
         <div class="field"><label for="co-bf-tar">Banner title (AR)</label><input id="co-bf-tar" name="banner_title_ar" dir="rtl" lang="ar" maxlength="120"></div>
         <div class="field"><label for="co-bf-sen">Banner subtitle (EN)</label><input id="co-bf-sen" name="banner_sub_en" maxlength="280"></div>
         <div class="field"><label for="co-bf-sar">Banner subtitle (AR)</label><input id="co-bf-sar" name="banner_sub_ar" dir="rtl" lang="ar" maxlength="280"></div>
-        <div class="field"><label for="co-bf-url">Banner image URL</label><input id="co-bf-url" name="banner_image_url" placeholder="https://... or upload"></div>
+        <div class="field"><label for="co-bf-url">Banner image URL</label><input id="co-bf-url" name="banner_image_url" placeholder="https://... or upload"><small class="cms-hint">Best as 4:3 landscape/portrait — shown on top on mobile phones.</small></div>
         <div class="field"><label for="co-bf-file">Upload banner image</label><input id="co-bf-file" name="banner_image_file" type="file" accept="image/jpeg,image/png,image/webp"></div>
+        <div class="field field--full" id="co-bf-preview-wrap" hidden>
+          <img id="co-bf-preview" class="cms-media-thumb" alt="Offer banner preview" style="max-width:260px">
+          <div class="cms-reset-row">
+            <button type="button" class="btn-outline" id="co-bf-clear" style="min-height:30px;padding:0.2rem 0.7rem;font-size:0.7rem">Remove banner image</button>
+          </div>
+        </div>
       </div>
 
       <div class="dialog-actions"><button type="submit" class="btn-solid" id="co-off-save-btn">Save offer</button></div>
@@ -2532,11 +2618,11 @@
   <script defer src="__ADMIN_BASE__/emp-store.js?v=20261228a"></script>
   <script defer src="__ADMIN_BASE__/emp-ui.js?v=20261228a"></script>
   <script defer src="__ADMIN_BASE__/cat-offers-store.js?v=20261228b"></script>
-  <script defer src="__ADMIN_BASE__/cat-offers-ui.js?v=20261229a"></script>
+  <script defer src="__ADMIN_BASE__/cat-offers-ui.js?v=20261229d"></script>
   <script defer src="__ADMIN_BASE__/online-orders-store.js?v=20261229a"></script>
   <script defer src="__ADMIN_BASE__/online-orders-ui.js?v=20261229a"></script>
   <script defer src="__ADMIN_BASE__/dashboard-store.js?v=20261227e"></script>
   <script defer src="__ADMIN_BASE__/dashboard-ui.js?v=20261227e"></script>
-  <script defer src="__ADMIN_BASE__/admin.js?v=20261229c"></script>
+  <script defer src="__ADMIN_BASE__/admin.js?v=20261229d"></script>
 </body>
 </html>
