@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -8,6 +7,8 @@ import {
   HERO_POS_DESKTOP,
   HERO_POS_MOBILE,
   formatQatarDateTime,
+  getProductBySlug,
+  loadApprovedReviews,
   loadCatalog,
   pickLangText,
   safeImagePosition,
@@ -15,8 +16,12 @@ import {
 } from "@/lib/catalog";
 import { buildPageMetadata, storeJsonLd } from "@/lib/seo";
 import { PageShell } from "@/components/PageShell";
-import { ProductCard } from "@/components/ProductCard";
-import { HeroSilk } from "@/components/HeroSilk";
+import { LuxuryHero, type HeroSlide } from "@/components/LuxuryHero";
+import { SignaturePieces } from "@/components/SignaturePieces";
+import { SpotlightProduct } from "@/components/SpotlightProduct";
+import { TailoringSteps } from "@/components/TailoringSteps";
+import { CustomerReviewsSection } from "@/components/CustomerReviews";
+import { LuxuryReveal } from "@/components/LuxuryReveal";
 
 export const dynamic = "force-dynamic";
 
@@ -29,12 +34,12 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     path: "",
     title:
       lang === "ar"
-        ? "الثوب الميزع | أثواب وفساتين نسائية جاهزة في قطر"
-        : "Thobe Al-Meeza | Ready-Made Women's Thobes & Dresses, Qatar",
+        ? "الثوب الميزع | خياطة وتفصيل نسائي حسب الطلب في قطر"
+        : "Thobe Al-Meeza | Custom Women's Tailoring in Al Aziziya, Qatar",
     description:
       lang === "ar"
-        ? "الثوب الميزع للخياطة النسائية في العزيزية، قطر. أثواب وفساتين نسائية جاهزة تُنفّذ داخل الدار. تسوقي عبر الموقع أو واتساب."
-        : "Thobe Al-Meeza for Women's Sewing in Al Aziziya, Qatar. Ready-made women's thobes and dresses crafted in-house. Browse online or enquire via WhatsApp.",
+        ? "الثوب الميزع للخياطة النسائية في العزيزية، قطر. أحضري قماشك أو اختاري من أقمشتنا لتفصيل أثواب وفساتين نسائية حسب تصميمك ومقاساتك."
+        : "Thobe Al-Meeza for Women's Sewing in Al Aziziya, Qatar. Bring your own fabric or choose ours for custom women's thobes and dresses tailored to your design and measurements.",
   });
 }
 
@@ -43,39 +48,100 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   if (!isLang(raw)) notFound();
   const lang: Lang = raw;
   const dict = getDict(lang);
-  const arrow = lang === "ar" ? "←" : "→";
+  const arrowChar = lang === "ar" ? "←" : "→";
 
-  const { products, categories, activeOffers, content, isSampleMode } = await loadCatalog();
-  const newArrivals = products.filter((p) => p.is_new_arrival);
-  const featured = (newArrivals.length ? newArrivals : products).slice(0, 8);
+  const [{ products, categories, activeOffers, content, isSampleMode }, serviceReviews] = await Promise.all([
+    loadCatalog(),
+    loadApprovedReviews(null),
+  ]);
   const liveOffer = activeOffers[0] || null;
 
+  // Pick spotlight product (prefer newest new arrival with an image) & fetch real size availability
+  const spotlightCandidate =
+    products.find((p) => p.is_new_arrival && p.image_url) ||
+    products.find((p) => p.is_new_arrival) ||
+    products[0] ||
+    null;
+
+  let spotlightSizeStock: Record<string, boolean> = {};
+  if (spotlightCandidate && !isSampleMode) {
+    const detail = await getProductBySlug(spotlightCandidate.slug);
+    spotlightSizeStock = detail.sizeStock || {};
+  }
+
+  // Hero slides: Slide 1 always respects Admin Hero Banner edits; Slides 2–3 showcase atelier imagery
   const hero = content.hero;
   const heroEyebrow = pickLangText(hero as Record<string, unknown>, "eyebrow", lang) || dict.heroEyebrow;
   const heroHeading = pickLangText(hero as Record<string, unknown>, "heading", lang) || dict.heroHeading;
   const heroSub = pickLangText(hero as Record<string, unknown>, "sub", lang) || dict.heroSub;
-  const heroCta = pickLangText(hero as Record<string, unknown>, "cta", lang) || dict.heroCta;
+  const heroCta = pickLangText(hero as Record<string, unknown>, "cta", lang) || dict.exploreCollection;
   const heroCtaHref = hero?.cta_category
     ? `/${lang}/shop/${encodeURIComponent(slugifyCategory(hero.cta_category))}`
     : safeHref(hero?.cta_href, `/${lang}/shop`);
   const heroImg = hero?.image_url?.trim() || "";
   const heroMobileImg = hero?.image_mobile_url?.trim() || "";
   const heroUsesCustomMedia = Boolean(heroImg || heroMobileImg);
-  const heroDesktopSrc = heroImg || heroMobileImg || "/img/hero-desktop.webp";
+  const heroDesktopSrc = heroImg || heroMobileImg || "/img/hero-mobile.webp";
   const heroMobileSrc = heroMobileImg || heroImg || "/img/hero-mobile.webp";
   const heroFlipAr = heroUsesCustomMedia ? hero?.flip_ar === true : hero?.flip_ar !== false;
-  const heroPosDesktop = safeImagePosition(hero?.image_position_desktop, "74% 16%", HERO_POS_DESKTOP);
+  const heroPosDesktop = safeImagePosition(hero?.image_position_desktop, "center 12%", HERO_POS_DESKTOP);
   const heroPosMobile = safeImagePosition(hero?.image_position_mobile, "center 8%", HERO_POS_MOBILE);
-  const heroImgStyle = {
-    "--hero-pos-mobile": heroPosMobile,
-    "--hero-pos-desktop": heroPosDesktop,
-  } as CSSProperties;
   const heroAlt =
     pickLangText(hero as Record<string, unknown>, "image_alt", lang) ||
     (lang === "ar"
-      ? "صورة توضيحية لثوب حرير عاجي محتشم بتطريز ذهبي شامبين"
-      : "Illustrative image: modest full-length champagne-ivory silk thobe with fine champagne-gold embroidery");
+      ? "ثوب حرير عاجي محتشم بتطريز ذهبي شامبين"
+      : "Modest full-length champagne-ivory silk thobe with fine champagne-gold embroidery");
 
+  const heroSlides: HeroSlide[] = [
+    {
+      desktopSrc: heroDesktopSrc,
+      mobileSrc: heroMobileSrc,
+      thumbSrc: heroMobileSrc,
+      alt: heroAlt,
+      eyebrow: heroEyebrow,
+      heading: heroHeading,
+      sub: heroSub,
+      cta: heroCta,
+      href: heroCtaHref,
+      flipAr: heroFlipAr,
+      posDesktop: heroPosDesktop,
+      posMobile: heroPosMobile,
+    },
+    {
+      desktopSrc: "/img/banner-mobile.webp",
+      mobileSrc: "/img/banner-mobile.webp",
+      thumbSrc: "/img/banner-mobile.webp",
+      alt: lang === "ar" ? "تشكيلة أثواب حرير شامبين وفحمي" : "Champagne and charcoal silk thobe designs",
+      eyebrow: lang === "ar" ? "قماشك أو قماشنا" : "Your Fabric or Ours",
+      heading: lang === "ar" ? "فخامة\nهادئة\nعلى مقاسك" : "Quiet Luxury,\nTailored Modest",
+      sub: lang === "ar"
+        ? "قصّات انسيابية تُفصّل داخل الدار حسب قماشك ومقاساتك في العزيزية، قطر."
+        : "Flowing custom silhouettes cut and stitched in-house to your exact measurements in Al Aziziya, Qatar.",
+      cta: dict.shopNow,
+      href: `/${lang}/new-arrivals`,
+      flipAr: false,
+      posDesktop: "center 14%",
+      posMobile: "center 12%",
+    },
+    {
+      desktopSrc: "/img/detail-embroidery.webp",
+      mobileSrc: "/img/detail-embroidery.webp",
+      thumbSrc: "/img/detail-embroidery.webp",
+      alt: lang === "ar" ? "تفاصيل التطريز الذهبي الدقيق" : "Fine champagne-gold embroidery threadwork",
+      eyebrow: lang === "ar" ? "تفاصيل الحرفة" : "Fine Craftsmanship",
+      heading: lang === "ar" ? "تطريز دقيق\nيليق بك" : "Restrained\nGold Threadwork",
+      sub: lang === "ar"
+        ? "لمسات نباتية بخيوط ذهبية شامبين ولآلئ عاجية ناعمة تضيف إشراقة راقية."
+        : "Botanical embroidery in champagne-gold thread finished with delicate ivory pearl accents.",
+      cta: dict.exploreCollection,
+      href: `/${lang}/shop`,
+      flipAr: false,
+      posDesktop: "center center",
+      posMobile: "center center",
+    },
+  ];
+
+  // Legacy CMS offer banner (only shown when no live DB offer is active)
   const offer = content.offer;
   const offerTitle = pickLangText(offer as Record<string, unknown>, "title", lang);
   const showOffer = Boolean(offer && offer.active === true && offerTitle);
@@ -85,37 +151,40 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
     ? `/${lang}/shop/${encodeURIComponent(slugifyCategory(offer.category))}`
     : safeHref(offer?.cta_href, `/${lang}/shop`);
 
+  // Shop by Category (wired to admin collections CMS tiles + defaults)
   const collectionsHeading =
-    pickLangText(content.collections as Record<string, unknown>, "heading", lang) || dict.collectionsHeading;
+    pickLangText(content.collections as Record<string, unknown>, "heading", lang) || dict.shopByCategory;
 
   const colDefaults = [
     {
       href: `/${lang}/shop/evening`,
       img: "/img/banner-mobile.webp",
       title: lang === "ar" ? "سهرات" : "Evening",
-      sub: lang === "ar" ? "فساتين جاهزة راقية" : "Refined ready-to-wear dresses",
-      alt: lang === "ar" ? "صورة توضيحية لأثواب حرير شامبين وفحمي" : "Illustrative editorial image of champagne and charcoal silk thobes",
+      alt: lang === "ar" ? "أثواب سهرة" : "Evening thobes",
     },
     {
       href: `/${lang}/shop/embroidered`,
       img: "/img/detail-embroidery-600.webp",
       title: lang === "ar" ? "مطرز" : "Embroidered",
-      sub: lang === "ar" ? "تطريز ذهبي شامبين ناعم" : "Fine champagne-gold threadwork",
-      alt: lang === "ar" ? "تفاصيل تطريز ذهبي على حرير عاجي" : "Illustrative close-up of gold embroidery on warm ivory silk",
+      alt: lang === "ar" ? "أثواب مطرزة" : "Embroidered thobes",
     },
     {
       href: `/${lang}/shop/floral`,
       img: "/img/hero-mobile.webp",
       title: lang === "ar" ? "زهري" : "Floral",
-      sub: lang === "ar" ? "درجات عاجية وزهرية هادئة" : "Calm, airy seasonal palettes",
-      alt: lang === "ar" ? "صورة توضيحية لثوب حرير عاجي محتشم" : "Illustrative editorial image of modest ivory silk thobe",
+      alt: lang === "ar" ? "فساتين زهرية" : "Floral dresses",
     },
     {
       href: `/${lang}/shop`,
       img: "/img/detail-crystal-600.webp",
       title: lang === "ar" ? "تشكيلة الكريستال" : "Crystal Edit",
-      sub: lang === "ar" ? "لمسات لؤلؤ وكريستال" : "Pearl & crystal finishing",
-      alt: lang === "ar" ? "تفاصيل الكريستال واللؤلؤ" : "Illustrative close-up of delicate crystal and pearl beadwork",
+      alt: lang === "ar" ? "تفاصيل الكريستال" : "Crystal detail dresses",
+    },
+    {
+      href: `/${lang}/new-arrivals`,
+      img: "/img/detail-silk-600.webp",
+      title: lang === "ar" ? "وصل حديثاً" : "New Arrivals",
+      alt: lang === "ar" ? "وصل حديثاً" : "New arrivals silk edit",
     },
   ];
 
@@ -131,80 +200,58 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       img: desktopImg || mobileImg || def.img,
       mobileImg: mobileImg || desktopImg || "",
       title: pickLangText(custom as Record<string, unknown>, "title", lang) || def.title,
-      sub: pickLangText(custom as Record<string, unknown>, "sub", lang) || def.sub,
       alt: pickLangText(custom as Record<string, unknown>, "image_alt", lang) || def.alt,
     };
   });
 
-  const edDefaults: Array<{
-    key: "tall" | "small1" | "small2" | "wide";
-    cls: string;
-    href: string;
+  // Luxury Beyond the Piece (wired to admin Editorial Grid CMS tiles + defaults)
+  const edKeys: Array<{
+    key: "tall" | "small1" | "small2";
     img: string;
     title: string;
     sub: string;
-    cta: string;
-    alt: string;
+    icon: "spark" | "bag" | "shield";
   }> = [
     {
       key: "tall",
-      cls: "ed-tile ed-tile--tall",
-      href: `/${lang}/shop/embroidered`,
-      img: "/img/detail-silk.webp",
-      title: lang === "ar" ? "الحرير والانسيابية" : "Silk & Drape",
-      sub: lang === "ar" ? "ساتان ناعم بحافة ذهبية شامبين رقيقة." : "Soft flowing satin finished with fine champagne-gold selvedge lines.",
-      cta: dict.explore,
-      alt: lang === "ar" ? "تفاصيل قماش حرير عاجي وأسود" : "Illustrative close-up of draped warm ivory satin silk and obsidian silk",
+      img: "/img/detail-embroidery.webp",
+      title: dict.trustCraftTitle,
+      sub: lang === "ar"
+        ? "قصّ وخياطة وتطريز داخل دارنا حسب مقاساتك الدقيقة."
+        : "Cut, stitched, and embroidered in-house to your exact measurements.",
+      icon: "spark",
     },
     {
       key: "small1",
-      cls: "ed-tile ed-tile--small1",
-      href: `/${lang}/shop/embroidered`,
-      img: "/img/detail-embroidery.webp",
-      title: lang === "ar" ? "التطريز الدقيق" : "Threadwork",
-      sub: lang === "ar" ? "نقوش نباتية بخيوط ذهبية هادئة." : "Botanical motifs in restrained gold thread.",
-      cta: dict.view,
-      alt: lang === "ar" ? "تفاصيل التطريز الذهبي" : "Illustrative close-up of champagne-gold floral threadwork",
+      img: "/img/hero-mobile.webp",
+      title: dict.trustPickupTitle,
+      sub: lang === "ar"
+        ? "نأخذ مقاساتك ونحفظها لطلباتك القادمة في العزيزية، قطر."
+        : "In-shop measurements and fittings saved for your future orders in Al Aziziya.",
+      icon: "bag",
     },
     {
       key: "small2",
-      cls: "ed-tile ed-tile--small2",
-      href: `/${lang}/shop/evening`,
-      img: "/img/detail-crystal.webp",
-      title: lang === "ar" ? "تفاصيل الكريستال" : "Crystal Detail",
-      sub: lang === "ar" ? "لمسات لؤلؤ وكريستال ناعمة." : "Subtle pearl and crystal finishing.",
-      cta: dict.view,
-      alt: lang === "ar" ? "تفاصيل الكريستال واللؤلؤ" : "Illustrative close-up of clear crystals and ivory pearl accents",
-    },
-    {
-      key: "wide",
-      cls: "ed-tile ed-tile--wide",
-      href: `/${lang}/shop`,
-      img: "/img/banner-desktop.webp",
-      title: lang === "ar" ? "جاهزة للارتداء" : "Ready to Wear",
-      sub: lang === "ar" ? "تُنفّذ داخل الدار من أقمشة مختارة في العزيزية، قطر." : "Crafted in-house from hand-picked fabrics and accessories in Al Aziziya, Qatar.",
-      cta: dict.heroCta,
-      alt: lang === "ar" ? "صورة توضيحية لأثواب حرير شامبين وفحمي" : "Illustrative image of champagne-beige and charcoal silk thobes",
+      img: "/img/banner-mobile.webp",
+      title: dict.trustCodTitle,
+      sub: lang === "ar"
+        ? "أحضري قماشك الخاص أو اختاري من أقمشة الدار بكل مرونة."
+        : "Bring your own cloth or select from our curated shop fabrics with ease.",
+      icon: "shield",
     },
   ];
 
-  const edTiles = edDefaults.map((def) => {
+  const commitmentCards = edKeys.map((def) => {
     const custom: TileContent | undefined = content.editorial?.[def.key];
-    if (!custom) return { ...def, mobileImg: def.key === "wide" ? "/img/banner-mobile.webp" : "" };
-    const desktopImg = custom.image_url?.trim() || "";
-    const mobileImg = custom.image_mobile_url?.trim() || "";
-    const hasCustomImg = Boolean(desktopImg || mobileImg);
+    const desktopImg = custom?.image_url?.trim() || "";
+    const mobileImg = custom?.image_mobile_url?.trim() || "";
     return {
       ...def,
-      href: custom.category
-        ? `/${lang}/shop/${encodeURIComponent(slugifyCategory(custom.category))}`
-        : safeHref(custom.href, def.href),
       img: desktopImg || mobileImg || def.img,
-      mobileImg: hasCustomImg ? mobileImg || desktopImg : def.key === "wide" ? "/img/banner-mobile.webp" : "",
+      mobileImg: mobileImg || desktopImg || "",
       title: pickLangText(custom as Record<string, unknown>, "title", lang) || def.title,
       sub: pickLangText(custom as Record<string, unknown>, "sub", lang) || def.sub,
-      cta: pickLangText(custom as Record<string, unknown>, "cta", lang) || def.cta,
-      alt: pickLangText(custom as Record<string, unknown>, "image_alt", lang) || def.alt,
+      alt: pickLangText(custom as Record<string, unknown>, "image_alt", lang) || def.title,
     };
   });
 
@@ -215,251 +262,235 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         dangerouslySetInnerHTML={{ __html: JSON.stringify(storeJsonLd()) }}
       />
 
-      {/* 1. Hero (subtle 3D silk veil strictly here) */}
-      <section className="hero" id="top">
-        <div className="hero-backdrop">
-          {heroUsesCustomMedia ? (
-            <picture>
-              {heroMobileImg ? (
-                <source media="(max-width: 819px)" srcSet={heroMobileSrc} />
-              ) : null}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                className="hero-fallback-img"
-                data-flip-ar={heroFlipAr ? "true" : "false"}
-                style={heroImgStyle}
-                src={heroDesktopSrc}
-                alt={heroAlt}
-                width={1344}
-                height={756}
-                fetchPriority="high"
-                decoding="async"
-              />
-            </picture>
-          ) : (
-            <picture>
-              <source media="(max-width: 819px)" type="image/webp" srcSet="/img/hero-mobile.webp" />
-              <source type="image/webp" srcSet="/img/hero-desktop.webp" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                className="hero-fallback-img"
-                data-flip-ar={heroFlipAr ? "true" : "false"}
-                style={heroImgStyle}
-                src="/img/hero-desktop.jpg"
-                alt={heroAlt}
-                width={1344}
-                height={756}
-                fetchPriority="high"
-                decoding="async"
-              />
-            </picture>
-          )}
-        </div>
-        <HeroSilk />
-        <div className="hero-scrim" aria-hidden="true" />
-        <div className="hero-content">
-          <div className="hero-copy">
-            <p className="hero-eyebrow">{heroEyebrow}</p>
-            <h1 className="hero-title">{heroHeading}</h1>
-            <p className="hero-sub">{heroSub}</p>
-            <Link className="btn-solid" href={heroCtaHref}>
-              {heroCta}
-            </Link>
-            <p className="hero-disclaimer">{dict.heroDisclaimer}</p>
-          </div>
-        </div>
-      </section>
+      {/* 1. Editorial Hero with watermark & interactive slide switcher */}
+      <LuxuryHero
+        lang={lang}
+        slides={heroSlides}
+        watermarkText={lang === "ar" ? "ثوب الميزع" : "AL-MEEZA"}
+      />
 
-      {/* Trust & Fulfillment Strip */}
-      <section className="trust-strip" aria-label={dict.trustPickupTitle}>
-        <div className="container">
-          <div className="trust-grid">
-            <div className="trust-item">
-              <span className="trust-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
-                  <path d="M3 9l2-5h14l2 5" />
-                  <path d="M5 9v11h14V9" />
-                  <path d="M9 20v-6h6v6" />
-                </svg>
-              </span>
-              <div>
-                <p className="trust-title">{dict.trustPickupTitle}</p>
-                <p className="trust-sub">{dict.trustPickupSub}</p>
-              </div>
-            </div>
-            <div className="trust-item">
-              <span className="trust-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
-                  <rect x="2" y="6" width="20" height="12" rx="2" />
-                  <circle cx="12" cy="12" r="2.5" />
-                </svg>
-              </span>
-              <div>
-                <p className="trust-title">{dict.trustCodTitle}</p>
-                <p className="trust-sub">{dict.trustCodSub}</p>
-              </div>
-            </div>
-            <div className="trust-item">
-              <span className="trust-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
-                  <path d="M12 2l2.6 6.2L21 9l-4.8 4.4L17.6 20 12 16.7 6.4 20l1.4-6.6L3 9l6.4-.8z" />
-                </svg>
-              </span>
-              <div>
-                <p className="trust-title">{dict.trustCraftTitle}</p>
-                <p className="trust-sub">{dict.trustCraftSub}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* 2. Featured — Our Signature Pieces (pill tabs + editorial cell) */}
+      <LuxuryReveal>
+        <SignaturePieces
+          lang={lang}
+          products={products}
+          categories={categories}
+          isSampleMode={isSampleMode}
+        />
+      </LuxuryReveal>
 
-      {/* 2. New Arrivals Preview */}
-      <section className="section">
-        <div className="container">
-          <h2 className="section-heading">{dict.newArrivalsHeading}</h2>
-          <div className="product-grid">
-            {featured.map((p) => (
-              <ProductCard key={p.id} product={p} lang={lang} />
-            ))}
-          </div>
-          {isSampleMode ? <p className="sample-note">{dict.sampleNotice}</p> : null}
-          <div className="center-action" style={{ gap: "0.75rem", flexWrap: "wrap" }}>
-            <Link href={`/${lang}/new-arrivals`} className="btn-outline">
-              {dict.navNewArrivals}
-            </Link>
-            <Link href={`/${lang}/shop`} className="btn-solid">
-              {dict.viewAll}
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Live database offer banner (Qatar time auto start/end, MOCI licence) or optional legacy CMS offer */}
+      {/* Optional Licensed Live Offer Banner or Legacy CMS Offer Banner */}
       {liveOffer ? (
-        <section className="offer-band">
-          <div className="container">
-            <div className="offer-tile">
-              <div className="offer-copy">
-                <span className="offer-pill-badge">
-                  {liveOffer.discount_type === "percent"
-                    ? lang === "ar" ? `خصم ${liveOffer.discount_value}%` : `${liveOffer.discount_value}% off`
-                    : lang === "ar" ? `خصم QAR ${liveOffer.discount_value}` : `QAR ${liveOffer.discount_value} off`}
-                </span>
-                <h2 className="offer-title">
-                  {(lang === "ar"
-                    ? liveOffer.banner_title_ar || liveOffer.name_ar
-                    : liveOffer.banner_title_en || liveOffer.name_en) || liveOffer.name_en}
-                </h2>
-                {liveOffer.banner_sub_en || liveOffer.banner_sub_ar ? (
-                  <p className="offer-sub">
-                    {lang === "ar"
-                      ? liveOffer.banner_sub_ar || liveOffer.banner_sub_en
-                      : liveOffer.banner_sub_en || liveOffer.banner_sub_ar}
+        <LuxuryReveal>
+          <section className="lux-section" style={{ paddingTop: 0 }}>
+            <div className="container">
+              <div className="offer-tile">
+                <div className="offer-copy">
+                  <span className="offer-pill-badge">
+                    {liveOffer.discount_type === "percent"
+                      ? lang === "ar" ? `خصم ${liveOffer.discount_value}%` : `${liveOffer.discount_value}% off`
+                      : lang === "ar" ? `خصم QAR ${liveOffer.discount_value}` : `QAR ${liveOffer.discount_value} off`}
+                  </span>
+                  <h2 className="offer-title">
+                    {(lang === "ar"
+                      ? liveOffer.banner_title_ar || liveOffer.name_ar
+                      : liveOffer.banner_title_en || liveOffer.name_en) || liveOffer.name_en}
+                  </h2>
+                  {liveOffer.banner_sub_en || liveOffer.banner_sub_ar ? (
+                    <p className="offer-sub">
+                      {lang === "ar"
+                        ? liveOffer.banner_sub_ar || liveOffer.banner_sub_en
+                        : liveOffer.banner_sub_en || liveOffer.banner_sub_ar}
+                    </p>
+                  ) : null}
+                  <p className="offer-meta-line">
+                    {dict.offerEnds}: <span dir="ltr">{formatQatarDateTime(liveOffer.ends_at, lang)}</span> ({dict.qatarTime}) · {dict.mociLicence}: <strong dir="ltr">{liveOffer.moci_licence_no}</strong>
                   </p>
-                ) : null}
-                <p className="offer-meta-line">
-                  {dict.offerEnds}: <span dir="ltr">{formatQatarDateTime(liveOffer.ends_at, lang)}</span> ({dict.qatarTime}) · {dict.mociLicence}: <strong dir="ltr">{liveOffer.moci_licence_no}</strong>
-                </p>
-                <Link className="btn-solid" href={`/${lang}/offers`}>
-                  {dict.viewOffers}
-                </Link>
-              </div>
-              {liveOffer.banner_image_url ? (
-                <div className="offer-media">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={liveOffer.banner_image_url} alt={liveOffer.name_en} loading="lazy" />
+                  <Link className="lux-pill-btn lux-pill-btn--sm" href={`/${lang}/offers`}>
+                    <span>{dict.viewOffers}</span>
+                    <span className="lux-pill-arrow" aria-hidden="true">{arrowChar}</span>
+                  </Link>
                 </div>
-              ) : null}
-            </div>
-          </div>
-        </section>
-      ) : showOffer ? (
-        <section className="offer-band">
-          <div className="container">
-            <div className="offer-tile">
-              <div className="offer-copy">
-                <h2 className="offer-title">{offerTitle}</h2>
-                {offerSub ? <p className="offer-sub">{offerSub}</p> : null}
-                <Link className="btn-solid" href={offerHref}>
-                  {offerCta}
-                </Link>
-              </div>
-              {offer?.image_url || offer?.image_mobile_url ? (
-                <div className="offer-media">
-                  <picture>
-                    {offer.image_mobile_url?.trim() ? (
-                      <source media="(max-width: 767px)" srcSet={offer.image_mobile_url.trim()} />
-                    ) : null}
+                {liveOffer.banner_image_url ? (
+                  <div className="offer-media">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={offer.image_url?.trim() || offer.image_mobile_url?.trim()}
-                      alt={pickLangText(offer as Record<string, unknown>, "image_alt", lang) || offerTitle}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </picture>
-                </div>
-              ) : null}
+                    <img src={liveOffer.banner_image_url} alt={liveOffer.name_en} loading="lazy" />
+                  </div>
+                ) : null}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </LuxuryReveal>
+      ) : showOffer ? (
+        <LuxuryReveal>
+          <section className="lux-section" style={{ paddingTop: 0 }}>
+            <div className="container">
+              <div className="offer-tile">
+                <div className="offer-copy">
+                  <h2 className="offer-title">{offerTitle}</h2>
+                  {offerSub ? <p className="offer-sub">{offerSub}</p> : null}
+                  <Link className="lux-pill-btn lux-pill-btn--sm" href={offerHref}>
+                    <span>{offerCta}</span>
+                    <span className="lux-pill-arrow" aria-hidden="true">{arrowChar}</span>
+                  </Link>
+                </div>
+                {offer?.image_url || offer?.image_mobile_url ? (
+                  <div className="offer-media">
+                    <picture>
+                      {offer.image_mobile_url?.trim() ? (
+                        <source media="(max-width: 767px)" srcSet={offer.image_mobile_url.trim()} />
+                      ) : null}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={offer.image_url?.trim() || offer.image_mobile_url?.trim()}
+                        alt={pickLangText(offer as Record<string, unknown>, "image_alt", lang) || offerTitle}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          </section>
+        </LuxuryReveal>
       ) : null}
 
-      {/* 3. Editorial Grid */}
-      <section className="section" style={{ paddingTop: 0 }}>
-        <div className="container">
-          <div className="editorial-grid">
-            {edTiles.map((tile) => (
-              <Link key={tile.cls} className={tile.cls} href={tile.href}>
-                <picture>
-                  {tile.mobileImg ? (
-                    <source media="(max-width: 899px)" srcSet={tile.mobileImg} />
-                  ) : null}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={tile.img} alt={tile.alt} loading="lazy" decoding="async" />
-                </picture>
-                <div className="ed-overlay">
-                  <h3 className="ed-title">{tile.title}</h3>
-                  <p className="ed-sub">{tile.sub}</p>
-                  <span className="ed-cta">
-                    {tile.cta} {arrow}
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-          <p className="section-caption">{dict.editorialCaption}</p>
-        </div>
-      </section>
+      {/* 3. Shop by Category (soft rounded cards, swipeable rail on mobile) */}
+      <LuxuryReveal>
+        <section className="lux-section">
+          <div className="container">
+            <div className="lux-center-head">
+              <p className="lux-label">{dict.ourCollectionLabel}</p>
+              <h2 className="lux-heading">{collectionsHeading}</h2>
+            </div>
 
-      {/* 4. Curated Collections */}
-      <section className="section" style={{ paddingTop: 0 }}>
-        <div className="container">
-          <h2 className="section-heading">{collectionsHeading}</h2>
-          <div className="col-grid">
-            {colTiles.map((tile, i) => (
-              <Link key={i} className="col-tile" href={tile.href}>
-                <picture>
-                  {tile.mobileImg ? (
-                    <source media="(max-width: 1023px)" srcSet={tile.mobileImg} />
-                  ) : null}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={tile.img} alt={tile.alt} loading="lazy" decoding="async" />
-                </picture>
-                <div className="col-overlay">
-                  <h3 className="col-title">{tile.title}</h3>
-                  <p className="col-sub">{tile.sub}</p>
-                  <span className="col-cta">
-                    {dict.explore} {arrow}
-                  </span>
-                </div>
-              </Link>
-            ))}
+            <div className="lux-cat-rail">
+              {colTiles.map((tile, i) => (
+                <Link key={i} className="lux-cat-card" href={tile.href}>
+                  <div className="lux-cat-media">
+                    <picture>
+                      {tile.mobileImg ? <source media="(max-width: 1023px)" srcSet={tile.mobileImg} /> : null}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={tile.img} alt={tile.alt} loading="lazy" decoding="async" />
+                    </picture>
+                  </div>
+                  <p className="lux-cat-name">{tile.title}</p>
+                </Link>
+              ))}
+            </div>
           </div>
-          <p className="section-caption">{dict.collectionsCaption}</p>
-        </div>
-      </section>
+        </section>
+      </LuxuryReveal>
+
+      {/* 4. How Custom Tailoring Works (3-step editorial section) */}
+      <LuxuryReveal>
+        <TailoringSteps lang={lang} />
+      </LuxuryReveal>
+
+      {/* 5. Interactive Spotlight Product (Designed to Last Beyond Trends) */}
+      {spotlightCandidate ? (
+        <LuxuryReveal>
+          <SpotlightProduct
+            lang={lang}
+            product={spotlightCandidate}
+            sizeStock={spotlightSizeStock}
+          />
+        </LuxuryReveal>
+      ) : null}
+
+      {/* 5. Authentic Atelier Split Story (mirrors PDF split showcase without fake reviews) */}
+      <LuxuryReveal>
+        <section className="lux-section">
+          <div className="container lux-atelier-grid">
+            <div className="lux-atelier-copy">
+              <p className="lux-label">{dict.atelierLabel}</p>
+              <h2 className="lux-heading">{dict.atelierHeading}</h2>
+              <p className="lux-atelier-body">{dict.atelierBody}</p>
+              <div className="lux-atelier-cta">
+                <Link href={`/${lang}/about`} className="lux-pill-btn lux-pill-btn--sm">
+                  <span>{dict.navAbout}</span>
+                  <span className="lux-pill-arrow" aria-hidden="true">{arrowChar}</span>
+                </Link>
+              </div>
+            </div>
+
+            <div className="lux-atelier-media">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/img/banner-desktop.webp"
+                alt={lang === "ar" ? "دار الثوب الميزع للخياطة النسائية" : "Thobe Al-Meeza atelier silk collection"}
+                loading="lazy"
+                decoding="async"
+              />
+              <div className="lux-atelier-badge">
+                <strong>{dict.atelierBadge}</strong>
+                <span>{dict.atelierBadgeSub}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </LuxuryReveal>
+
+      {/* 6. Real Client Service Reviews (shows honest empty prompt until approved reviews exist) */}
+      <LuxuryReveal>
+        <CustomerReviewsSection lang={lang} reviews={serviceReviews} />
+      </LuxuryReveal>
+
+      {/* 7. Our Commitment — Luxury Beyond the Piece (3 cards + centered CTA) */}
+      <LuxuryReveal>
+        <section className="lux-section lux-section--commit">
+          <div className="container">
+            <div className="lux-center-head">
+              <p className="lux-label">{dict.ourCommitmentLabel}</p>
+              <h2 className="lux-heading">{dict.commitmentHeading}</h2>
+            </div>
+
+            <div className="lux-commit-grid">
+              {commitmentCards.map((card) => (
+                <article key={card.key} className="lux-commit-card">
+                  <div className="lux-commit-top">
+                    <span className="lux-commit-icon" aria-hidden="true">
+                      {card.icon === "spark" ? (
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5">
+                          <path d="M12 3l2.2 5.4L20 10l-4.4 3.8 1.3 5.7L12 16.5 7.1 19.5l1.3-5.7L4 10l5.8-1.6z" />
+                        </svg>
+                      ) : card.icon === "bag" ? (
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5">
+                          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                          <line x1="3" y1="6" x2="21" y2="6" />
+                          <path d="M16 10a4 4 0 0 1-8 0" />
+                        </svg>
+                      ) : (
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5">
+                          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                          <polyline points="9 12 11 14 15 10" />
+                        </svg>
+                      )}
+                    </span>
+                    <h3 className="lux-commit-title">{card.title}</h3>
+                    <p className="lux-commit-sub">{card.sub}</p>
+                  </div>
+                  <div className="lux-commit-media">
+                    <picture>
+                      {card.mobileImg ? <source media="(max-width: 899px)" srcSet={card.mobileImg} /> : null}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={card.img} alt={card.alt} loading="lazy" decoding="async" />
+                    </picture>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <div className="center-action" style={{ marginTop: "2.25rem" }}>
+              <Link href={`/${lang}/shop`} className="lux-pill-btn">
+                <span>{dict.shopNow}</span>
+                <span className="lux-pill-arrow" aria-hidden="true">{arrowChar}</span>
+              </Link>
+            </div>
+          </div>
+        </section>
+      </LuxuryReveal>
     </PageShell>
   );
 }

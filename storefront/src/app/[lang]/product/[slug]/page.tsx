@@ -6,6 +6,8 @@ import { getDict } from "@/lib/i18n";
 import {
   categoryDisplayLabel,
   getProductBySlug,
+  loadApprovedReviews,
+  loadFabricOptions,
   productDescription,
   productDisplayName,
 } from "@/lib/catalog";
@@ -13,6 +15,7 @@ import { breadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { PageShell } from "@/components/PageShell";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductDetailClient } from "@/components/ProductDetailClient";
+import { CustomerReviewsSection } from "@/components/CustomerReviews";
 
 export const dynamic = "force-dynamic";
 
@@ -57,12 +60,17 @@ export default async function ProductPage({
   const lang: Lang = raw;
   const dict = getDict(lang);
 
-  const { product, sizeStock, related, snapshot } = await getProductBySlug(decodeURIComponent(slug));
+  const [{ product, sizeStock, related, snapshot }, fabrics] = await Promise.all([
+    getProductBySlug(decodeURIComponent(slug)),
+    loadFabricOptions(),
+  ]);
   if (!product) notFound();
+  const reviews = await loadApprovedReviews(product.id);
 
   const name = productDisplayName(product, lang);
   const catLabel = categoryDisplayLabel(product.category, lang, snapshot.categories);
   const desc = productDescription(product, lang);
+  const images = [...new Set([product.image_url, ...(product.gallery_urls || [])].filter(Boolean))];
 
   const productJsonLd = {
     "@context": "https://schema.org",
@@ -70,8 +78,17 @@ export default async function ProductPage({
     name,
     description: desc || name,
     category: catLabel,
-    image: product.image_url ? [product.image_url] : [`${SITE.url}/img/og-cover.jpg`],
+    image: images.length ? images : [`${SITE.url}/img/og-cover.jpg`],
     brand: { "@type": "Brand", name: SITE.brandEn },
+    ...(product.review_count > 0 && product.avg_rating
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: product.avg_rating,
+            reviewCount: product.review_count,
+          },
+        }
+      : {}),
     offers: {
       "@type": "Offer",
       priceCurrency: "QAR",
@@ -109,7 +126,16 @@ export default async function ProductPage({
             <span><span className="bc-sep" aria-hidden="true">/</span><span aria-current="page">{name}</span></span>
           </nav>
 
-          <ProductDetailClient product={product} sizeStock={sizeStock} lang={lang} />
+          <ProductDetailClient product={product} sizeStock={sizeStock} lang={lang} fabrics={fabrics} />
+
+          <div style={{ marginTop: "3.5rem" }}>
+            <CustomerReviewsSection
+              lang={lang}
+              reviews={reviews}
+              productId={product.id}
+              designName={name}
+            />
+          </div>
 
           {related.length > 0 ? (
             <div style={{ marginTop: "4rem" }}>

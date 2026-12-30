@@ -20,8 +20,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     title: lang === "ar" ? "العروض الحالية | الثوب الميزع" : "Current Offers | Thobe Al-Meeza",
     description:
       lang === "ar"
-        ? "استعرضي جميع العروض المرخّصة الحالية من الثوب الميزع في العزيزية، قطر مع أرقام التراخيص وتواريخ الانتهاء بتوقيت قطر."
-        : "Browse current licensed offers from Thobe Al-Meeza in Al Aziziya, Qatar with MOCI licence numbers and Qatar-time end dates.",
+        ? "استعرضي جميع العروض المرخّصة الحالية على التصاميم والتفصيل من الثوب الميزع في العزيزية، قطر."
+        : "Browse current licensed tailoring and design offers from Thobe Al-Meeza in Al Aziziya, Qatar with MOCI licence numbers and Qatar-time end dates.",
   });
 }
 

@@ -75,12 +75,12 @@ export function storeJsonLd() {
         inLanguage: ["en", "ar"],
       },
       {
-        "@type": "ClothingStore",
+        "@type": ["LocalBusiness", "ClothingStore"],
         "@id": `${SITE.url}/#store`,
         name: SITE.legalEn,
         alternateName: [SITE.legalAr, SITE.brandAr],
         description:
-          "Ready-made women's thobes and dresses in Al Aziziya, Qatar, crafted in-house from hand-selected fabrics and accessories.",
+          "Custom women's tailoring atelier in Al Aziziya, Qatar. Bring your own fabric or select from ours for made-to-measure thobes, dresses, fittings, and alterations.",
         url: `${SITE.url}/en`,
         image: [`${SITE.url}/img/og-cover.jpg`, `${SITE.url}/img/detail-embroidery.jpg`],
         telephone: "+97431346654",
@@ -96,6 +96,20 @@ export function storeJsonLd() {
           addressLocality: "Al Aziziya",
           addressCountry: "QA",
         },
+        openingHoursSpecification: [
+          {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
+            opens: "10:00",
+            closes: "22:00",
+          },
+          {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: ["Friday"],
+            opens: "16:00",
+            closes: "22:00",
+          },
+        ],
         sameAs: [`https://instagram.com/${SITE.instagram}`],
       },
     ],

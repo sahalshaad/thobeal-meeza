@@ -88,6 +88,7 @@
             <td><div style="display:flex;flex-wrap:wrap;gap:0.3rem">${tagsHtml}</div></td>
             <td><div class="admin-row-actions">
               <button type="button" class="btn-outline" data-cust-view="${esc(c.phone_key)}">History</button>
+              <button type="button" class="btn-outline" data-cust-meas="${esc(c.phone_key)}">Measurements</button>
               <a class="btn-outline" href="${esc(waHref)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
             </div></td>
           </tr>`;
@@ -302,6 +303,12 @@
     $("#crm-cust-close")?.addEventListener("click", () => $("#crm-cust-dlg")?.close());
 
     $("#crm-cust-table")?.addEventListener("click", (e) => {
+      const mBtn = e.target.closest("[data-cust-meas]");
+      if (mBtn) {
+        const c = customers.find((x) => x.phone_key === mBtn.dataset.custMeas);
+        if (c && ctx?.openMeasurements) ctx.openMeasurements(c);
+        return;
+      }
       const btn = e.target.closest("[data-cust-view]");
       if (!btn) return;
       const c = customers.find((x) => x.phone_key === btn.dataset.custView);

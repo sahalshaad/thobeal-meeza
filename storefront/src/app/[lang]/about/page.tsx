@@ -16,8 +16,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     title: lang === "ar" ? "عن الدار | الثوب الميزع" : "About Our Atelier | Thobe Al-Meeza",
     description:
       lang === "ar"
-        ? "تعرّفي على الثوب الميزع للخياطة النسائية في العزيزية، قطر — أثواب وفساتين نسائية جاهزة تُنفّذ داخل الدار."
-        : "Learn about Thobe Al-Meeza for Women's Sewing in Al Aziziya, Qatar — ready-made women's thobes and dresses crafted in-house.",
+        ? "تعرّفي على الثوب الميزع للخياطة النسائية في العزيزية، قطر — تفصيل أثواب وفساتين نسائية حسب الطلب والقماش والمقاسات."
+        : "Learn about Thobe Al-Meeza for Women's Sewing in Al Aziziya, Qatar — custom tailoring for women's thobes and dresses crafted to your fabric and measurements.",
   });
 }
 
@@ -45,19 +45,19 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
             {lang === "ar" ? (
               <>
                 <p>
-                  الثوب الميزع للخياطة النسائية دار متخصصة في الأثواب والفساتين النسائية الجاهزة في العزيزية، قطر. نختار الأقمشة والخيوط والإكسسوارات بعناية وننفّذ كل قطعة داخل الدار لتكون جاهزة للارتداء بجودة وتشطيب هادئ.
+                  الثوب الميزع للخياطة النسائية دار متخصصة في تفصيل الأثواب والفساتين النسائية حسب الطلب في العزيزية، قطر. يمكنك إحضار قماشك الخاص أو الاختيار من أقمشتنا، ثم تحديد التصميم الذي ترغبين فيه أو مشاركة صورتك المرجعية.
                 </p>
                 <p>
-                  نجمع بين التصاميم المحتشمة الأنيقة، والتطريز الدقيق، والكريستال واللؤلؤ المتوازن لمناسبات السهرة واللبس اليومي الراقي. جميع القطع المعروضة في المتجر جاهزة للمعاينة والطلب عبر واتساب أو في مقر الدار.
+                  نأخذ مقاساتك بدقة داخل الدار ونحفظها لطلباتك القادمة، وننفّذ القصّ والخياطة والتطريز والتشطيب والبروفات والتعديلات تحت سقف واحد لضمان نتيجة مريحة وأنيقة.
                 </p>
               </>
             ) : (
               <>
                 <p>
-                  Thobe Al-Meeza for Women&apos;s Sewing is a women&apos;s ready-made thobe and dress atelier in Al Aziziya, Qatar. Every piece is crafted in-house from hand-selected silks, crepes, threadwork, and delicate crystal accents — sold ready to wear.
+                  Thobe Al-Meeza for Women&apos;s Sewing is a custom women&apos;s tailoring atelier in Al Aziziya, Qatar. Bring your own fabric or select from our shop fabrics, then pick a design from our gallery or share your own reference photo.
                 </p>
                 <p>
-                  Our focus is calm, modest elegance: restrained champagne-gold detailing, balanced drapery, and comfortable finishing suited to evening gatherings and refined everyday occasions.
+                  We take your measurements in-house and save them for future visits, handling cutting, stitching, finishing, fittings, and alterations under one roof for calm, modest elegance.
                 </p>
               </>
             )}

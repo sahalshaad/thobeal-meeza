@@ -30,6 +30,15 @@ export interface ProductRecord {
   offer_ends_at: string | null;
   moci_licence_no: string;
   image_url: string;
+  gallery_urls: string[];
+  is_starting_price: boolean;
+  stitching_days_min: number | null;
+  stitching_days_max: number | null;
+  stitching_note_en: string;
+  stitching_note_ar: string;
+  is_ready_piece: boolean;
+  avg_rating: number | null;
+  review_count: number;
   sizes: string[];
   sold_out: boolean;
   is_new_arrival: boolean;
@@ -37,6 +46,33 @@ export interface ProductRecord {
   description_ar: string;
   created_at: string;
   isSample?: boolean;
+}
+
+export interface CustomerReview {
+  id: string;
+  product_id: string | null;
+  reviewer_name: string;
+  rating: number;
+  title: string;
+  comment: string;
+  service_tag: string;
+  verified_visit: boolean;
+  created_at: string;
+}
+
+export interface FabricOption {
+  id: string;
+  name_en: string;
+  name_ar: string;
+  category: string;
+  color_en: string;
+  color_ar: string;
+  description_en: string;
+  description_ar: string;
+  price_per_meter_qar: number | null;
+  image_url: string;
+  available: boolean;
+  sort_order: number;
 }
 
 export interface CategoryDef {
@@ -220,13 +256,22 @@ const SAMPLE_PRODUCTS: ProductRecord[] = [
     offer_ends_at: null,
     moci_licence_no: "",
     image_url: "",
+    gallery_urls: [],
+    is_starting_price: true,
+    stitching_days_min: 5,
+    stitching_days_max: 7,
+    stitching_note_en: "",
+    stitching_note_ar: "",
+    is_ready_piece: false,
+    avg_rating: null,
+    review_count: 0,
     sizes: DEFAULT_SIZES,
     sold_out: false,
     is_new_arrival: true,
     description_en:
-      "Ready-made evening dresses crafted in-house in Al Aziziya, Qatar. Message us on WhatsApp for current colours, sizes, and QAR pricing.",
+      "Evening dress design tailored in-house in Al Aziziya, Qatar. Bring your fabric or choose ours — message us on WhatsApp for options and starting price.",
     description_ar:
-      "فساتين سهرة جاهزة تُنفّذ داخل الدار في العزيزية، قطر. راسلينا عبر واتساب لمعرفة الألوان والمقاسات والأسعار المتوفرة حالياً.",
+      "تصميم فستان سهرة يُفصّل داخل الدار في العزيزية، قطر. أحضري قماشك أو اختاري من أقمشتنا وراسلينا عبر واتساب للتفاصيل.",
     created_at: "2026-12-26T12:00:00Z",
     isSample: true,
   },
@@ -254,13 +299,22 @@ const SAMPLE_PRODUCTS: ProductRecord[] = [
     offer_ends_at: null,
     moci_licence_no: "",
     image_url: "",
+    gallery_urls: [],
+    is_starting_price: true,
+    stitching_days_min: 7,
+    stitching_days_max: 10,
+    stitching_note_en: "",
+    stitching_note_ar: "",
+    is_ready_piece: false,
+    avg_rating: null,
+    review_count: 0,
     sizes: DEFAULT_SIZES,
     sold_out: false,
     is_new_arrival: true,
     description_en:
-      "Ready-made embroidered thobes finished with restrained champagne-gold threadwork. Enquire via WhatsApp for in-store availability.",
+      "Embroidered thobe design finished with restrained champagne-gold threadwork. Bring your cloth or pick from our fabrics.",
     description_ar:
-      "أثواب مطرزة جاهزة بتطريز ناعم بخيوط ذهبية شامبين. استفسري عبر واتساب عن القطع المتوفرة في المتجر.",
+      "تصميم ثوب مطرز بخيوط ذهبية شامبين هادئة. أحضري قماشك أو اختاري من أقمشة الدار للتفصيل حسب مقاساتك.",
     created_at: "2026-12-25T12:00:00Z",
     isSample: true,
   },
@@ -288,13 +342,22 @@ const SAMPLE_PRODUCTS: ProductRecord[] = [
     offer_ends_at: null,
     moci_licence_no: "",
     image_url: "",
+    gallery_urls: [],
+    is_starting_price: true,
+    stitching_days_min: 5,
+    stitching_days_max: 7,
+    stitching_note_en: "",
+    stitching_note_ar: "",
+    is_ready_piece: false,
+    avg_rating: null,
+    review_count: 0,
     sizes: DEFAULT_SIZES,
     sold_out: false,
     is_new_arrival: true,
     description_en:
-      "Light, graceful floral dresses made ready to wear in Al Aziziya, Qatar. Contact us on WhatsApp for available sizes and QAR pricing.",
+      "Light, graceful floral dress design tailored to your measurements in Al Aziziya, Qatar. Contact us on WhatsApp for stitching quotes.",
     description_ar:
-      "فساتين زهرية ناعمة جاهزة للارتداء في العزيزية، قطر. تواصلي معنا عبر واتساب لمعرفة المقاسات والأسعار المتوفرة.",
+      "تصميم فستان زهري ناعم يُفصّل على مقاساتك في العزيزية، قطر. تواصلي معنا عبر واتساب لمعرفة تكلفة التفصيل.",
     created_at: "2026-12-24T12:00:00Z",
     isSample: true,
   },
@@ -322,17 +385,45 @@ const SAMPLE_PRODUCTS: ProductRecord[] = [
     offer_ends_at: null,
     moci_licence_no: "",
     image_url: "",
+    gallery_urls: [],
+    is_starting_price: true,
+    stitching_days_min: 5,
+    stitching_days_max: 8,
+    stitching_note_en: "",
+    stitching_note_ar: "",
+    is_ready_piece: false,
+    avg_rating: null,
+    review_count: 0,
     sizes: DEFAULT_SIZES,
     sold_out: false,
     is_new_arrival: true,
     description_en:
-      "Flowing silk thobes and dresses crafted from hand-selected fabrics and accessories. Enquire on WhatsApp for current availability.",
+      "Flowing silk thobe and dress design crafted from your fabric or our curated fabrics. Enquire on WhatsApp for timing and details.",
     description_ar:
-      "أثواب وفساتين حرير انسيابية منفّذة من أقمشة وإكسسوارات مختارة بعناية. استفسري عبر واتساب عن التوفر الحالي.",
+      "تصميم ثوب وفستان حرير انسيابي يُفصّل من قماشك أو من أقمشتنا المختارة. استفسري عبر واتساب عن المدة والتفاصيل.",
     created_at: "2026-12-23T12:00:00Z",
     isSample: true,
   },
 ];
+
+export function formatStitchingTime(
+  p: Pick<ProductRecord, "stitching_days_min" | "stitching_days_max" | "stitching_note_en" | "stitching_note_ar">,
+  lang: Lang
+): string {
+  const note = lang === "ar" ? p.stitching_note_ar.trim() : p.stitching_note_en.trim();
+  const min = p.stitching_days_min;
+  const max = p.stitching_days_max;
+  let range = "";
+  if (min && max && max > min) {
+    range = lang === "ar" ? `${min}–${max} أيام` : `${min}–${max} days`;
+  } else if (min) {
+    range = lang === "ar" ? (min === 1 ? "يوم واحد" : `${min} أيام`) : min === 1 ? "1 day" : `${min} days`;
+  } else if (max) {
+    range = lang === "ar" ? `حتى ${max} أيام` : `Up to ${max} days`;
+  }
+  if (range && note) return `${range} · ${note}`;
+  return range || note;
+}
 
 export function formatOfferBadge(p: ProductRecord, lang: Lang): string {
   if (!p.has_offer) return "";
@@ -393,7 +484,8 @@ export function pickLangText<T extends Record<string, unknown>>(obj: T | undefin
 function normalizeProductRow(
   row: Record<string, unknown>,
   pricingMap: Map<string, Record<string, unknown>>,
-  catById: Map<string, CategoryDef>
+  catById: Map<string, CategoryDef>,
+  ratingsMap: Map<string, { avg_rating: number; review_count: number }> = new Map()
 ): ProductRecord {
   const id = String(row.id || "");
   const name = String(row.name || "").trim();
@@ -426,6 +518,13 @@ function normalizeProductRow(
   const rawSizes = Array.isArray(row.sizes) ? row.sizes : DEFAULT_SIZES;
   const sizes = [...new Set(rawSizes.map((s) => String(s || "").trim()).filter(Boolean))];
 
+  const rawGallery = Array.isArray(row.gallery_urls) ? row.gallery_urls : [];
+  const galleryUrls = [...new Set(rawGallery.map((u) => String(u || "").trim()).filter(Boolean))];
+  const rawMin = row.stitching_days_min;
+  const rawMax = row.stitching_days_max;
+  const stMin = rawMin !== null && rawMin !== undefined && rawMin !== "" && Number.isFinite(Number(rawMin)) ? Number(rawMin) : null;
+  const stMax = rawMax !== null && rawMax !== undefined && rawMax !== "" && Number.isFinite(Number(rawMax)) ? Number(rawMax) : null;
+
   return {
     id,
     slug: rawSlug || slugifyProduct(name, id),
@@ -450,6 +549,15 @@ function normalizeProductRow(
     offer_ends_at: hasOffer && pr?.offer_ends_at ? String(pr.offer_ends_at) : null,
     moci_licence_no: hasOffer ? String(pr?.moci_licence_no || "") : "",
     image_url: String(row.image_url || "").trim(),
+    gallery_urls: galleryUrls,
+    is_starting_price: row.is_starting_price === undefined ? true : Boolean(row.is_starting_price),
+    stitching_days_min: stMin,
+    stitching_days_max: stMax,
+    stitching_note_en: String(row.stitching_note_en || "").trim(),
+    stitching_note_ar: String(row.stitching_note_ar || "").trim(),
+    is_ready_piece: Boolean(row.is_ready_piece),
+    avg_rating: ratingsMap.get(id)?.avg_rating ?? null,
+    review_count: ratingsMap.get(id)?.review_count ?? 0,
     sizes: sizes.length ? sizes : DEFAULT_SIZES,
     sold_out: Boolean(row.sold_out),
     is_new_arrival: Boolean(row.is_new_arrival),
@@ -554,13 +662,18 @@ export const loadCatalog = cache(async (): Promise<CatalogSnapshot> => {
     };
   }
 
+  const tailoringSelect =
+    "id, slug, name, name_ar, category, category_id, subcategory_id, price, image_url, gallery_urls, is_starting_price, stitching_days_min, stitching_days_max, stitching_note_en, stitching_note_ar, is_ready_piece, sizes, sold_out, is_new_arrival, active, description_en, description_ar, created_at";
   const fullSelect =
     "id, slug, name, name_ar, category, category_id, subcategory_id, price, image_url, sizes, sold_out, is_new_arrival, active, description_en, description_ar, created_at";
   const midSelect =
     "id, slug, name, name_ar, category, price, image_url, sizes, sold_out, active, description_en, description_ar, created_at";
   const baseSelect = "id, name, category, price, image_url, sizes, sold_out, active, created_at";
 
-  let prodRes = await db.from("products").select(fullSelect).eq("active", true).order("created_at", { ascending: false });
+  let prodRes = await db.from("products").select(tailoringSelect).eq("active", true).order("created_at", { ascending: false });
+  if (prodRes.error && /column .* does not exist/i.test(prodRes.error.message || "")) {
+    prodRes = (await db.from("products").select(fullSelect).eq("active", true).order("created_at", { ascending: false })) as typeof prodRes;
+  }
   if (prodRes.error && /column .* does not exist/i.test(prodRes.error.message || "")) {
     prodRes = (await db.from("products").select(midSelect).eq("active", true).order("created_at", { ascending: false })) as typeof prodRes;
   }
@@ -568,11 +681,12 @@ export const loadCatalog = cache(async (): Promise<CatalogSnapshot> => {
     prodRes = (await db.from("products").select(baseSelect).eq("active", true).order("created_at", { ascending: false })) as typeof prodRes;
   }
 
-  const [cmsRes, catRes, prRes, offRes] = await Promise.all([
+  const [cmsRes, catRes, prRes, offRes, rtRes] = await Promise.all([
     db.from("site_content").select("key, data"),
     db.from("categories").select("*").eq("active", true).order("sort_order", { ascending: true }).order("name_en", { ascending: true }),
     db.from("public_product_pricing").select("*"),
     db.from("public_active_offers").select("*"),
+    db.from("public_design_ratings").select("product_id, review_count, avg_rating"),
   ]);
 
   const content: SiteContentMap = {};
@@ -626,9 +740,20 @@ export const loadCatalog = cache(async (): Promise<CatalogSnapshot> => {
     };
   }
 
+  const ratingsMap = new Map<string, { avg_rating: number; review_count: number }>();
+  if (!rtRes.error && Array.isArray(rtRes.data)) {
+    for (const row of rtRes.data as Array<Record<string, unknown>>) {
+      const cnt = Number(row.review_count || 0);
+      const avg = Number(row.avg_rating || 0);
+      if (cnt > 0 && Number.isFinite(avg)) {
+        ratingsMap.set(String(row.product_id), { avg_rating: avg, review_count: cnt });
+      }
+    }
+  }
+
   const prelimTree = buildCategoryTree(dbCats, [], content);
   const products = (prodRes.data || []).map((row) =>
-    normalizeProductRow(row as unknown as Record<string, unknown>, pricingMap, prelimTree.byId)
+    normalizeProductRow(row as unknown as Record<string, unknown>, pricingMap, prelimTree.byId, ratingsMap)
   );
   const finalTree = dbCats.length ? prelimTree : buildCategoryTree([], products, content);
 
@@ -641,6 +766,90 @@ export const loadCatalog = cache(async (): Promise<CatalogSnapshot> => {
     isSampleMode: false,
     loadError: false,
   };
+});
+
+export const loadApprovedReviews = cache(async (productId?: string | null): Promise<CustomerReview[]> => {
+  if (!isSupabaseConfigured) return [];
+  const db = createPublicSupabaseClient();
+  if (!db) return [];
+  let q = db
+    .from("customer_reviews")
+    .select("id, product_id, reviewer_name, rating, title, comment, service_tag, verified_visit, created_at")
+    .eq("status", "approved")
+    .order("created_at", { ascending: false })
+    .limit(40);
+  if (productId) {
+    q = q.or(`product_id.eq.${productId},product_id.is.null`);
+  }
+  const res = await q;
+  if (res.error || !Array.isArray(res.data)) return [];
+  return (res.data as Array<Record<string, unknown>>).map((row) => ({
+    id: String(row.id || ""),
+    product_id: row.product_id ? String(row.product_id) : null,
+    reviewer_name: String(row.reviewer_name || "").trim(),
+    rating: Math.max(1, Math.min(5, Number(row.rating || 5))),
+    title: String(row.title || "").trim(),
+    comment: String(row.comment || "").trim(),
+    service_tag: String(row.service_tag || "tailoring").trim(),
+    verified_visit: Boolean(row.verified_visit),
+    created_at: String(row.created_at || ""),
+  }));
+});
+
+export async function submitCustomerReview(payload: {
+  product_id?: string | null;
+  reviewer_name: string;
+  rating: number;
+  title?: string;
+  comment: string;
+  service_tag: string;
+}): Promise<{ ok: boolean; error: string | null }> {
+  const db = createPublicSupabaseClient();
+  if (!db) return { ok: false, error: "Reviews are temporarily unavailable." };
+  const { error } = await db.rpc("submit_customer_review", {
+    p_payload: {
+      product_id: payload.product_id || null,
+      reviewer_name: payload.reviewer_name.trim(),
+      rating: String(payload.rating),
+      title: (payload.title || "").trim(),
+      comment: payload.comment.trim(),
+      service_tag: payload.service_tag || "tailoring",
+    },
+  });
+  if (error) return { ok: false, error: error.message || "Could not submit review." };
+  return { ok: true, error: null };
+}
+
+export const loadFabricOptions = cache(async (): Promise<FabricOption[]> => {
+  if (!isSupabaseConfigured) return [];
+  const db = createPublicSupabaseClient();
+  if (!db) return [];
+  const res = await db
+    .from("public_fabric_options")
+    .select(
+      "id, name_en, name_ar, category, color_en, color_ar, description_en, description_ar, price_per_meter_qar, image_url, available, sort_order"
+    )
+    .eq("active", true)
+    .order("sort_order", { ascending: true })
+    .order("name_en", { ascending: true });
+  if (res.error || !Array.isArray(res.data)) return [];
+  return (res.data as Array<Record<string, unknown>>).map((row) => ({
+    id: String(row.id || ""),
+    name_en: String(row.name_en || "").trim(),
+    name_ar: String(row.name_ar || "").trim(),
+    category: String(row.category || "other").trim(),
+    color_en: String(row.color_en || "").trim(),
+    color_ar: String(row.color_ar || "").trim(),
+    description_en: String(row.description_en || "").trim(),
+    description_ar: String(row.description_ar || "").trim(),
+    price_per_meter_qar:
+      row.price_per_meter_qar !== null && row.price_per_meter_qar !== undefined && Number.isFinite(Number(row.price_per_meter_qar))
+        ? Number(row.price_per_meter_qar)
+        : null,
+    image_url: String(row.image_url || "").trim(),
+    available: row.available !== false,
+    sort_order: Number(row.sort_order || 10),
+  }));
 });
 
 export async function getProductBySlug(slug: string): Promise<{

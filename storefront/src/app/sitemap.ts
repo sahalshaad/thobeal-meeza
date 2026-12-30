@@ -9,7 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const entries: MetadataRoute.Sitemap = [];
 
-  const staticPaths = ["", "/shop", "/offers", "/new-arrivals", "/wishlist", "/about", "/contact", "/privacy"];
+  const staticPaths = ["", "/shop", "/fabrics", "/book-appointment", "/offers", "/new-arrivals", "/wishlist", "/about", "/contact", "/privacy"];
   for (const path of staticPaths) {
     for (const lang of SUPPORTED_LANGS) {
       entries.push({

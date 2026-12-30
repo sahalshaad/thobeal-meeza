@@ -155,22 +155,25 @@ export function SiteHeader({
             <nav className="nav-links" aria-label={lang === "ar" ? "التنقل الرئيسي" : "Primary navigation"}>
               <div
                 className="nav-drop-wrap"
-                onMouseEnter={() => categories.length && setShopDropOpen(true)}
+                onMouseEnter={() => setShopDropOpen(true)}
                 onMouseLeave={() => setShopDropOpen(false)}
               >
                 <Link
                   href={`/${lang}/shop`}
-                  aria-haspopup={categories.length ? "true" : undefined}
-                  aria-expanded={categories.length ? shopDropOpen : undefined}
-                  onFocus={() => categories.length && setShopDropOpen(true)}
+                  aria-haspopup="true"
+                  aria-expanded={shopDropOpen}
+                  onFocus={() => setShopDropOpen(true)}
                 >
                   {dict.navShop}
                 </Link>
-                {shopDropOpen && categories.length > 0 ? (
+                {shopDropOpen ? (
                   <div className="nav-drop-menu" role="menu">
                     <div className="nav-drop-col">
                       <Link href={`/${lang}/shop`} className="nav-drop-all" onClick={() => setShopDropOpen(false)}>
                         {dict.browseAll}
+                      </Link>
+                      <Link href={`/${lang}/new-arrivals`} className="nav-drop-cat" onClick={() => setShopDropOpen(false)}>
+                        {dict.navNewArrivals}
                       </Link>
                       {categories.map((cat) => {
                         const label = lang === "ar" ? cat.label_ar || cat.label_en : cat.label_en || cat.label_ar;
@@ -206,14 +209,13 @@ export function SiteHeader({
                   </div>
                 ) : null}
               </div>
+              <Link href={`/${lang}/fabrics`}>{dict.navFabrics}</Link>
+              <Link href={`/${lang}/book-appointment`}>{lang === "ar" ? "حجز موعد" : "Book Visit"}</Link>
               <Link href={`/${lang}/offers`}>{dict.navOffers}</Link>
-              <Link href={`/${lang}/new-arrivals`}>{dict.navNewArrivals}</Link>
-              <Link href={`/${lang}/orders`}>{dict.navOrders}</Link>
-              <Link href={`/${lang}/contact`}>{dict.navContact}</Link>
             </nav>
 
             <Link
-              className="lang-link"
+              className="lang-link lang-link--mobile"
               href={switchHref}
               hrefLang={otherLang}
               lang={otherLang}
@@ -228,6 +230,11 @@ export function SiteHeader({
           </Link>
 
           <div className="nav-right">
+            <nav className="nav-util-links" aria-label={lang === "ar" ? "روابط مساعدة" : "Utility navigation"}>
+              <Link href={`/${lang}/orders`}>{dict.navOrders}</Link>
+              <Link href={`/${lang}/contact`}>{dict.navContact}</Link>
+            </nav>
+
             {/* Desktop inline expanding search pill (Uiverse by garerim) */}
             <form className="uiv-search-wrap uiv-search-desktop" onSubmit={handleSearch} role="search">
               <label className="sr-only" htmlFor="header-search-desktop">
@@ -247,6 +254,16 @@ export function SiteHeader({
               />
               {searchSvg}
             </form>
+
+            <Link
+              className="lang-link lang-link--desktop"
+              href={switchHref}
+              hrefLang={otherLang}
+              lang={otherLang}
+              aria-label={dict.switchLangAria}
+            >
+              {dict.switchLangLabel}
+            </Link>
 
             {/* Mobile compact search trigger */}
             <button
@@ -275,7 +292,7 @@ export function SiteHeader({
 
             <button
               type="button"
-              className="icon-btn bag-trigger"
+              className="icon-btn bag-trigger lux-bag-pill"
               aria-label={dict.bagTitle}
               onClick={() => {
                 setMenuOpen(false);
@@ -283,6 +300,7 @@ export function SiteHeader({
                 openBag();
               }}
             >
+              <span className="lux-bag-label">{dict.myBagLabel}</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
                 <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
                 <line x1="3" y1="6" x2="21" y2="6" />
@@ -379,6 +397,8 @@ export function SiteHeader({
                   </div>
                 );
               })}
+              <Link href={`/${lang}/fabrics`} onClick={() => setMenuOpen(false)}>{dict.navFabrics}</Link>
+              <Link href={`/${lang}/book-appointment`} onClick={() => setMenuOpen(false)}>{lang === "ar" ? "حجز موعد" : "Book Visit"}</Link>
               <Link href={`/${lang}/offers`} onClick={() => setMenuOpen(false)}>{dict.navOffers}</Link>
               <Link href={`/${lang}/new-arrivals`} onClick={() => setMenuOpen(false)}>{dict.navNewArrivals}</Link>
               <Link href={`/${lang}/cart`} onClick={() => setMenuOpen(false)}>{dict.navBag}</Link>

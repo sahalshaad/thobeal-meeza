@@ -16,11 +16,11 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return buildPageMetadata({
     lang,
     path: "/new-arrivals",
-    title: lang === "ar" ? "وصل حديثاً | الثوب الميزع" : "New Arrivals | Thobe Al-Meeza",
+    title: lang === "ar" ? "أحدث التصاميم | الثوب الميزع" : "New Designs | Thobe Al-Meeza",
     description:
       lang === "ar"
-        ? "أحدث الأثواب والفساتين النسائية الجاهزة لدى الثوب الميزع في العزيزية، قطر."
-        : "Latest ready-made women's thobes and dresses added at Thobe Al-Meeza in Al Aziziya, Qatar.",
+        ? "أحدث تصاميم الأثواب والفساتين النسائية للتفصيل حسب الطلب لدى الثوب الميزع في العزيزية، قطر."
+        : "Latest custom women's thobe and dress designs added at Thobe Al-Meeza in Al Aziziya, Qatar.",
   });
 }
 
@@ -61,8 +61,8 @@ export default async function NewArrivalsPage({
         title={dict.newArrivalsHeading}
         subtitle={
           lang === "ar"
-            ? "أحدث القطع الجاهزة المضافة من الدار."
-            : "The newest ready-made pieces added by our atelier."
+            ? "أحدث التصاميم المضافة للتفصيل داخل الدار."
+            : "The newest designs added for custom tailoring in our atelier."
         }
         basePath={`/${lang}/new-arrivals`}
         categories={snapshot.categories}

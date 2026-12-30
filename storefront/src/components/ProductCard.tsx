@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { formatQar, type Lang } from "@/lib/site";
 import { getDict } from "@/lib/i18n";
-import type { ProductRecord } from "@/lib/catalog";
+import { formatStitchingTime, type ProductRecord } from "@/lib/catalog";
 import { useWishlist } from "./WishlistProvider";
 import { useCart } from "./CartProvider";
 
@@ -33,6 +33,13 @@ export function ProductCard({ product, lang }: { product: ProductRecord; lang: L
     product.has_offer && product.base_price !== null && product.price !== null && product.price < product.base_price
   );
   const sizes = product.sizes.length ? product.sizes : [dict.oneSize];
+  const stitchingText = formatStitchingTime(product, lang);
+  const photoCount = [...new Set([product.image_url, ...(product.gallery_urls || [])].filter(Boolean))].length;
+  const hasRating = product.review_count > 0 && product.avg_rating !== null && product.avg_rating > 0;
+  const priceLabel =
+    product.price !== null && product.is_starting_price && !product.is_ready_piece
+      ? `${dict.fromPrice} ${formatQar(product.price, lang)}`
+      : formatQar(product.price, lang);
 
   const onWish = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -70,9 +77,9 @@ export function ProductCard({ product, lang }: { product: ProductRecord; lang: L
   };
 
   return (
-    <article className={`product-card${product.sold_out ? " is-sold-out" : ""}`}>
-      <div className="product-media">
-        <Link href={href} aria-label={displayName} style={{ display: "block", width: "100%", height: "100%" }}>
+    <article className={`product-card lux-product-card dcard${product.sold_out ? " is-sold-out" : ""}`}>
+      <div className="product-media lux-product-media dcard-media">
+        <Link href={href} aria-label={displayName} className="dcard-img-link">
           {product.sold_out ? (
             <span className="product-badge product-badge--sold">{dict.soldOut}</span>
           ) : showOffer ? (
@@ -80,6 +87,7 @@ export function ProductCard({ product, lang }: { product: ProductRecord; lang: L
           ) : product.is_new_arrival ? (
             <span className="product-badge">{dict.badgeNew}</span>
           ) : null}
+
           {product.image_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -96,11 +104,21 @@ export function ProductCard({ product, lang }: { product: ProductRecord; lang: L
               <p className="card-placeholder-text">{dict.photoComingSoon}</p>
             </div>
           )}
+
+          {photoCount > 1 ? (
+            <span className="dcard-photo-pill tabular" aria-label={`${photoCount} photos`}>
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <rect x="3" y="5" width="14" height="14" rx="2" />
+                <path d="M7 5V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1" />
+              </svg>
+              <span>{photoCount}</span>
+            </span>
+          ) : null}
         </Link>
 
         <button
           type="button"
-          className="card-wish-overlay"
+          className={`card-wish-overlay${wished ? " is-pop" : ""}`}
           aria-pressed={wished}
           aria-label={wished ? dict.removeWish : dict.addWish}
           onClick={onWish}
@@ -110,7 +128,7 @@ export function ProductCard({ product, lang }: { product: ProductRecord; lang: L
           </svg>
         </button>
 
-        {!product.sold_out && !product.isSample ? (
+        {!product.sold_out && !product.isSample && product.is_ready_piece ? (
           <div className="card-quick-add" aria-label={dict.bagQuickAdd}>
             <p className="card-quick-label">{dict.bagQuickAdd}</p>
             <div className="card-quick-sizes">
@@ -129,22 +147,43 @@ export function ProductCard({ product, lang }: { product: ProductRecord; lang: L
         ) : null}
       </div>
 
-      <div className="product-info">
-        <Link href={href} className="product-name">
-          {displayName}
-        </Link>
-        <div className="product-bottom">
-          <p className="product-price" dir={product.price !== null ? "ltr" : undefined}>
+      <div className="dcard-body">
+        <div className="dcard-top-meta">
+          <span className="dcard-cat">{product.category}</span>
+          {hasRating ? (
+            <span className="dcard-rating tabular" aria-label={`${product.avg_rating!.toFixed(1)} out of 5 (${product.review_count})`}>
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" stroke="currentColor" strokeWidth="1" aria-hidden="true">
+                <path d="M12 2.5l2.9 6.1 6.7.8-4.9 4.6 1.2 6.6L12 17.3 6.1 20.6l1.2-6.6-4.9-4.6 6.7-.8z" />
+              </svg>
+              <strong>{product.avg_rating!.toFixed(1)}</strong>
+              <span className="dcard-rating-cnt">({product.review_count})</span>
+            </span>
+          ) : null}
+        </div>
+
+        <div className="dcard-title-row">
+          <Link href={href} className="product-name dcard-title">
+            {displayName}
+          </Link>
+        </div>
+
+        <div className="dcard-foot">
+          <p className="product-price dcard-price tabular" dir={product.price !== null ? "ltr" : undefined}>
             {showOffer ? (
               <>
                 <s className="price-old">{formatQar(product.base_price, lang)}</s>{" "}
-                <strong className="price-new">{formatQar(product.price, lang)}</strong>
+                <strong className="price-new">{priceLabel}</strong>
               </>
             ) : (
-              formatQar(product.price, lang)
+              priceLabel
             )}
           </p>
+
+          <span className="dcard-type-pill">
+            {product.is_ready_piece ? dict.readyPiece : stitchingText || dict.madeToOrder}
+          </span>
         </div>
+
         {showOffer && product.moci_licence_no ? (
           <p className="card-offer-meta">
             {dict.mociLicence}: <span dir="ltr">{product.moci_licence_no}</span>

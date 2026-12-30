@@ -39,7 +39,7 @@
 
       <section class="admin-card admin-login-card" id="login-card">
         <h2>Admin Sign In</h2>
-        <p class="admin-card-lead">Manage ready-made dresses, customer orders, banners, tiles, category tabs, and offers.</p>
+        <p class="admin-card-lead">Manage tailoring designs, fabrics, appointments, job tickets, payments, customers, and reports.</p>
         <form id="login">
           <div class="field-grid">
             <div class="field">
@@ -102,6 +102,30 @@
               CRM
             </span>
             <span class="admin-nav-count" id="nav-crm-count" hidden>0</span>
+          </a>
+          <a class="admin-nav-link" href="#appointments" data-nav="appointments">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Appointments
+            </span>
+            <span class="admin-nav-count" id="nav-appt-pending-count" hidden>0</span>
+          </a>
+        </div>
+
+        <div class="admin-nav-group" data-workshop-only="1">
+          <p class="admin-nav-heading">Workshop</p>
+          <a class="admin-nav-link" href="#tailoring" data-nav="tailoring">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+              Tailoring Jobs
+            </span>
+            <span class="admin-nav-count" id="nav-tailor-due-count" hidden>0</span>
+          </a>
+          <a class="admin-nav-link" href="#reports" data-nav="reports" data-reports-only="1">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              Reports
+            </span>
           </a>
         </div>
 
@@ -281,13 +305,13 @@
           <a class="admin-nav-link" href="#products" data-nav="products">
             <span class="admin-nav-link-inner">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M6 2L3 6v14h18V6l-3-4H6z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-              Products
+              Designs
             </span>
           </a>
           <a class="admin-nav-link" href="#add-product" data-nav="add-product">
             <span class="admin-nav-link-inner">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              Add Dress
+              Add Design
             </span>
           </a>
           </div>
@@ -328,6 +352,19 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="2" y="6" width="4" height="12"/><rect x="8" y="6" width="4" height="12"/><rect x="14" y="6" width="4" height="12"/><rect x="20" y="6" width="2" height="12"/></svg>
               Collection Tiles
             </span>
+          </a>
+          <a class="admin-nav-link" href="#fabrics" data-nav="fabrics">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              Fabric Showcase
+            </span>
+          </a>
+          <a class="admin-nav-link" href="#reviews" data-nav="reviews">
+            <span class="admin-nav-link-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.7.8-4.9 4.6 1.2 6.6L12 17.3 6.1 20.6l1.2-6.6-4.9-4.6 6.7-.8z"/></svg>
+              Reviews
+            </span>
+            <span class="admin-nav-count" id="nav-reviews-pending-count" hidden>0</span>
           </a>
           </div>
         </div>
@@ -421,6 +458,30 @@
 
         <!-- PAGE 1: Owner Live Dashboard -->
         <section class="admin-view" data-view="overview">
+          <!-- Tailoring Due & Late Strip -->
+          <div class="dash-kpis" aria-label="Tailoring workshop alerts" style="margin-bottom:1rem;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+            <button type="button" class="dash-kpi" data-go="tailoring" data-tl-jump="due_today" style="text-align:start;border:1px solid var(--line);cursor:pointer">
+              <p class="dash-kpi-label">Due Today</p>
+              <p class="dash-kpi-val" id="dash-tailor-due">0</p>
+            </button>
+            <button type="button" class="dash-kpi" data-go="tailoring" data-tl-jump="overdue" style="text-align:start;border:1px solid var(--line);cursor:pointer">
+              <p class="dash-kpi-label">Late / Overdue</p>
+              <p class="dash-kpi-val" id="dash-tailor-late" style="color:#7a2323">0</p>
+            </button>
+            <button type="button" class="dash-kpi" data-go="tailoring" data-tl-jump="trial" style="text-align:start;border:1px solid var(--line);cursor:pointer">
+              <p class="dash-kpi-label">Trials Today</p>
+              <p class="dash-kpi-val" id="dash-tailor-trials">0</p>
+            </button>
+            <button type="button" class="dash-kpi" data-go="tailoring" data-tl-jump="ready" style="text-align:start;border:1px solid var(--line);cursor:pointer">
+              <p class="dash-kpi-label">Ready for Pickup</p>
+              <p class="dash-kpi-val" id="dash-tailor-ready">0</p>
+            </button>
+            <button type="button" class="dash-kpi" data-go="tailoring" data-tl-jump="" style="text-align:start;border:1px solid var(--line);cursor:pointer">
+              <p class="dash-kpi-label">Open Job Balances</p>
+              <p class="dash-kpi-val" id="dash-tailor-bal" dir="ltr">QAR 0.00</p>
+            </button>
+          </div>
+
           <div class="dash-kpis" aria-label="Key store totals">
             <article class="dash-kpi">
               <div class="dash-kpi-icon dash-kpi-icon--blue" aria-hidden="true">
@@ -562,6 +623,84 @@
           </div>
         </section>
 
+        <!-- MAIN 3: Measurement Appointments (#appointments) -->
+        <section class="admin-view" data-view="appointments" hidden>
+          <div class="admin-card">
+            <div class="admin-toolbar" style="flex-wrap:wrap;gap:0.75rem">
+              <div class="admin-filter-pills" id="appt-status-filters" role="group" aria-label="Filter appointments">
+                <button type="button" class="admin-pill-btn" data-appt-fstatus="" aria-pressed="true">All</button>
+                <button type="button" class="admin-pill-btn" data-appt-fstatus="pending" aria-pressed="false">Pending</button>
+                <button type="button" class="admin-pill-btn" data-appt-fstatus="confirmed" aria-pressed="false">Confirmed</button>
+                <button type="button" class="admin-pill-btn" data-appt-fstatus="completed" aria-pressed="false">Completed</button>
+                <button type="button" class="admin-pill-btn" data-appt-fstatus="cancelled" aria-pressed="false">Cancelled</button>
+                <button type="button" class="admin-pill-btn" data-appt-fstatus="no_show" aria-pressed="false">No-show</button>
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center">
+                <select id="appt-date-filter" class="admin-select" style="min-height:36px">
+                  <option value="all">All dates</option>
+                  <option value="today">Today (Qatar)</option>
+                  <option value="upcoming">Upcoming</option>
+                </select>
+                <input id="appt-search" type="search" class="admin-search-input" placeholder="Search ref #, name, phone…" style="min-height:36px">
+              </div>
+            </div>
+            <div class="admin-scroll">
+              <table class="admin-table" id="appt-table"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- MAIN 4: Tailoring Workshop (#tailoring) -->
+        <section class="admin-view" data-view="tailoring" hidden>
+          <div class="admin-card">
+            <div class="admin-toolbar" style="flex-wrap:wrap;gap:0.75rem;margin-bottom:0.85rem">
+              <div class="admin-filter-pills" role="tablist" aria-label="Workshop sections">
+                <button type="button" class="admin-pill-btn" data-tl-tab="jobs" aria-pressed="true">Job Tickets</button>
+                <button type="button" class="admin-pill-btn" data-tl-tab="alterations" aria-pressed="false">Alterations</button>
+                <button type="button" class="admin-pill-btn" data-tl-tab="workload" aria-pressed="false">Tailor Workload</button>
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+                <button type="button" class="btn-outline" id="tl-new-alt-btn">+ Log Alteration</button>
+                <button type="button" class="btn-solid" id="tl-new-job-btn">+ New Job Ticket</button>
+              </div>
+            </div>
+
+            <div data-tl-panel="jobs">
+              <div class="admin-toolbar" style="flex-wrap:wrap;gap:0.65rem">
+                <div class="admin-filter-pills" id="tl-stage-filters" role="group" aria-label="Filter jobs">
+                  <button type="button" class="admin-pill-btn" data-tl-fstage="" aria-pressed="true">All</button>
+                  <button type="button" class="admin-pill-btn" data-tl-fstage="overdue" aria-pressed="false">Late</button>
+                  <button type="button" class="admin-pill-btn" data-tl-fstage="due_today" aria-pressed="false">Due Today</button>
+                  <button type="button" class="admin-pill-btn" data-tl-fstage="received" aria-pressed="false">Received</button>
+                  <button type="button" class="admin-pill-btn" data-tl-fstage="cutting" aria-pressed="false">Cutting</button>
+                  <button type="button" class="admin-pill-btn" data-tl-fstage="stitching" aria-pressed="false">Stitching</button>
+                  <button type="button" class="admin-pill-btn" data-tl-fstage="finishing" aria-pressed="false">Finishing</button>
+                  <button type="button" class="admin-pill-btn" data-tl-fstage="trial" aria-pressed="false">Trial</button>
+                  <button type="button" class="admin-pill-btn" data-tl-fstage="alteration" aria-pressed="false">Alteration</button>
+                  <button type="button" class="admin-pill-btn" data-tl-fstage="ready" aria-pressed="false">Ready</button>
+                  <button type="button" class="admin-pill-btn" data-tl-fstage="delivered" aria-pressed="false">Delivered</button>
+                </div>
+                <input id="tl-search" type="search" class="admin-search-input" placeholder="Search job #, client, design…" style="min-height:36px">
+              </div>
+              <div class="admin-scroll">
+                <table class="admin-table" id="tl-jobs-table"></table>
+              </div>
+            </div>
+
+            <div data-tl-panel="alterations" hidden>
+              <div class="admin-scroll">
+                <table class="admin-table" id="tl-alt-table"></table>
+              </div>
+            </div>
+
+            <div data-tl-panel="workload" hidden>
+              <div class="admin-scroll">
+                <table class="admin-table" id="tl-work-table"></table>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <!-- PAGE 2: Orders -->
         <section class="admin-view" data-view="online-orders" hidden>
           <div class="admin-card" style="margin-bottom:1.1rem">
@@ -652,22 +791,22 @@
           </div>
         </section>
 
-        <!-- PAGE 4: Add / Edit Dress -->
+        <!-- PAGE 4: Add / Edit Design -->
         <section class="admin-view" data-view="add-product" hidden>
           <div class="admin-card" id="product-form-card">
             <div class="admin-card-head">
               <div>
-                <h2 id="pf-heading">Add a new dress</h2>
-                <p class="admin-card-lead" style="margin-bottom:0">Upload real 3:4 portrait photos of your ready-made dresses, list available sizes separated by commas, and mark sold-out items as needed.</p>
+                <h2 id="pf-heading">Add a new design</h2>
+                <p class="admin-card-lead" style="margin-bottom:0">Upload main &amp; extra gallery photos, set starting price and stitching time, or mark as a ready rack piece.</p>
               </div>
-              <button type="button" class="btn-outline" data-go="products" style="min-height:34px;padding:0.3rem 0.85rem;font-size:0.7rem">&larr; Products</button>
+              <button type="button" class="btn-outline" data-go="products" style="min-height:34px;padding:0.3rem 0.85rem;font-size:0.7rem">&larr; Designs</button>
             </div>
 
             <form id="pf">
               <input type="hidden" name="id">
               <div class="field-grid field-grid--2">
                 <div class="field">
-                  <label for="pf-name">Name</label>
+                  <label for="pf-name">Design Name</label>
                   <input id="pf-name" name="name" placeholder="e.g. Royal Blue Beaded Thobe" required>
                 </div>
                 <div class="field">
@@ -687,17 +826,46 @@
                   </select>
                 </div>
                 <div class="field">
-                  <label for="pf-sizes">Available sizes (comma-separated)</label>
+                  <label for="pf-sizes">Sizes (for ready pieces / reference)</label>
                   <input id="pf-sizes" name="sizes" value="S, M, L, XL" placeholder="e.g. S, M, L, XL or 52, 54, 56">
                 </div>
                 <div class="field">
-                  <label for="pf-price">Price in QAR (optional)</label>
+                  <label for="pf-price">Starting Price in QAR (optional)</label>
                   <input id="pf-price" name="price" type="number" min="0" step="0.01" placeholder="Leave blank for Ask for price">
                 </div>
                 <div class="field">
-                  <label for="pf-photo">Photo</label>
+                  <label for="pf-photo">Primary Photo</label>
                   <input id="pf-photo" name="photo" type="file" accept="image/*">
                   <div id="pf-preview-wrap" hidden></div>
+                </div>
+                <div class="field">
+                  <label for="pf-st-min">Stitching days (min)</label>
+                  <input id="pf-st-min" name="stitching_days_min" type="number" min="1" max="180" placeholder="e.g. 5">
+                </div>
+                <div class="field">
+                  <label for="pf-st-max">Stitching days (max)</label>
+                  <input id="pf-st-max" name="stitching_days_max" type="number" min="1" max="180" placeholder="e.g. 7">
+                </div>
+                <div class="field">
+                  <label for="pf-st-note-en">Stitching note (EN, optional)</label>
+                  <input id="pf-st-note-en" name="stitching_note_en" maxlength="200" placeholder="e.g. Hand embroidery adds 3 days">
+                </div>
+                <div class="field">
+                  <label for="pf-st-note-ar">Stitching note (AR, optional)</label>
+                  <input id="pf-st-note-ar" name="stitching_note_ar" dir="rtl" lang="ar" maxlength="200" placeholder="مثال: التطريز اليدوي يضيف 3 أيام">
+                </div>
+                <div class="field">
+                  <label for="pf-gallery-files">Add multiple gallery photos</label>
+                  <input id="pf-gallery-files" name="gallery_files" type="file" accept="image/*" multiple>
+                  <small class="cms-hint">Pick 2 or more photos at once — they upload &amp; show on Design Details gallery.</small>
+                </div>
+                <div class="field">
+                  <label for="pf-gallery-urls">Gallery photo URLs (one per line)</label>
+                  <textarea id="pf-gallery-urls" name="gallery_urls" rows="3" placeholder="https://..."></textarea>
+                </div>
+                <div class="field field--full" id="pf-gallery-preview-wrap" hidden>
+                  <label>Gallery preview (reorder or remove)</label>
+                  <div id="pf-gallery-grid" style="display:flex;flex-wrap:wrap;gap:0.65rem;margin-top:0.35rem"></div>
                 </div>
               </div>
 
@@ -707,17 +875,25 @@
                   <span>Show on website</span>
                 </label>
                 <label class="admin-check">
+                  <input type="checkbox" name="is_starting_price" checked>
+                  <span>Show as starting price (&ldquo;From QAR&hellip;&rdquo;)</span>
+                </label>
+                <label class="admin-check">
+                  <input type="checkbox" name="is_ready_piece">
+                  <span>Ready rack piece (enable Add to Bag)</span>
+                </label>
+                <label class="admin-check">
                   <input type="checkbox" name="sold_out">
-                  <span>Mark as sold out</span>
+                  <span>Mark as unavailable</span>
                 </label>
                 <label class="admin-check">
                   <input type="checkbox" name="is_new_arrival" checked>
-                  <span>Show in New Arrivals</span>
+                  <span>Show in New Designs</span>
                 </label>
               </div>
 
               <div class="admin-form-actions">
-                <button type="submit" class="btn-solid" id="pf-save">Save dress</button>
+                <button type="submit" class="btn-solid" id="pf-save">Save design</button>
                 <button type="reset" class="btn-outline">Clear</button>
               </div>
             </form>
@@ -1057,6 +1233,84 @@
           </div>
         </section>
 
+        <!-- PAGE 9b: Public Fabric Showcase (#fabrics) -->
+        <section class="admin-view" data-view="fabrics" hidden>
+          <div class="admin-card">
+            <h2 id="fab-form-heading">Add Fabric Option</h2>
+            <p class="admin-card-lead">Displayed on <code>/fabrics</code> and the Design Details fabric picker. Only name, color, photo, category, and optional selling price per meter are public — material costs and suppliers stay private.</p>
+            <form id="fab-form">
+              <input type="hidden" name="id">
+              <div class="field-grid field-grid--2">
+                <div class="field"><label for="fab-name-en">Fabric name (EN) *</label><input id="fab-name-en" name="name_en" required maxlength="100" placeholder="e.g. Champagne Satin Silk"></div>
+                <div class="field"><label for="fab-name-ar">Fabric name (AR)</label><input id="fab-name-ar" name="name_ar" dir="rtl" lang="ar" maxlength="100" placeholder="مثال: ساتان حرير شامبين"></div>
+                <div class="field"><label for="fab-category">Category</label><select id="fab-category" name="category"></select></div>
+                <div class="field"><label for="fab-material-id">Link internal material (optional, private)</label><select id="fab-material-id" name="material_id"><option value="">None — standalone showcase fabric</option></select></div>
+                <div class="field"><label for="fab-color-en">Color (EN)</label><input id="fab-color-en" name="color_en" maxlength="60" placeholder="e.g. Ivory Champagne"></div>
+                <div class="field"><label for="fab-color-ar">Color (AR)</label><input id="fab-color-ar" name="color_ar" dir="rtl" lang="ar" maxlength="60" placeholder="مثال: عاجي شامبين"></div>
+                <div class="field"><label for="fab-price">Selling price per meter (QAR, optional)</label><input id="fab-price" name="price_per_meter_qar" type="number" min="0" step="0.5" placeholder="Leave blank to enquire"></div>
+                <div class="field"><label for="fab-sort">Display order</label><input id="fab-sort" name="sort_order" type="number" value="10"></div>
+                <div class="field"><label for="fab-desc-en">Description (EN)</label><textarea id="fab-desc-en" name="description_en" rows="2" maxlength="400"></textarea></div>
+                <div class="field"><label for="fab-desc-ar">Description (AR)</label><textarea id="fab-desc-ar" name="description_ar" dir="rtl" lang="ar" rows="2" maxlength="400"></textarea></div>
+                <div class="field"><label for="fab-image-url">Photo URL</label><input id="fab-image-url" name="image_url" placeholder="https://... or upload below"></div>
+                <div class="field"><label for="fab-image-file">Upload fabric photo</label><input id="fab-image-file" name="image_file" type="file" accept="image/*"></div>
+              </div>
+              <div style="margin-top:1.1rem;display:flex;flex-wrap:wrap;gap:1.5rem">
+                <label class="admin-check"><input type="checkbox" name="available" checked><span>Available</span></label>
+                <label class="admin-check"><input type="checkbox" name="active" checked><span>Show on website</span></label>
+              </div>
+              <div class="admin-form-actions">
+                <button type="submit" class="btn-solid" id="fab-save-btn">Save fabric</button>
+                <button type="reset" class="btn-outline">Clear</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="admin-card admin-card--plain">
+            <h2>Saved Fabric Showcase</h2>
+            <div class="admin-scroll">
+              <table class="admin-table" id="fab-table"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 9c: Customer Reviews Moderation (#reviews) -->
+        <section class="admin-view" data-view="reviews" hidden>
+          <div class="admin-card">
+            <h2>Add Verified Client Review (Optional)</h2>
+            <p class="admin-card-lead">Only add genuine feedback shared by real customers (e.g., on WhatsApp with permission). Website review submissions appear below as <strong>Pending</strong> until approved.</p>
+            <form id="rev-manual-form">
+              <div class="field-grid field-grid--2">
+                <div class="field"><label for="rev-name">Client name *</label><input id="rev-name" name="reviewer_name" required minlength="2" maxlength="80" placeholder="e.g. Amina K."></div>
+                <div class="field"><label for="rev-product-id">Design or overall service</label><select id="rev-product-id" name="product_id"><option value="">General atelier / service review</option></select></div>
+                <div class="field"><label for="rev-rating">Rating (1–5)</label><select id="rev-rating" name="rating"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select></div>
+                <div class="field"><label for="rev-service">Service tag</label><select id="rev-service" name="service_tag"><option value="tailoring">Custom Tailoring</option><option value="fitting">Measurements &amp; Fitting</option><option value="alteration">Alteration</option><option value="fabric">Fabrics</option><option value="design">Design</option></select></div>
+                <div class="field field--full"><label for="rev-title">Headline (optional)</label><input id="rev-title" name="title" maxlength="120" placeholder="e.g. Precise fit &amp; neat finishing"></div>
+                <div class="field field--full"><label for="rev-comment">Review comment *</label><textarea id="rev-comment" name="comment" required minlength="5" maxlength="800" rows="2" placeholder="Genuine client feedback…"></textarea></div>
+              </div>
+              <div style="margin-top:0.9rem">
+                <label class="admin-check"><input type="checkbox" name="verified_visit" checked><span>Mark as Verified Client</span></label>
+              </div>
+              <div class="admin-form-actions">
+                <button type="submit" class="btn-solid" id="rev-save-btn">Publish review</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="admin-card admin-card--plain">
+            <div class="admin-toolbar">
+              <div class="admin-filter-pills" id="rev-filters" role="group" aria-label="Filter reviews">
+                <button type="button" class="admin-pill-btn" data-rev-fstatus="" aria-pressed="true">All</button>
+                <button type="button" class="admin-pill-btn" data-rev-fstatus="pending" aria-pressed="false">Pending</button>
+                <button type="button" class="admin-pill-btn" data-rev-fstatus="approved" aria-pressed="false">Approved</button>
+                <button type="button" class="admin-pill-btn" data-rev-fstatus="rejected" aria-pressed="false">Hidden</button>
+              </div>
+            </div>
+            <div class="admin-scroll">
+              <table class="admin-table" id="rev-table"></table>
+            </div>
+          </div>
+        </section>
+
         <!-- PHYSICAL SHOP 1: Counter Billing (#pos) -->
         <section class="admin-view" data-view="pos" hidden>
           <div class="pos-layout">
@@ -1257,7 +1511,12 @@
               <div class="admin-kv-row"><span>Card refunds</span><strong id="dc-card-refunds" dir="ltr">-QAR 0.00</strong></div>
               <div class="admin-kv-row"><span>Cash expenses</span><strong id="dc-cash-exp" dir="ltr">-QAR 0.00</strong></div>
               <div class="admin-kv-row"><span>Card expenses</span><strong id="dc-card-exp" dir="ltr">-QAR 0.00</strong></div>
-              <div class="admin-kv-row" style="border-top:1px solid var(--line-strong)"><strong>Expected cash in drawer</strong><strong id="dc-expected" dir="ltr">QAR 0.00</strong></div>
+              <div class="admin-kv-row" style="border-top:1px solid var(--line-strong)"><strong>Expected cash in drawer (POS)</strong><strong id="dc-expected" dir="ltr">QAR 0.00</strong></div>
+              <div class="admin-kv-row"><span>+ Tailoring cash (net of refunds)</span><strong id="dc-tl-cash" dir="ltr">QAR 0.00</strong></div>
+              <div class="admin-kv-row"><span>Tailoring card (external terminal)</span><strong id="dc-tl-card" dir="ltr">QAR 0.00</strong></div>
+              <div class="admin-kv-row"><span>Tailoring bank transfer</span><strong id="dc-tl-transfer" dir="ltr">QAR 0.00</strong></div>
+              <div class="admin-kv-row"><span>Tailoring total collected</span><strong id="dc-tl-total" dir="ltr">QAR 0.00</strong></div>
+              <div class="admin-kv-row" style="border-top:1px solid var(--line-strong)"><strong>Combined drawer cash (POS + Tailoring)</strong><strong id="dc-expected-combined" dir="ltr">QAR 0.00</strong></div>
               <div class="admin-kv-row"><strong>Difference (counted − expected)</strong><strong id="dc-diff" dir="ltr">—</strong></div>
             </div>
 
@@ -1298,6 +1557,94 @@
               <div class="admin-kv-row"><span>Less refunds</span><strong id="pr-refunds" dir="ltr">QAR 0.00</strong></div>
               <div class="admin-kv-row"><span>Cost of goods sold (COGS)</span><strong id="pr-cogs" dir="ltr">QAR 0.00</strong></div>
               <div class="admin-kv-row"><span>Operating expenses</span><strong id="pr-expenses" dir="ltr">QAR 0.00</strong></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- UNIFIED REPORTS (#reports: Sales, Pending Orders, Customer Dues, Profit) -->
+        <section class="admin-view" data-view="reports" hidden>
+          <div class="admin-card">
+            <div class="admin-card-head" style="gap:0.75rem;flex-wrap:wrap">
+              <div class="admin-filter-pills" role="group" aria-label="Report tabs">
+                <button type="button" class="btn-outline" data-rep-tab="sales" aria-pressed="false">Sales &amp; Collections</button>
+                <button type="button" class="btn-outline" data-rep-tab="pending" aria-pressed="true">Pending Orders</button>
+                <button type="button" class="btn-outline" data-rep-tab="dues" aria-pressed="false">Customer Dues</button>
+                <button type="button" class="btn-outline" data-rep-tab="profit" aria-pressed="false">Profit Report</button>
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center">
+                <div id="rep-range-wrap" style="display:flex;gap:0.4rem;align-items:center">
+                  <input id="rep-from" type="date" aria-label="From date" style="min-height:36px;padding:0.3rem 0.55rem;border:1px solid var(--line-strong)">
+                  <span style="color:var(--ink-muted);font-size:0.78rem">to</span>
+                  <input id="rep-to" type="date" aria-label="To date" style="min-height:36px;padding:0.3rem 0.55rem;border:1px solid var(--line-strong)">
+                </div>
+                <button type="button" class="btn-solid" id="rep-run-btn" style="min-height:36px;padding:0.3rem 0.85rem;font-size:0.72rem">Refresh</button>
+                <button type="button" class="btn-outline" id="rep-csv-btn" style="min-height:36px;padding:0.3rem 0.85rem;font-size:0.72rem">Export CSV</button>
+              </div>
+            </div>
+
+            <!-- Tab 1: Sales & Collections (Owner & Cashier) -->
+            <div data-rep-panel="sales" hidden>
+              <div class="admin-stats" style="margin:0.85rem 0 1rem">
+                <div class="admin-stat"><p class="admin-stat-label">Net Collected</p><p class="admin-stat-value admin-stat-value--money" id="rep-s-grand" dir="ltr">QAR 0.00</p></div>
+                <div class="admin-stat"><p class="admin-stat-label">POS Net</p><p class="admin-stat-value admin-stat-value--money" id="rep-s-pos" dir="ltr">QAR 0.00</p></div>
+                <div class="admin-stat"><p class="admin-stat-label">Tailoring &amp; Alt Net</p><p class="admin-stat-value admin-stat-value--money" id="rep-s-tl" dir="ltr">QAR 0.00</p></div>
+                <div class="admin-stat"><p class="admin-stat-label">Cash / Card / Transfer</p><p class="admin-stat-value" style="font-size:0.82rem;line-height:1.45" dir="ltr"><span id="rep-s-cash">QAR 0.00</span><br><span id="rep-s-card">QAR 0.00</span> · <span id="rep-s-tr">QAR 0.00</span></p></div>
+              </div>
+              <p class="admin-card-lead" style="margin-bottom:0.6rem">Transactions: <strong id="rep-s-cnt">0</strong> · Cash basis (QAR, no tax).</p>
+              <div class="admin-table-wrap"><table class="admin-table" id="rep-sales-table"><tbody><tr><td class="admin-empty">Click Refresh to load sales and tailoring collections.</td></tr></tbody></table></div>
+            </div>
+
+            <!-- Tab 2: Pending Orders (Owner, Cashier, Manager) -->
+            <div data-rep-panel="pending">
+              <div class="admin-stats" style="margin:0.85rem 0 1rem">
+                <div class="admin-stat"><p class="admin-stat-label">Active Jobs</p><p class="admin-stat-value" id="rep-p-active">0</p></div>
+                <div class="admin-stat"><p class="admin-stat-label">Due Today</p><p class="admin-stat-value" id="rep-p-due">0</p></div>
+                <div class="admin-stat"><p class="admin-stat-label">Overdue / Late</p><p class="admin-stat-value" id="rep-p-late" style="color:#7a2323">0</p></div>
+                <div class="admin-stat"><p class="admin-stat-label">Trials Today</p><p class="admin-stat-value" id="rep-p-trials">0</p></div>
+                <div class="admin-stat"><p class="admin-stat-label">Open Alterations</p><p class="admin-stat-value" id="rep-p-alts">0</p></div>
+              </div>
+              <div class="field-grid field-grid--2" style="margin-bottom:1.15rem">
+                <div>
+                  <h3 style="margin:0 0 0.5rem;font-size:0.85rem">By Stage</h3>
+                  <div class="admin-table-wrap"><table class="admin-table" id="rep-p-stage-table"></table></div>
+                </div>
+                <div>
+                  <h3 style="margin:0 0 0.5rem;font-size:0.85rem">By Tailor</h3>
+                  <div class="admin-table-wrap"><table class="admin-table" id="rep-p-tailor-table"></table></div>
+                </div>
+              </div>
+              <h3 style="margin:0 0 0.5rem;font-size:0.85rem">All Pending Tailoring Jobs</h3>
+              <div class="admin-table-wrap"><table class="admin-table" id="rep-p-jobs-table"></table></div>
+            </div>
+
+            <!-- Tab 3: Customer Dues (Owner, Cashier, Manager) -->
+            <div data-rep-panel="dues" hidden>
+              <div class="admin-stats" style="margin:0.85rem 0 1rem">
+                <div class="admin-stat"><p class="admin-stat-label">Total Balance Due</p><p class="admin-stat-value admin-stat-value--money" id="rep-d-total" dir="ltr">QAR 0.00</p></div>
+                <div class="admin-stat"><p class="admin-stat-label">Unpaid Jobs / Alts</p><p class="admin-stat-value" id="rep-d-items">0</p></div>
+                <div class="admin-stat"><p class="admin-stat-label">Past Due Date</p><p class="admin-stat-value" id="rep-d-aged" style="color:#7a2323">0</p></div>
+              </div>
+              <div class="admin-table-wrap"><table class="admin-table" id="rep-dues-table"></table></div>
+            </div>
+
+            <!-- Tab 4: Profit Report (Owner Only) -->
+            <div data-rep-panel="profit" hidden>
+              <p class="admin-card-lead" style="margin:0.6rem 0 0.9rem">Owner-only P&amp;L (cash collected basis to avoid double-counting with POS sales). Tailoring fabric cost uses current average unit cost on deducted shop-fabric movements.</p>
+              <div class="admin-stats" style="margin-bottom:1rem">
+                <div class="admin-stat"><p class="admin-stat-label">Net Revenue</p><p class="admin-stat-value admin-stat-value--money" id="rep-pr-rev" dir="ltr">QAR 0.00</p></div>
+                <div class="admin-stat"><p class="admin-stat-label">Total COGS</p><p class="admin-stat-value admin-stat-value--money" id="rep-pr-cogs" dir="ltr">QAR 0.00</p></div>
+                <div class="admin-stat"><p class="admin-stat-label">Gross Profit</p><p class="admin-stat-value admin-stat-value--money" id="rep-pr-gross" dir="ltr">QAR 0.00</p></div>
+                <div class="admin-stat"><p class="admin-stat-label">Net Profit</p><p class="admin-stat-value admin-stat-value--money" id="rep-pr-net" dir="ltr">QAR 0.00</p></div>
+                <div class="admin-stat"><p class="admin-stat-label">Net Margin</p><p class="admin-stat-value" id="rep-pr-margin" dir="ltr">0.0%</p></div>
+              </div>
+              <div class="admin-kv-list" style="max-width:560px">
+                <div class="admin-kv-row"><span>POS net revenue (sales − refunds)</span><strong id="rep-pr-pos-net" dir="ltr">QAR 0.00</strong></div>
+                <div class="admin-kv-row"><span>Tailoring &amp; alteration net collected</span><strong id="rep-pr-tl-net" dir="ltr">QAR 0.00</strong></div>
+                <div class="admin-kv-row"><span>POS COGS (cost snapshot)</span><strong id="rep-pr-pos-cogs" dir="ltr">QAR 0.00</strong></div>
+                <div class="admin-kv-row"><span>Tailoring shop fabric cost (avg cost)</span><strong id="rep-pr-mat-cogs" dir="ltr">QAR 0.00</strong></div>
+                <div class="admin-kv-row"><span>Operating expenses</span><strong id="rep-pr-exp" dir="ltr">QAR 0.00</strong></div>
+                <div class="admin-kv-row"><span>Paid salaries</span><strong id="rep-pr-sal" dir="ltr">QAR 0.00</strong></div>
+              </div>
             </div>
           </div>
         </section>
@@ -2446,6 +2793,8 @@
       <div class="field-grid field-grid--2">
         <div class="field"><label for="er-job">Job title</label><input id="er-job" name="job_title" maxlength="80" placeholder="e.g. Master Tailor"></div>
         <div class="field"><label for="er-role">Role</label><select id="er-role" name="role"><option value="none">No console login</option><option value="production_staff">Production staff</option><option value="cashier">Cashier</option><option value="manager">Manager</option><option value="owner">Owner</option></select></div>
+        <div class="field"><label class="admin-check" style="margin-top:0.35rem"><input type="checkbox" name="is_tailor" id="er-is-tailor"><span>Tailor (appears in job assignment dropdown)</span></label></div>
+        <div class="field"><label for="er-specialty">Tailoring specialty (optional)</label><input id="er-specialty" name="specialty" maxlength="100" placeholder="e.g. Master Cutter, Embroidery, Finishing"></div>
         <div class="field field--full"><label for="er-uid">Linked Supabase Auth UUID (optional — leave blank if no console login)</label><input id="er-uid" name="user_id" dir="ltr" maxlength="64" placeholder="Optional UUID from Authentication → Users"></div>
       </div>
 
@@ -2600,6 +2949,150 @@
     </form>
   </dialog>
 
+  <dialog class="atelier-dialog" id="meas-dlg" style="width:min(760px,96vw)">
+    <div class="dialog-head">
+      <div>
+        <h3 class="dialog-title" id="meas-dlg-title">Customer Measurements</h3>
+        <p id="meas-dlg-sub" style="margin:0.15rem 0 0;font-size:0.78rem;color:var(--ink-muted)"></p>
+      </div>
+      <button type="button" class="dialog-close" id="meas-dlg-close" aria-label="Close">&times;</button>
+    </div>
+
+    <div id="meas-profiles-list" style="margin-top:0.9rem"></div>
+
+    <div style="border-top:1px solid var(--line);margin-top:1rem;padding-top:1rem">
+      <h4 id="meas-form-heading" style="margin:0 0 0.75rem;font-size:0.92rem">Add Measurement Profile</h4>
+      <form id="meas-form">
+        <input type="hidden" name="id">
+        <div class="field-grid field-grid--2" style="margin-bottom:0.75rem">
+          <div class="field"><label for="mf-profile">Profile Name</label><input id="mf-profile" name="profile_name" required maxlength="80" value="Default" placeholder="e.g. Default, Abaya, Fitted"></div>
+          <div class="field"><label for="mf-unit">Unit</label><select id="mf-unit" name="unit"><option value="cm">Centimeters (cm)</option><option value="in">Inches (in)</option></select></div>
+        </div>
+        <div class="field-grid field-grid--2" id="meas-fields-grid" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))"></div>
+        <div class="field" style="margin-top:0.75rem"><label for="mf-notes">Fitting &amp; Posture Notes</label><textarea id="mf-notes" name="notes" rows="2" maxlength="600" placeholder="Neckline depth, sleeve looseness, heel height…"></textarea></div>
+        <div class="dialog-actions">
+          <button type="button" class="btn-outline" id="meas-form-reset">Clear</button>
+          <button type="submit" class="btn-solid" id="meas-save-btn">Save Measurements</button>
+        </div>
+      </form>
+    </div>
+
+    <div style="border-top:1px solid var(--line);margin-top:1rem;padding-top:0.85rem">
+      <h4 style="margin:0 0 0.45rem;font-size:0.82rem;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.06em">Version History (Immutable)</h4>
+      <div id="meas-history-list" style="max-height:170px;overflow-y:auto"></div>
+    </div>
+  </dialog>
+
+  <dialog class="atelier-dialog" id="tl-job-dlg" style="width:min(740px,96vw)">
+    <form id="tl-job-form">
+      <div class="dialog-head">
+        <h3 class="dialog-title">New Tailoring Job Ticket</h3>
+        <button type="button" class="dialog-close" id="tl-job-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="field-grid field-grid--2" style="margin-top:0.85rem">
+        <div class="field field--full"><label for="tj-appointment">Convert from Appointment (optional)</label><select id="tj-appointment" name="appointment_id"><option value="">None — walk-in / WhatsApp</option></select></div>
+        <div class="field"><label for="tj-customer">Customer *</label><select id="tj-customer" name="customer_id" required><option value="">Select customer…</option></select></div>
+        <div class="field"><label for="tj-meas">Measurement Snapshot (frozen)</label><select id="tj-meas" name="measurement_id"><option value="">Select customer first…</option></select></div>
+        <div class="field"><label for="tj-product">Gallery Design (optional)</label><select id="tj-product" name="product_id"><option value="">Custom design</option></select></div>
+        <div class="field"><label for="tj-title">Design Title *</label><input id="tj-title" name="design_title" required minlength="2" maxlength="160" placeholder="e.g. Ivory Silk Embroidered Thobe"></div>
+        <div class="field"><label for="tj-fabric-src">Fabric Source</label><select id="tj-fabric-src" name="fabric_source"><option value="customer_own">Customer's own cloth</option><option value="shop_fabric">Shop fabric</option><option value="mixed">Mixed</option></select></div>
+        <div class="field"><label for="tj-material">Shop Fabric Material (if shop/mixed)</label><select id="tj-material" name="fabric_material_id"><option value="">Select material…</option></select></div>
+        <div class="field"><label for="tj-meters">Fabric Meters (optional)</label><input id="tj-meters" name="fabric_meters" type="number" min="0.1" step="0.1" placeholder="e.g. 3.5"></div>
+        <div class="field"><label for="tj-tailor">Assign Tailor</label><select id="tj-tailor" name="assigned_tailor_id"><option value="">Unassigned</option></select></div>
+        <div class="field"><label for="tj-trial">Trial / Fitting Date (optional)</label><input id="tj-trial" name="trial_date" type="date"></div>
+        <div class="field"><label for="tj-delivery">Delivery Date *</label><input id="tj-delivery" name="delivery_date" type="date" required></div>
+        <div class="field"><label for="tj-price">Total Price (QAR)</label><input id="tj-price" name="total_price_qar" type="number" min="0" step="0.5" value="0"></div>
+        <div class="field"><label for="tj-priority">Priority</label><select id="tj-priority" name="priority"><option value="normal">Normal</option><option value="urgent">Urgent</option></select></div>
+        <div class="field field--full"><label for="tj-fab-notes">Fabric Notes</label><input id="tj-fab-notes" name="fabric_notes" maxlength="400" placeholder="Color, lace trim, lining notes…"></div>
+        <div class="field field--full"><label for="tj-notes">Stitching &amp; Design Notes</label><textarea id="tj-notes" name="stitching_notes" rows="2" maxlength="1000"></textarea></div>
+        <div class="field field--full"><label for="tj-photos">Private Reference Photos (staff-only bucket)</label><input id="tj-photos" name="ref_photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></div>
+      </div>
+      <div class="dialog-actions"><button type="submit" class="btn-solid" id="tj-save-btn">Create Job Ticket</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="atelier-dialog" id="tl-detail-dlg" style="width:min(700px,96vw)">
+    <div class="dialog-head">
+      <div>
+        <h3 class="dialog-title" id="td-title">Job Ticket</h3>
+        <p id="td-sub" style="margin:0.15rem 0 0;font-size:0.78rem;color:var(--ink-muted)"></p>
+      </div>
+      <button type="button" class="dialog-close" id="tl-detail-close" aria-label="Close">&times;</button>
+    </div>
+    <p id="td-fabric-info" style="font-size:0.84rem;margin:0.75rem 0"></p>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.85rem">
+      <button type="button" class="btn-outline" id="td-deduct-btn" hidden>Deduct Shop Fabric</button>
+      <button type="button" class="btn-outline" id="td-restore-btn" hidden>Restore Shop Fabric</button>
+      <button type="button" class="btn-solid" id="td-pay-btn" hidden>Payments / Bill</button>
+    </div>
+    <div style="padding:0.75rem;border-radius:10px;background:var(--bg-soft);font-size:0.8rem;margin-bottom:0.85rem" id="td-snapshot"></div>
+    <div class="field-grid field-grid--2">
+      <div class="field"><label for="td-tailor">Assigned Tailor</label><select id="td-tailor"></select></div>
+      <div class="field"><label for="td-trial">Trial Date</label><input id="td-trial" type="date"></div>
+      <div class="field"><label for="td-delivery">Delivery Date</label><input id="td-delivery" type="date"></div>
+      <div class="field"><label for="td-photo-upload">Add Reference Photo (private)</label><input id="td-photo-upload" type="file" accept="image/jpeg,image/png,image/webp" multiple></div>
+      <div class="field field--full"><label for="td-notes">Stitching Notes</label><textarea id="td-notes" rows="2"></textarea></div>
+    </div>
+    <div id="td-photos" style="display:flex;flex-wrap:wrap;gap:0.5rem;margin:0.85rem 0"></div>
+    <div class="dialog-actions"><button type="button" class="btn-solid" id="td-save-btn">Save Changes</button></div>
+    <div style="border-top:1px solid var(--line);margin-top:0.85rem;padding-top:0.75rem">
+      <h4 style="margin:0 0 0.45rem;font-size:0.8rem;color:var(--ink-muted);text-transform:uppercase">Stage History</h4>
+      <div id="td-logs" style="max-height:140px;overflow-y:auto"></div>
+    </div>
+  </dialog>
+
+  <dialog class="atelier-dialog" id="tl-alt-dlg" style="width:min(560px,95vw)">
+    <form id="tl-alt-form">
+      <div class="dialog-head">
+        <h3 class="dialog-title">Log Alteration</h3>
+        <button type="button" class="dialog-close" id="tl-alt-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="field-grid field-grid--2" style="margin-top:0.85rem">
+        <div class="field"><label for="ta-customer">Customer *</label><select id="ta-customer" name="customer_id" required></select></div>
+        <div class="field"><label for="ta-job">Linked Job (optional)</label><select id="ta-job" name="tailoring_order_id"><option value="">Walk-in / standalone</option></select></div>
+        <div class="field"><label for="ta-reason">Reason</label><select id="ta-reason" name="reason"><option value="post_trial_fit">Post-trial fitting</option><option value="customer_request">Customer request</option><option value="repair">Repair</option><option value="walk_in">Walk-in alteration</option></select></div>
+        <div class="field"><label for="ta-tailor">Assign Tailor</label><select id="ta-tailor" name="assigned_tailor_id"><option value="">Unassigned</option></select></div>
+        <div class="field"><label for="ta-due">Due Date</label><input id="ta-due" name="due_date" type="date"></div>
+        <div class="field"><label for="ta-fee">Fee (QAR if chargeable)</label><input id="ta-fee" name="fee_qar" type="number" min="0" step="0.5" value="0"></div>
+        <div class="field field--full"><label class="admin-check"><input type="checkbox" name="is_chargeable"><span>Chargeable alteration</span></label></div>
+        <div class="field field--full"><label for="ta-desc">Description *</label><textarea id="ta-desc" name="description" required minlength="3" maxlength="400" rows="2"></textarea></div>
+        <div class="field field--full"><label for="ta-notes">Notes</label><input id="ta-notes" name="notes" maxlength="500"></div>
+      </div>
+      <div class="dialog-actions"><button type="submit" class="btn-solid">Save Alteration</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="atelier-dialog" id="tl-pay-dlg" style="width:min(540px,96vw)">
+    <div class="dialog-head">
+      <div>
+        <h3 class="dialog-title" id="tp-title">Payments</h3>
+        <p id="tp-sub" style="margin:0.15rem 0 0;font-size:0.78rem;color:var(--ink-muted)"></p>
+      </div>
+      <button type="button" class="dialog-close" id="tl-pay-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="admin-kv-list" style="margin:0.85rem 0">
+      <div class="admin-kv-row"><span>Total Price (no tax)</span><strong id="tp-total" dir="ltr">QAR 0.00</strong></div>
+      <div class="admin-kv-row"><span>Total Paid</span><strong id="tp-paid" dir="ltr">QAR 0.00</strong></div>
+      <div class="admin-kv-row" style="border-top:1px solid var(--line-strong)"><strong>Remaining Balance Due</strong><strong id="tp-bal" dir="ltr">QAR 0.00</strong></div>
+    </div>
+    <form id="tp-form">
+      <div class="field-grid field-grid--2">
+        <div class="field"><label for="tp-type">Type</label><select id="tp-type"><option value="advance">Advance</option><option value="partial">Partial payment</option><option value="balance">Final balance</option><option value="refund">Refund</option></select></div>
+        <div class="field"><label for="tp-method">Method</label><select id="tp-method"><option value="cash">Cash</option><option value="card">Card</option><option value="bank_transfer">Bank Transfer</option></select></div>
+        <div class="field"><label for="tp-amount">Amount (QAR) *</label><input id="tp-amount" type="number" min="0.01" step="0.01" required></div>
+        <div class="field"><label for="tp-notes">Notes (optional)</label><input id="tp-notes" maxlength="300" placeholder="Receipt / transfer ref"></div>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn-outline" id="tp-print-btn">Print Pickup Slip</button>
+        <button type="submit" class="btn-solid" id="tp-save-btn">Record Payment &amp; Print</button>
+      </div>
+    </form>
+    <div style="border-top:1px solid var(--line);margin-top:0.85rem;padding-top:0.75rem">
+      <h4 style="margin:0 0 0.4rem;font-size:0.78rem;color:var(--ink-muted);text-transform:uppercase">Payment Ledger</h4>
+      <div id="tp-history" style="max-height:160px;overflow-y:auto"></div>
+    </div>
+  </dialog>
+
   <!-- Isolated Print Surface -->
   <div id="print-root" hidden></div>
 
@@ -2619,10 +3112,22 @@
   <script defer src="__ADMIN_BASE__/emp-ui.js?v=20261228a"></script>
   <script defer src="__ADMIN_BASE__/cat-offers-store.js?v=20261228b"></script>
   <script defer src="__ADMIN_BASE__/cat-offers-ui.js?v=20261229d"></script>
+  <script defer src="__ADMIN_BASE__/fabrics-store.js?v=20261230p2"></script>
+  <script defer src="__ADMIN_BASE__/fabrics-ui.js?v=20261230p2"></script>
+  <script defer src="__ADMIN_BASE__/reviews-store.js?v=20261230r"></script>
+  <script defer src="__ADMIN_BASE__/reviews-ui.js?v=20261230r"></script>
+  <script defer src="__ADMIN_BASE__/appointments-store.js?v=20261230p3"></script>
+  <script defer src="__ADMIN_BASE__/appointments-ui.js?v=20261230p3"></script>
+  <script defer src="__ADMIN_BASE__/tailoring-store.js?v=20261230p4"></script>
+  <script defer src="__ADMIN_BASE__/tailoring-print.js?v=20261230p4"></script>
+  <script defer src="__ADMIN_BASE__/tailoring-ui.js?v=20261230p4"></script>
+  <script defer src="__ADMIN_BASE__/tailoring-payments.js?v=20261230p5b"></script>
+  <script defer src="__ADMIN_BASE__/reports-store.js?v=20261230p6"></script>
+  <script defer src="__ADMIN_BASE__/reports-ui.js?v=20261230p6"></script>
   <script defer src="__ADMIN_BASE__/online-orders-store.js?v=20261229a"></script>
   <script defer src="__ADMIN_BASE__/online-orders-ui.js?v=20261229a"></script>
   <script defer src="__ADMIN_BASE__/dashboard-store.js?v=20261227e"></script>
   <script defer src="__ADMIN_BASE__/dashboard-ui.js?v=20261227e"></script>
-  <script defer src="__ADMIN_BASE__/admin.js?v=20261229d"></script>
+  <script defer src="__ADMIN_BASE__/admin.js?v=20261230p6"></script>
 </body>
 </html>

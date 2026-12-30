@@ -588,6 +588,8 @@
     f.elements.gender.value = emp?.gender || "";
     f.elements.job_title.value = emp?.job_title || "";
     f.elements.role.value = emp?.role || "none";
+    if (f.elements.is_tailor) f.elements.is_tailor.checked = Boolean(emp?.is_tailor);
+    if (f.elements.specialty) f.elements.specialty.value = emp?.specialty || "";
     f.elements.joining_date.value = emp?.joining_date || store.qatarToday();
     f.elements.user_id.value = emp?.user_id || "";
     f.elements.emergency_contact_name.value = emp?.emergency_contact_name || "";
@@ -842,6 +844,15 @@
         });
         // Preserve newly created ID so retrying after a photo or QID validation error updates this record cleanly
         f.elements.id.value = saved.id;
+        if (db && (f.elements.is_tailor || f.elements.specialty)) {
+          await db
+            .from("employees")
+            .update({
+              is_tailor: Boolean(f.elements.is_tailor?.checked),
+              specialty: String(f.elements.specialty?.value || "").trim().slice(0, 100),
+            })
+            .eq("id", saved.id);
+        }
         $("#emp-rec-dlg-title").textContent = `Edit ${saved.full_name_en}`;
 
         const photoFile = f.elements.photo_file?.files?.[0];

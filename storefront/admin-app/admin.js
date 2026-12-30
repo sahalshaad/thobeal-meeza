@@ -20,8 +20,8 @@
   const VIEW_META = {
     overview: {
       title: "Overview",
-      sub: "Live sales, stock value, production, and supplier balances.",
-      cta: "+ Add dress",
+      sub: "Live sales, tailoring due alerts, stock value, production, and supplier balances.",
+      cta: "+ Add design",
       go: "add-product",
     },
     orders: {
@@ -37,16 +37,50 @@
       go: "",
     },
     products: {
-      title: "Products",
-      sub: "Manage ready-made dresses, prices, sizes, and stock.",
-      cta: "+ Add dress",
+      title: "Designs",
+      sub: "Manage tailoring designs, photos, starting prices, stitching time, and ready rack pieces.",
+      cta: "+ Add design",
       go: "add-product",
     },
     "add-product": {
-      title: "Add Dress",
-      sub: "Create or update a ready-made dress listing.",
-      cta: "View products",
+      title: "Add Design",
+      sub: "Create or update a tailoring design (or ready rack piece).",
+      cta: "View designs",
       go: "products",
+    },
+    fabrics: {
+      title: "Fabric Showcase",
+      sub: "Manage public fabric options shown on /fabrics and Design Details (costs stay private).",
+      cta: "",
+      go: "",
+    },
+    reviews: {
+      title: "Customer Reviews",
+      sub: "Approve, hide, or verify real reviews about your designs and tailoring service.",
+      cta: "",
+      go: "",
+    },
+    appointments: {
+      title: "Appointments",
+      sub: "Incoming measurement visits, fabric consultations, fitting trials, and saved measurements.",
+      cta: "",
+      go: "",
+    },
+    tailoring: {
+      title: "Tailoring Workshop",
+      sub: "Job tickets, stitching stages, frozen measurements, tailor assignment, fabric deduction & alterations.",
+      cta: "",
+      go: "",
+      access: "prod",
+      ownerOnly: false,
+    },
+    reports: {
+      title: "Reports",
+      sub: "Unified Sales & Collections, Pending Orders, Customer Dues, and Owner-only Profit Report.",
+      cta: "",
+      go: "",
+      access: "mgr",
+      ownerOnly: false,
     },
     hero: {
       title: "Hero Banner",
@@ -242,6 +276,12 @@
   let hrApi = null;
   let empApi = null;
   let catOffersApi = null;
+  let fabricsApi = null;
+  let reviewsApi = null;
+  let appointmentsApi = null;
+  let tailoringApi = null;
+  let tailoringPayApi = null;
+  let reportsApi = null;
   let onlineOrdersApi = null;
   let dashApi = null;
   let activeView = "overview";
@@ -484,7 +524,7 @@
     const subEl = $("#topbar-sub");
     const actionBtn = $("#topbar-action");
     if (titleEl) {
-      titleEl.textContent = key === "add-product" && field($("#pf"), "id")?.value ? "Edit Dress" : meta.title;
+      titleEl.textContent = key === "add-product" && field($("#pf"), "id")?.value ? "Edit Design" : meta.title;
     }
     if (subEl) subEl.textContent = meta.sub;
     if (actionBtn) {
@@ -524,6 +564,9 @@
     if (goBtn) {
       if (goBtn.dataset.go === "add-product" && activeView !== "add-product") {
         $("#pf")?.reset();
+      }
+      if (goBtn.dataset.go === "tailoring" && "tlJump" in goBtn.dataset) {
+        tailoringApi?.setStageFilter?.(goBtn.dataset.tlJump || "");
       }
       navigate(goBtn.dataset.go);
     }
@@ -1105,6 +1148,8 @@
     const isMgrOrOwner = isOwner || currentRole === "manager";
     const isPosStaff = isOwner || currentRole === "cashier";
     const isProdStaff = isOwner || currentRole === "manager" || currentRole === "production_staff";
+    const isWorkshopStaff = isPosStaff || isProdStaff;
+    const canReports = isOwner || currentRole === "cashier" || currentRole === "manager";
     const canCosts = isOwner || (currentRole === "manager" && currentCanViewCosts);
     document.querySelectorAll("[data-owner-only]").forEach((el) => {
       el.hidden = !isOwner;
@@ -1117,6 +1162,12 @@
     });
     document.querySelectorAll("[data-prod-only]").forEach((el) => {
       el.hidden = !isProdStaff;
+    });
+    document.querySelectorAll("[data-workshop-only]").forEach((el) => {
+      el.hidden = !isWorkshopStaff;
+    });
+    document.querySelectorAll("[data-reports-only]").forEach((el) => {
+      el.hidden = !canReports;
     });
     document.querySelectorAll("[data-cost-only]").forEach((el) => {
       el.hidden = !canCosts;
@@ -1172,6 +1223,7 @@
         isDemo: () => demoMode,
         getRole: () => currentRole,
         say,
+        openMeasurements: (customer) => appointmentsApi?.openMeasurementsModal?.(customer),
       });
     }
 
@@ -1211,6 +1263,52 @@
         getProducts: () => prods,
         say,
         reloadStore: () => load(),
+      });
+    }
+
+    if (!fabricsApi && window.FABRICS_UI && !isDemo) {
+      fabricsApi = window.FABRICS_UI.init({
+        getRole: () => currentRole,
+        say,
+      });
+    }
+
+    if (!reviewsApi && window.REVIEWS_UI && !isDemo) {
+      reviewsApi = window.REVIEWS_UI.init({
+        getRole: () => currentRole,
+        getProducts: () => prods,
+        say,
+      });
+    }
+
+    if (!appointmentsApi && window.APPOINTMENTS_UI && !isDemo) {
+      appointmentsApi = window.APPOINTMENTS_UI.init({
+        getRole: () => currentRole,
+        say,
+      });
+    }
+
+    if (!tailoringApi && window.TAILORING_UI && !isDemo) {
+      tailoringApi = window.TAILORING_UI.init({
+        getRole: () => currentRole,
+        say,
+        openPayments: (job) => tailoringPayApi?.openModal?.(job),
+      });
+    }
+
+    if (!tailoringPayApi && window.TAILORING_PAYMENTS && !isDemo) {
+      tailoringPayApi = window.TAILORING_PAYMENTS.init({
+        getRole: () => currentRole,
+        say,
+        getTailoringState: () => tailoringApi?.getState?.(),
+        refreshTailoring: () => tailoringApi?.refresh?.(),
+      });
+    }
+
+    if (!reportsApi && window.REPORTS_UI && !isDemo) {
+      reportsApi = window.REPORTS_UI.init({
+        getRole: () => currentRole,
+        say,
       });
     }
 
@@ -1363,15 +1461,15 @@
     enterWorkspace(false, role, canViewCosts, session.user.id);
 
     if (role === "cashier") {
-      await Promise.all([posApi?.refresh(), hrApi?.refresh()]);
+      await Promise.all([posApi?.refresh(), hrApi?.refresh(), appointmentsApi?.refresh?.(), tailoringApi?.refresh?.()]);
       return;
     }
     if (role === "production_staff") {
-      await Promise.all([ppApi?.refresh(), hrApi?.refresh()]);
+      await Promise.all([ppApi?.refresh(), hrApi?.refresh(), tailoringApi?.refresh?.()]);
       return;
     }
     if (role === "manager") {
-      await Promise.all([ppApi?.refresh(), hrApi?.refresh()]);
+      await Promise.all([ppApi?.refresh(), hrApi?.refresh(), appointmentsApi?.refresh?.(), tailoringApi?.refresh?.()]);
       return;
     }
 
@@ -1393,7 +1491,8 @@
     }
 
     renderTables(o.data || [], p.data || []);
-    await Promise.all([posApi?.refresh(), crmApi?.refresh(), ppApi?.refresh(), hrApi?.refresh(), empApi?.refresh?.(), catOffersApi?.refresh?.(), onlineOrdersApi?.refresh?.(), dashApi?.refresh()]);
+    await Promise.all([posApi?.refresh(), crmApi?.refresh(), ppApi?.refresh(), hrApi?.refresh(), empApi?.refresh?.(), catOffersApi?.refresh?.(), fabricsApi?.refresh?.(), reviewsApi?.refresh?.(), appointmentsApi?.refresh?.(), tailoringApi?.refresh?.(), reportsApi?.refresh?.(), onlineOrdersApi?.refresh?.(), dashApi?.refresh()]);
+    await tailoringPayApi?.syncDailyCashTailoring?.();
   }
 
   if (!db) {
@@ -1481,6 +1580,77 @@
 
   // Product Form & Table Actions
   const pf = $("#pf");
+  let galleryObjectUrls = [];
+
+  function parseGalleryTextarea() {
+    return String(field(pf, "gallery_urls")?.value || "")
+      .split(/\r?\n/)
+      .map((u) => u.trim())
+      .filter(Boolean);
+  }
+
+  function renderGalleryGrid() {
+    const wrap = $("#pf-gallery-preview-wrap");
+    const grid = $("#pf-gallery-grid");
+    if (!wrap || !grid) return;
+    galleryObjectUrls.forEach((u) => URL.revokeObjectURL(u));
+    galleryObjectUrls = [];
+
+    const savedUrls = parseGalleryTextarea();
+    const pendingFiles = Array.from(field(pf, "gallery_files")?.files || []);
+    if (!savedUrls.length && !pendingFiles.length) {
+      wrap.hidden = true;
+      grid.innerHTML = "";
+      return;
+    }
+    wrap.hidden = false;
+    const savedHtml = savedUrls
+      .map(
+        (u, idx) =>
+          `<div style="position:relative;width:82px;border:1px solid var(--line-strong);border-radius:8px;overflow:hidden;background:#f5f5f3">
+            <img src="${esc(u)}" alt="" style="width:82px;height:102px;object-fit:cover;display:block">
+            <div style="display:flex;justify-content:space-between;padding:2px;background:#fff;border-top:1px solid var(--line)">
+              <button type="button" data-gal-move="${idx}" data-dir="-1" ${idx === 0 ? "disabled" : ""} style="border:0;background:transparent;cursor:pointer;font-size:0.7rem" aria-label="Move left">&larr;</button>
+              <button type="button" data-gal-del="${idx}" style="border:0;background:transparent;cursor:pointer;font-size:0.78rem;color:#7a2323" aria-label="Remove">&times;</button>
+              <button type="button" data-gal-move="${idx}" data-dir="1" ${idx === savedUrls.length - 1 ? "disabled" : ""} style="border:0;background:transparent;cursor:pointer;font-size:0.7rem" aria-label="Move right">&rarr;</button>
+            </div>
+          </div>`
+      )
+      .join("");
+    const fileHtml = pendingFiles
+      .map((f) => {
+        const u = URL.createObjectURL(f);
+        galleryObjectUrls.push(u);
+        return `<div style="position:relative;width:82px;border:1px dashed var(--ink);border-radius:8px;overflow:hidden;background:#f5f5f3">
+          <img src="${esc(u)}" alt="" style="width:82px;height:102px;object-fit:cover;display:block">
+          <div style="padding:2px 4px;font-size:0.62rem;text-align:center;background:#111110;color:#fff">Pending</div>
+        </div>`;
+      })
+      .join("");
+    grid.innerHTML = savedHtml + fileHtml;
+  }
+
+  field(pf, "gallery_urls")?.addEventListener("input", renderGalleryGrid);
+  field(pf, "gallery_files")?.addEventListener("change", renderGalleryGrid);
+  $("#pf-gallery-grid")?.addEventListener("click", (e) => {
+    const delBtn = e.target.closest("[data-gal-del]");
+    const mvBtn = e.target.closest("[data-gal-move]");
+    const urls = parseGalleryTextarea();
+    if (delBtn) {
+      urls.splice(Number(delBtn.dataset.galDel), 1);
+      field(pf, "gallery_urls").value = urls.join("\n");
+      renderGalleryGrid();
+    } else if (mvBtn) {
+      const i = Number(mvBtn.dataset.galMove);
+      const j = i + Number(mvBtn.dataset.dir);
+      if (j >= 0 && j < urls.length) {
+        [urls[i], urls[j]] = [urls[j], urls[i]];
+        field(pf, "gallery_urls").value = urls.join("\n");
+        renderGalleryGrid();
+      }
+    }
+  });
+
   field(pf, "photo")?.addEventListener("change", (e) => {
     const file = e.target.files?.[0];
     clearPreview();
@@ -1508,9 +1678,18 @@
       field(pf, "active").checked = Boolean(r.active);
       field(pf, "sold_out").checked = Boolean(r.sold_out);
       if (field(pf, "is_new_arrival")) field(pf, "is_new_arrival").checked = Boolean(r.is_new_arrival);
+      if (field(pf, "is_starting_price")) field(pf, "is_starting_price").checked = r.is_starting_price !== false;
+      if (field(pf, "is_ready_piece")) field(pf, "is_ready_piece").checked = Boolean(r.is_ready_piece);
+      if (field(pf, "stitching_days_min")) field(pf, "stitching_days_min").value = r.stitching_days_min ?? "";
+      if (field(pf, "stitching_days_max")) field(pf, "stitching_days_max").value = r.stitching_days_max ?? "";
+      if (field(pf, "stitching_note_en")) field(pf, "stitching_note_en").value = r.stitching_note_en ?? "";
+      if (field(pf, "stitching_note_ar")) field(pf, "stitching_note_ar").value = r.stitching_note_ar ?? "";
+      if (field(pf, "gallery_urls")) field(pf, "gallery_urls").value = (Array.isArray(r.gallery_urls) ? r.gallery_urls : []).join("\n");
+      if (field(pf, "gallery_files")) field(pf, "gallery_files").value = "";
+      renderGalleryGrid();
       clearPreview();
       if (r.image_url) showPreview(r.image_url);
-      $("#pf-heading").textContent = "Edit dress";
+      $("#pf-heading").textContent = "Edit design";
       navigate("add-product");
       field(pf, "name").focus();
       return;
@@ -1590,8 +1769,13 @@
     field(pf, "sizes").value = DEFAULT_SIZES.join(", ");
     field(pf, "sold_out").checked = false;
     if (field(pf, "is_new_arrival")) field(pf, "is_new_arrival").checked = true;
-    $("#pf-heading").textContent = "Add a new dress";
-    if (activeView === "add-product") $("#topbar-title").textContent = "Add Dress";
+    if (field(pf, "is_starting_price")) field(pf, "is_starting_price").checked = true;
+    if (field(pf, "is_ready_piece")) field(pf, "is_ready_piece").checked = false;
+    if (field(pf, "gallery_files")) field(pf, "gallery_files").value = "";
+    if (field(pf, "gallery_urls")) field(pf, "gallery_urls").value = "";
+    renderGalleryGrid();
+    $("#pf-heading").textContent = "Add a new design";
+    if (activeView === "add-product") $("#topbar-title").textContent = "Add Design";
     clearPreview();
   });
 
@@ -1601,8 +1785,14 @@
     saveBtn.disabled = true;
 
     const priceRaw = field(pf, "price").value;
+    const stMinRaw = field(pf, "stitching_days_min")?.value ?? "";
+    const stMaxRaw = field(pf, "stitching_days_max")?.value ?? "";
     const catIdEl = field(pf, "category_id");
     const subIdEl = field(pf, "subcategory_id");
+    const existingGallery = String(field(pf, "gallery_urls")?.value || "")
+      .split(/\r?\n/)
+      .map((u) => u.trim())
+      .filter(Boolean);
     const row = {
       name: field(pf, "name").value.trim(),
       category: field(pf, "category").value.trim(),
@@ -1613,11 +1803,26 @@
       active: field(pf, "active").checked,
       sold_out: field(pf, "sold_out").checked,
       ...(field(pf, "is_new_arrival") ? { is_new_arrival: field(pf, "is_new_arrival").checked } : {}),
+      ...(field(pf, "is_starting_price") ? { is_starting_price: field(pf, "is_starting_price").checked } : {}),
+      ...(field(pf, "is_ready_piece") ? { is_ready_piece: field(pf, "is_ready_piece").checked } : {}),
+      ...(field(pf, "stitching_days_min") ? { stitching_days_min: stMinRaw === "" ? null : Number(stMinRaw) } : {}),
+      ...(field(pf, "stitching_days_max") ? { stitching_days_max: stMaxRaw === "" ? null : Number(stMaxRaw) } : {}),
+      ...(field(pf, "stitching_note_en") ? { stitching_note_en: field(pf, "stitching_note_en").value.trim() } : {}),
+      ...(field(pf, "stitching_note_ar") ? { stitching_note_ar: field(pf, "stitching_note_ar").value.trim() } : {}),
+      ...(field(pf, "gallery_urls") ? { gallery_urls: existingGallery } : {}),
     };
 
     try {
       const file = field(pf, "photo").files?.[0];
       if (file) row.image_url = await uploadImage(file);
+      const extraFiles = Array.from(field(pf, "gallery_files")?.files || []);
+      if (extraFiles.length) {
+        const uploaded = [];
+        for (const f of extraFiles) {
+          uploaded.push(await uploadImage(f, "gallery"));
+        }
+        row.gallery_urls = [...new Set([...(row.gallery_urls || []), ...uploaded])];
+      }
 
       const id = field(pf, "id").value;
       if (demoMode) {

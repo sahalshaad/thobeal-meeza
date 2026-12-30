@@ -18,12 +18,12 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     path: "/shop",
     title:
       lang === "ar"
-        ? "جميع المنتجات | الثوب الميزع"
-        : "Shop All Dresses & Thobes | Thobe Al-Meeza",
+        ? "معرض التصاميم | الثوب الميزع"
+        : "Design Gallery | Thobe Al-Meeza",
     description:
       lang === "ar"
-        ? "تصفحي جميع الأثواب والفساتين النسائية الجاهزة من الثوب الميزع في العزيزية، قطر مع الفلترة حسب التصنيف والمقاس والسعر."
-        : "Browse all ready-made women's thobes and dresses from Thobe Al-Meeza in Al Aziziya, Qatar. Filter by category, size, and QAR price.",
+        ? "تصفحي معرض تصاميم الأثواب والفساتين النسائية للتفصيل حسب الطلب في الثوب الميزع، العزيزية، قطر."
+        : "Browse custom women's thobe and dress designs at Thobe Al-Meeza in Al Aziziya, Qatar. Filter by category, starting price, and style.",
   });
 }
 

@@ -338,6 +338,70 @@ export async function trackOnlineOrder(
   return { data: data as OnlineOrderResult, error: null };
 }
 
+export type TailoringStage =
+  | "received"
+  | "cutting"
+  | "stitching"
+  | "finishing"
+  | "trial"
+  | "alteration"
+  | "ready"
+  | "delivered"
+  | "cancelled";
+
+export interface TailoringTrackResult {
+  job_number: string;
+  design_title: string;
+  stage: TailoringStage;
+  trial_date: string | null;
+  delivery_date: string | null;
+  updated_at: string;
+  total_price_qar: number;
+  advance_paid_qar: number;
+  balance_due_qar: number;
+  has_alterations: boolean;
+}
+
+export async function trackTailoringOrder(
+  jobNumber: string,
+  phone: string
+): Promise<{ data: TailoringTrackResult | null; error: string | null }> {
+  const db = createPublicSupabaseClient();
+  if (!db) return { data: null, error: "Order tracking is temporarily unavailable." };
+  const { data, error } = await db.rpc("track_tailoring_order", {
+    p_job_number: jobNumber.trim(),
+    p_phone: phone.trim(),
+  });
+  if (error) return { data: null, error: error.message };
+  if (!data) return { data: null, error: null };
+  return { data: data as TailoringTrackResult, error: null };
+}
+
+export const TAILORING_TRACKER_STEPS: TailoringStage[] = [
+  "received",
+  "cutting",
+  "stitching",
+  "finishing",
+  "trial",
+  "ready",
+  "delivered",
+];
+
+export function tailoringStageLabel(stage: TailoringStage, lang: Lang): string {
+  const labels: Record<TailoringStage, { en: string; ar: string }> = {
+    received: { en: "Received", ar: "تم الاستلام" },
+    cutting: { en: "Cutting", ar: "القص" },
+    stitching: { en: "Stitching", ar: "الخياطة" },
+    finishing: { en: "Finishing", ar: "التشطيب" },
+    trial: { en: "Trial / Fitting", ar: "البروفة" },
+    alteration: { en: "Alteration", ar: "التعديل" },
+    ready: { en: "Ready for pickup", ar: "جاهز للاستلام" },
+    delivered: { en: "Delivered", ar: "تم التسليم" },
+    cancelled: { en: "Cancelled", ar: "ملغي" },
+  };
+  return labels[stage]?.[lang] || stage;
+}
+
 export function statusLabel(status: OrderStatus, lang: Lang): string {
   const labels: Record<OrderStatus, { en: string; ar: string }> = {
     new: { en: "Order placed", ar: "تم استلام الطلب" },
